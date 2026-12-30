@@ -118,6 +118,17 @@ save(
         (0.55, 0.8, tone(90, 40, 0.25, 16)),
     ),
 )
+save(
+    SHARED + "switch.wav",
+    0.5,
+    mix((0, 1.0, tone(420, 300, 0.05, 50)), (0.07, 1.0, tone(640, 600, 0.12, 25))),
+)
+save(
+    SHARED + "door.wav",
+    0.45,
+    mix((0, 0.8, noise(0.9, 2.5, 0.97)), (0, 0.5, tone(70, 95, 0.9, 2.5))),
+)
+save(SHARED + "checkpoint.wav", 0.4, notes((659, 988), 0.1, 0.7, 5))
 save(SHARED + "click.wav", 0.3, tone(900, 700, 0.05, 70))
 
 DEMO = "demo/sounds/"

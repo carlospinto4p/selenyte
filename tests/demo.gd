@@ -31,7 +31,19 @@ func test_can_be_won() -> void:
 	await _picture("exit")
 	await _run_to(game, Vector3(10.0, 1.0, -4.5), true)
 	await _fight(game, "End")
-	await _run_to(game, Vector3(11.0, 1.0, -2.0))
+	check(SaveGame.exists(), "a checkpoint saves the game")
+	await _run_to(game, Vector3(13.8, 1.0, 1.0))
+	check(game.get_node("Level/Door").is_open, "the switch opens the door")
+	await _picture("switch")
+	await _run_to(game, Vector3(13.8, 1.0, -2.0))
+	var platform: MovingPlatform = game.get_node("Level/Platform")
+	await _wait_for(platform, 0.0)
+	await _run_to(game, Vector3(16.6, 1.0, -2.0))
+	await _wait_for(platform, 1.0)
+	await _picture("platform")
+	await _run_to(game, Vector3(24.3, 1.0, -2.0))
+	await _picture("door")
+	await _run_to(game, Vector3(29.0, 1.0, -2.0))
 	check(game.state == game.State.WON, "the exit wins the game")
 	check(game.get_node("Sounds/Win").playing, "with its sound")
 	check(game.get_node("Menu").visible, "the end is shown")
@@ -45,6 +57,8 @@ func test_can_be_won() -> void:
 	await ticks(5)
 	check(game.state == game.State.READY, "R starts again")
 	check(game.crystals_left() == 6, "with every crystal back")
+	check(not SaveGame.exists(), "and nothing saved")
+	check(not game.get_node("Level/Door").is_open, "and the door shut")
 	check(game.time_left == game.time_limit, "and all the time")
 	for enemy: Enemy in game.get_node("Enemies").get_children():
 		check(enemy.visible and enemy.health.current == 3, "and every enemy")
@@ -58,8 +72,8 @@ func test_can_be_won() -> void:
 
 func test_exit_needs_every_crystal() -> void:
 	var game := await _open_game()
-	game.get_node("Character").position = Vector3(11.0, 1.0, 1.0)
-	await _run_to(game, Vector3(11.0, 1.0, -2.0))
+	game.get_node("Character").position = Vector3(29.0, 1.0, 1.0)
+	await _run_to(game, Vector3(29.0, 1.0, -2.0))
 	check(game.state == game.State.PLAYING, "the exit does nothing with crystals left")
 	await close_scene(game)
 
@@ -99,6 +113,43 @@ func test_a_fall_goes_back_to_the_start() -> void:
 	check(character.position.distance_to(Vector3(0.0, 0.0, 3.0)) < 0.1, "it is at the start")
 	check(game.crystals_left() == 5, "with the crystal it had")
 	check(game.state == game.State.PLAYING, "and the game goes on")
+	await close_scene(game)
+
+
+func test_goes_on_from_a_checkpoint() -> void:
+	var game := await _open_game()
+	var character: ThirdPersonCharacter = game.get_node("Character")
+	await _run_to(game, Vector3(3.0, 0.0, -3.0))
+	character.health.take(2)
+	character.position = Vector3(1.5, 2.8, -15.0)
+	await ticks(5)
+	var time: float = game.time_left
+	check(character.health.current == 5, "a checkpoint gives the health back")
+	character.position = Vector3(0.0, 0.0, 9.0)
+	await ticks(120)
+	check(character.position.distance_to(Vector3(1.5, 2.7, -15.0)) < 0.2, "a fall ends there")
+	game.time_left = 0.1
+	await ticks(10)
+	await _picture("try_again")
+	await tap_key(KEY_ENTER)
+	check(absf(game.time_left - time) < 0.2, "Try again has the time of the checkpoint")
+	check(game.crystals_left() == 5 and character.health.current == 5, "and its crystal")
+	await close_scene(game)
+
+	game = await open_scene(DEMO)
+	await _picture("continue")
+	await tap_key(KEY_ENTER)
+	await ticks(5)
+	check(game.crystals_left() == 5, "Continue brings it back another day")
+	character = game.get_node("Character")
+	check(character.position.distance_to(Vector3(1.5, 2.7, -15.0)) < 0.2, "at the checkpoint")
+	await close_scene(game)
+
+	game = await open_scene(DEMO)
+	await tap_key(KEY_DOWN)
+	await tap_key(KEY_ENTER)
+	await ticks(5)
+	check(game.crystals_left() == 6 and not SaveGame.exists(), "New game forgets it")
 	await close_scene(game)
 
 
@@ -163,6 +214,14 @@ func _run_to(game: Node, place: Vector3, jump := false) -> void:
 	await ticks(20)
 	var missed := Vector2(place.x - character.position.x, place.z - character.position.z)
 	check(missed.length() < 1.5, "it gets to %s, not %s" % [place, character.position])
+
+
+func _wait_for(platform: MovingPlatform, amount: float) -> void:
+	for tick in 600:
+		if platform.amount == amount:
+			return
+		await ticks(1)
+	check(false, "the platform never gets to %.0f" % amount)
 
 
 ## Walks up to an enemy and hits it with the mouse button until it falls.

@@ -51,6 +51,12 @@ func give(amount: int) -> void:
 	changed.emit()
 
 
+## Sets it, such as from a saved game.
+func put(amount: int) -> void:
+	current = clampi(amount, 0, maximum)
+	changed.emit()
+
+
 func refill() -> void:
 	_safe_left = 0.0
 	give(maximum)

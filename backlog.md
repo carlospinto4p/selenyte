@@ -8,8 +8,8 @@
 - [ ] **Ready-to-play downloads** of a game for Windows and Linux, so that someone
   without Godot can play it. Proposed on 2026-12-31 and left for later by the
   owner.
-- [ ] **Later shared parts,** each built when a game needs it: saving,
-  music, and more settings than the volume.
+- [ ] **Later shared parts,** each built when a game needs it: music,
+  more settings than the volume, and more than one saved game.
 - [ ] **A user interface for changing a game by hand.** Asked for by the owner on
   2026-12-30, for later: games are built with Claude prompts for now. Today the
   Godot editor does this, through the `@export` values. Decide what it should

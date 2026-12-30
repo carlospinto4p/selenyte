@@ -19,10 +19,12 @@ func _initialize() -> void:
 	OS.add_logger(_errors)
 	# Its own file, so that a test neither reads nor changes the player's volume.
 	GameMenu.settings_path = "user://test_settings_%d.cfg" % OS.get_process_id()
+	SaveGame.path = "user://test_save_%d.dat" % OS.get_process_id()
 	for method in get_method_list():
 		var test: String = method.name
 		if test.begins_with("test_"):
 			await call(test)
+			SaveGame.erase()
 	if FileAccess.file_exists(GameMenu.settings_path):
 		DirAccess.remove_absolute(GameMenu.settings_path)
 	OS.remove_logger(_errors)

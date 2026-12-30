@@ -1,6 +1,18 @@
 ## Changelog - selenyte
 
 
+### v0.12.0 - 31st December 2026
+
+- Added `SaveGame`, which saves everything in a level that says what to remember,
+  and brings it back. A damaged file is noticed and not used.
+- Added `Checkpoint`, and Continue, New game and Try again to the menu, when its
+  `can_continue` is on.
+- Added `Door`, `FloorSwitch` and `MovingPlatform`, to place and size by hand in
+  the Godot editor.
+- The demo has two checkpoints and a new ending: a switch, a platform and a door.
+  It lasts 90 seconds.
+
+
 ### v0.11.0 - 31st December 2026
 
 - Added a roll, with the right mouse button or B on a gamepad, when a character's

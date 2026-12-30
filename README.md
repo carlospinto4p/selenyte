@@ -30,8 +30,8 @@ addons/selenyte/testing/run_in_window.sh res://tests/window.gd   # mouse, pictur
 | Roll, in the demo | Right mouse button | B |
 | Menu | Escape | Start |
 
-In the demo, collect the six crystals and reach the exit in 60 seconds, past
-three enemies. R starts again.
+In the demo, collect the six crystals and reach the exit in 90 seconds, past
+three enemies and a door. The lamps save the game. R starts again.
 
 ## Make a game
 
@@ -106,6 +106,36 @@ nobody sees. It needs Linux and [cage](https://github.com/cage-kiosk/cage).
 
 Characters hit only those of another `team`. An enemy walks straight at its target
 and does not find a way around walls.
+
+## Build a level
+
+Add one of these nodes in the Godot editor, and set its size and the rest on the
+right. They need no scene of their own.
+
+| Node | What it does |
+|---|---|
+| `Door` | Opens while all its `switches` are on, or with `open()`. |
+| `FloorSwitch` | On when someone steps on it. `stays_on` keeps it on. |
+| `MovingPlatform` | Goes to `travel` and back, and carries who is on it. |
+| `Checkpoint` | A lamp that lights when the player comes near. |
+
+## Save the game
+
+```gdscript
+SaveGame.write(SaveGame.capture(self))   # on a checkpoint's `reached`
+SaveGame.restore(self, SaveGame.read())  # on the menu's `continued`
+```
+
+- Turn on the menu's `can_continue` for its Continue and Try again buttons. Call
+  `SaveGame.erase()` on `restarted`, and before `show_end` when the game is won.
+- Characters and the nodes above are saved by themselves. For anything else, add
+  the node to the group `saved` and give it `save_state()`, which returns a
+  Dictionary, and `load_state(state)`.
+- There is one saved game. A damaged file is not used.
+- A node is found by its place in the scene, so renaming or moving one makes older
+  saved games forget it.
+
+`demo/main.gd` does all of this.
 
 ## Effects
 

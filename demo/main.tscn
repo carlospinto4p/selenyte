@@ -1,10 +1,14 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://demo/main.gd" id="main"]
 [ext_resource type="PackedScene" path="res://demo/crystal.tscn" id="crystal"]
 [ext_resource type="PackedScene" path="res://addons/selenyte/third_person_character.tscn" id="character"]
 [ext_resource type="Script" path="res://addons/selenyte/follow_camera.gd" id="follow_camera"]
 [ext_resource type="PackedScene" path="res://addons/selenyte/menu/game_menu.tscn" id="menu"]
+[ext_resource type="Script" path="res://addons/selenyte/world/moving_platform.gd" id="platform"]
+[ext_resource type="Script" path="res://addons/selenyte/world/door.gd" id="door"]
+[ext_resource type="Script" path="res://addons/selenyte/world/floor_switch.gd" id="switch"]
+[ext_resource type="Script" path="res://addons/selenyte/world/checkpoint.gd" id="checkpoint"]
 [ext_resource type="PackedScene" path="res://addons/selenyte/combat/enemy.tscn" id="enemy"]
 [ext_resource type="AudioStream" path="res://demo/sounds/crystal.wav" id="sound_crystal"]
 [ext_resource type="AudioStream" path="res://demo/sounds/exit.wav" id="sound_exit"]
@@ -33,6 +37,9 @@ albedo_color = Color(0.42, 0.6, 0.4, 1)
 
 [sub_resource type="StandardMaterial3D" id="stone"]
 albedo_color = Color(0.62, 0.56, 0.62, 1)
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.7, 0.42, 0.25, 1)
 
 [sub_resource type="StandardMaterial3D" id="ring_material"]
 albedo_color = Color(0.25, 0.25, 0.3, 1)
@@ -145,6 +152,51 @@ use_collision = true
 size = Vector3(8, 1, 8)
 material = SubResource("grass")
 
+[node name="Far" type="CSGBox3D" parent="Level"]
+position = Vector3(27, 0.5, -2)
+use_collision = true
+size = Vector3(8, 1, 8)
+material = SubResource("grass")
+
+[node name="WallLeft" type="CSGBox3D" parent="Level"]
+position = Vector3(25.5, 2.5, -4.6)
+use_collision = true
+size = Vector3(0.6, 3, 2.8)
+material = SubResource("stone")
+
+[node name="WallRight" type="CSGBox3D" parent="Level"]
+position = Vector3(25.5, 2.5, 0.6)
+use_collision = true
+size = Vector3(0.6, 3, 2.8)
+material = SubResource("stone")
+
+[node name="Switch" type="Area3D" parent="Level"]
+position = Vector3(13.8, 1, 1)
+script = ExtResource("switch")
+
+[node name="Door" type="AnimatableBody3D" parent="Level" node_paths=PackedStringArray("switches")]
+position = Vector3(25.5, 2.5, -2)
+script = ExtResource("door")
+switches = [NodePath("../Switch")]
+size = Vector3(0.4, 3, 2.4)
+material = SubResource("wood")
+travel = Vector3(0, 2.9, 0)
+
+[node name="Platform" type="AnimatableBody3D" parent="Level"]
+position = Vector3(16.6, 0.75, -2)
+script = ExtResource("platform")
+material = SubResource("wood")
+travel = Vector3(4.8, 0, 0)
+travel_time = 2.5
+
+[node name="CheckpointTop" type="Area3D" parent="Level"]
+position = Vector3(1.5, 2.736, -15)
+script = ExtResource("checkpoint")
+
+[node name="CheckpointEnd" type="Area3D" parent="Level"]
+position = Vector3(9, 1, -4)
+script = ExtResource("checkpoint")
+
 [node name="Crystals" type="Node3D" parent="."]
 
 [node name="Start" parent="Crystals" instance=ExtResource("crystal")]
@@ -179,7 +231,8 @@ rotation_degrees = Vector3(0, 180, 0)
 position = Vector3(13, 1, -5)
 
 [node name="Exit" type="Node3D" parent="."]
-position = Vector3(11, 2.2, -2)
+position = Vector3(29, 2.2, -2)
+rotation_degrees = Vector3(0, 90, 0)
 
 [node name="Ring" type="MeshInstance3D" parent="Exit"]
 rotation_degrees = Vector3(90, 0, 0)
@@ -224,6 +277,7 @@ label_settings = SubResource("time_text")
 horizontal_alignment = 2
 
 [node name="Menu" parent="." instance=ExtResource("menu")]
+can_continue = true
 more_controls = Dictionary[String, StringName]({
 "Attack": &"attack",
 "Roll": &"roll"

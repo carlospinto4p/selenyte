@@ -53,6 +53,7 @@ var _roll_way := Vector3.ZERO
 func _ready() -> void:
 	DefaultInput.add_missing()
 	add_to_group(GROUP)
+	add_to_group(SaveGame.GROUP)
 	health.died.connect(_fall_down)
 
 
@@ -128,6 +129,20 @@ func revive() -> void:
 	_stunned = 0.0
 	_roll_left = 0.0
 	collision_layer = _layer
+
+
+func save_state() -> Dictionary:
+	return { "place": global_transform, "health": health.current }
+
+
+func load_state(state: Dictionary) -> void:
+	revive()
+	global_transform = state.place
+	velocity = Vector3.ZERO
+	health.put(state.health)
+	if health.is_dead():
+		_fall_down()
+	reset_physics_interpolation()
 
 
 ## Rolls where the player steers, or else ahead.

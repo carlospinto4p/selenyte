@@ -7,6 +7,8 @@ extends CanvasLayer
 ## place on `restarted`, and calls `show_end` when it is won or lost.
 
 signal restarted
+## The player wants the saved game back.
+signal continued
 
 ## Where the volume is kept. `PlayTest` changes it, to leave the player's alone.
 static var settings_path := "user://settings.cfg"
@@ -14,12 +16,17 @@ static var settings_path := "user://settings.cfg"
 @export var open_at_start := true
 ## Whether there is a Restart button, and R does the same.
 @export var can_restart := true
+## Whether it offers the saved game, when there is one: at the start, and when the
+## game is lost.
+@export var can_continue := false
 ## The game's own input actions to show with the controls: what the player reads,
 ## and the name of the action.
 @export var more_controls: Dictionary[String, StringName] = { }
 
 var _started := false
 var _ended := false
+# Whether the first button brings the saved game back.
+var _continues := false
 
 @onready var _title: Label = %Title
 @onready var _play: Button = %Play
@@ -57,23 +64,28 @@ func _unhandled_input(event: InputEvent) -> void:
 		restart()
 	elif visible and not _ended:
 		if event.is_action_pressed("menu") or event.is_action_pressed("ui_cancel"):
-			_click.play()
-			close()
+			_choose_play()
 	elif not visible and event.is_action_pressed("menu"):
 		_click.play()
 		open()
 
 
 func open() -> void:
-	_show(ProjectSettings.get_setting("application/config/name"), "Resume" if _started else "Play")
-	_restart.visible = can_restart and _started
+	_continues = not _started and can_continue and SaveGame.exists()
+	var play := "Continue" if _continues else "Resume" if _started else "Play"
+	_show(ProjectSettings.get_setting("application/config/name"), play)
+	_restart.visible = can_restart and (_started or _continues)
+	_restart.text = "New game" if _continues else "Restart"
 
 
-## Opens it with the result of the game. The only way on is to play again.
+## Opens it with the result of the game. A game that is won erases what it saved
+## first, so that the way on is a new one.
 func show_end(result: String) -> void:
 	_ended = true
-	_show(result, "Play again")
-	_restart.hide()
+	_continues = can_continue and SaveGame.exists()
+	_show(result, "Try again" if _continues else "Play again")
+	_restart.visible = can_restart and _continues
+	_restart.text = "Restart"
 
 
 func close() -> void:
@@ -100,7 +112,12 @@ func _show(title: String, play: String) -> void:
 
 
 func _choose_play() -> void:
-	if _ended:
+	if _continues:
+		_click.play()
+		_ended = false
+		close()
+		continued.emit()
+	elif _ended:
 		restart()
 	else:
 		_click.play()

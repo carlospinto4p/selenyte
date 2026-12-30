@@ -58,6 +58,13 @@ func revive() -> void:
 	reset_physics_interpolation()
 
 
+func load_state(state: Dictionary) -> void:
+	super(state)
+	if health.is_dead():
+		hide()
+		set_physics_process(false)
+
+
 func _painted(material: BaseMaterial3D) -> BaseMaterial3D:
 	var key := [material, color]
 	if not _paints.has(key):

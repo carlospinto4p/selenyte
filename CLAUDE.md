@@ -24,6 +24,7 @@ Godot editor.
 | Test the menu and the sounds | `godot --headless --fixed-fps 60 --path . --script res://tests/menu.gd` |
 | Test how the figure moves | `godot --headless --fixed-fps 60 --path . --script res://tests/character.gd` |
 | Test the fights | `godot --headless --fixed-fps 60 --path . --script res://tests/combat.gd` |
+| Test doors, platforms and saving | `godot --headless --fixed-fps 60 --path . --script res://tests/world.gd` |
 | Run the tests that need a window | `addons/selenyte/testing/run_in_window.sh res://tests/window.gd` |
 | Turn a Blender file into a model | `addons/selenyte/models/blend_to_gltf.sh <model.blend> <folder/model.glb>` |
 | Make the sample model again, after a change to that | `tests/samples/make_model.sh`, then the tests |
@@ -47,6 +48,8 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | `addons/selenyte/character_animation.gd` | Picks and mixes the animations. |
 | `addons/selenyte/character_effects.gd`, `burst.gd` | Sparks, dust and the shaking camera. |
 | `addons/selenyte/combat/` | Health, blows and enemies. |
+| `addons/selenyte/world/` | Doors, floor switches, moving platforms and checkpoints. |
+| `addons/selenyte/save_game.gd` | Saves a game and brings it back. |
 | `addons/selenyte/menu/` | The menu: pause, controls and volume. |
 | `addons/selenyte/character_sounds.gd` | Its steps, jumps and landings. |
 | `addons/selenyte/models/` | From Blender to Godot. |
@@ -59,6 +62,7 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | `scripts/make_sounds.py` | Makes every sound, in the addon and in `demo/`. |
 | `tests/character.gd` | The feet, steps, jump and landing of the figure. |
 | `tests/combat.gd` | Blows, health and what an enemy does. |
+| `tests/world.gd` | Doors, switches, platforms, checkpoints and saving. |
 | `tests/menu.gd` | The menu and the sounds. In a window, the mouse too. |
 | `tests/run.gd` | The tests that need no window. |
 | `tests/samples/` | A scene, a model and a failing test that the tests use. |

@@ -11,16 +11,17 @@ enum State {
 	LOST,
 }
 
-@export_range(5.0, 300.0, 1.0, "suffix:s") var time_limit := 60.0
+@export_range(5.0, 300.0, 1.0, "suffix:s") var time_limit := 90.0
 ## How near the character's middle must be to a crystal or to the exit.
 @export_range(0.1, 5.0, 0.1, "suffix:m") var reach := 1.0
-## Below this, the character is put back at the start.
+## Below this, the character is put back at the last checkpoint, or at the start.
 @export_range(-50.0, 0.0, 0.5, "suffix:m") var lowest_height := -8.0
 
 var state := State.READY
 var time_left := 0.0
 
 var _start: Transform3D
+var _first_moment: Dictionary
 
 @onready var _character: ThirdPersonCharacter = $Character
 @onready var _crystals: Array[Node] = $Crystals.get_children()
@@ -41,12 +42,21 @@ var _start: Transform3D
 
 func _ready() -> void:
 	_menu.restarted.connect(restart)
-	_start = _character.transform
+	_menu.continued.connect(
+		func() -> void:
+			_go_back_to(SaveGame.read()),
+	)
+	for checkpoint: Checkpoint in get_tree().get_nodes_in_group(Checkpoint.CHECKPOINTS):
+		checkpoint.reached.connect(_save)
+	_start = _character.global_transform
 	_fill_row(_icons, _crystals.size(), 34.0)
 	_fill_row(_hearts, _character.health.maximum, 40.0)
 	_character.health.changed.connect(_show_progress)
 	_character.health.died.connect(_lose_the_fight)
-	restart()
+	time_left = time_limit
+	add_to_group(SaveGame.GROUP)
+	_first_moment = SaveGame.capture(self)
+	_show_progress()
 
 
 func _process(delta: float) -> void:
@@ -61,19 +71,31 @@ func _physics_process(delta: float) -> void:
 		_play(delta)
 	if _character.position.y < lowest_height:
 		_fall_sound.play()
-		_put_at_start()
+		_put_at_checkpoint()
 
 
+## Forgets the saved game, and puts everything back as it was at first.
 func restart() -> void:
-	state = State.READY
-	time_left = time_limit
+	SaveGame.erase()
+	_go_back_to(_first_moment)
+
+
+func save_state() -> Dictionary:
+	var taken := _crystals.filter(
+		func(crystal: Node3D) -> bool:
+			return not crystal.visible,
+	)
+	var names := taken.map(
+		func(crystal: Node3D) -> String:
+			return crystal.name,
+	)
+	return { "time_left": time_left, "taken": names }
+
+
+func load_state(data: Dictionary) -> void:
+	time_left = data.time_left
 	for crystal: Node3D in _crystals:
-		crystal.show()
-	for enemy: Enemy in _enemies.get_children():
-		enemy.revive()
-	_character.revive()
-	_put_at_start()
-	_show_progress()
+		crystal.visible = String(crystal.name) not in data.taken
 
 
 func crystals_left() -> int:
@@ -111,6 +133,8 @@ func _play_crystal_sound() -> void:
 
 func _finish(result: State, text: String) -> void:
 	state = result
+	if state == State.WON:
+		SaveGame.erase()
 	(_win_sound if state == State.WON else _lose_sound).play()
 	_menu.show_end(text)
 
@@ -142,8 +166,21 @@ func _reaches(thing: Node3D) -> bool:
 	return middle.distance_to(thing.global_position) < reach
 
 
-func _put_at_start() -> void:
-	_character.transform = _start
+## A checkpoint also gives the health back.
+func _save() -> void:
+	_character.health.refill()
+	SaveGame.write(SaveGame.capture(self))
+
+
+func _go_back_to(moment: Dictionary) -> void:
+	SaveGame.restore(self, moment)
+	state = State.READY
+	_show_progress()
+
+
+func _put_at_checkpoint() -> void:
+	var checkpoint := Checkpoint.last(self)
+	_character.global_transform = checkpoint.global_transform if checkpoint else _start
 	_character.velocity = Vector3.ZERO
 	_character.reset_physics_interpolation()
 

@@ -1,0 +1,74 @@
+class_name SaveGame
+## Saves a game, and brings it back.
+##
+## A node takes part by being in the group `saved` and having two methods:
+## `save_state()`, which returns a Dictionary, and `load_state(state)`. The
+## characters, switches, doors, platforms and checkpoints of Selenyte do.
+##
+## `capture` and `restore` do it in memory, which also starts a level again.
+## `write` and `read` keep it in a file.
+
+const GROUP := &"saved"
+
+## `PlayTest` changes it, to leave the player's alone.
+static var path := "user://save.dat"
+
+
+## The state of `root` and everything in it.
+static func capture(root: Node) -> Dictionary:
+	var data := { }
+	for node in root.get_tree().get_nodes_in_group(GROUP):
+		if node == root or root.is_ancestor_of(node):
+			data[String(root.get_path_to(node))] = node.save_state()
+	return data
+
+
+## Puts it back. What is no longer in the game is left out.
+static func restore(root: Node, data: Dictionary) -> void:
+	for place: String in data:
+		var node := root.get_node_or_null(place)
+		if node and node.is_in_group(GROUP):
+			node.load_state(data[place])
+
+
+static func exists() -> bool:
+	return not read().is_empty()
+
+
+## Writes a new file first, so that the old one is safe until this one is whole.
+static func write(data: Dictionary) -> bool:
+	var bytes := var_to_bytes(data)
+	var file := FileAccess.open(path + ".new", FileAccess.WRITE)
+	if file == null:
+		push_warning("The game is not saved: " + error_string(FileAccess.get_open_error()))
+		return false
+	file.store_buffer(_checksum(bytes))
+	file.store_buffer(bytes)
+	var whole := file.get_error() == OK
+	file.close()
+	return whole and DirAccess.rename_absolute(path + ".new", path) == OK
+
+
+## Empty if there is no saved game, or if its file is damaged.
+static func read() -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return { }
+	var all := FileAccess.get_file_as_bytes(path)
+	var bytes := all.slice(32)
+	if bytes.is_empty() or _checksum(bytes) != all.slice(0, 32):
+		push_warning("The saved game is damaged, so it is not used: " + path)
+		return { }
+	var data: Variant = bytes_to_var(bytes)
+	return data if data is Dictionary else { }
+
+
+static func erase() -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+
+
+static func _checksum(bytes: PackedByteArray) -> PackedByteArray:
+	var context := HashingContext.new()
+	context.start(HashingContext.HASH_SHA256)
+	context.update(bytes)
+	return context.finish()
