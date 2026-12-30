@@ -7,6 +7,13 @@ extends CharacterBody3D
 ## Blender's front view arrives facing +Z. The steepest slope it climbs is
 ## `floor_max_angle`.
 
+signal jumped
+## After a fall, or a jump. Not after a small step down.
+signal landed
+
+## The slowest fall that counts as a landing, in m/s.
+const LANDING_SPEED := 1.5
+
 @export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m/s") var walk_speed := 3.0
 @export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m/s") var run_speed := 6.0
 @export_range(0.0, 10.0, 0.1, "or_greater", "suffix:m") var jump_height := 1.2
@@ -31,11 +38,15 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 	elif Input.is_action_just_pressed("jump"):
 		velocity.y = sqrt(2.0 * get_gravity().length() * jump_height)
+		jumped.emit()
 
 	if direction:
 		var heading := atan2(-direction.x, -direction.z)
 		rotation.y = rotate_toward(rotation.y, heading, turn_speed * delta)
+	var falling := not is_on_floor() and velocity.y < -LANDING_SPEED
 	move_and_slide()
+	if falling and is_on_floor():
+		landed.emit()
 
 
 ## Where the player steers, on the ground plane. Its length is 0 to 1.

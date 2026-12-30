@@ -6,6 +6,7 @@ extends PlayTest
 func test_the_character_walks() -> void:
 	var main := await open_scene("res://main.tscn")
 	var character: ThirdPersonCharacter = main.get_node("Character")
+	await tap_key(KEY_ENTER)
 	press_key(KEY_W, true)
 	await ticks(30)
 	press_key(KEY_W, false)

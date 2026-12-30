@@ -30,7 +30,7 @@ On a fresh clone, or after adding a file with a `class_name`, run
 
 | Path | Holds |
 |------|-------|
-| `main.tscn` | The first scene: a floor, the character and its camera. |
-| `addons/selenyte/` | The character, camera, controls, tests and Blender import. |
+| `main.tscn` | The first scene: a floor, the character, its camera and the menu. |
+| `addons/selenyte/` | The character, camera, controls, sounds, menu, tests and Blender import. |
 | `tests/run.gd` | The tests that need no window. |
 | `tests/window.gd` | Pictures and speed. |

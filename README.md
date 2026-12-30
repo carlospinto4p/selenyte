@@ -6,7 +6,7 @@ A shared base for 3D games, built as a layer on top of
 [Godot 4.8](https://godotengine.org/).
 
 It has just started. Today it holds a third-person character, a camera that
-follows it, and a small game to try them in.
+follows it, sounds, a menu, and a small game to try them in.
 
 ## Try it
 
@@ -26,10 +26,10 @@ addons/selenyte/testing/run_in_window.sh res://tests/window.gd   # mouse, pictur
 | Look | Mouse | Right stick |
 | Run | Shift | Left shoulder button |
 | Jump | Space | Bottom button (A) |
+| Menu | Escape | Start |
 
-In the demo, collect the six crystals and reach the exit in 60 seconds. R, or
-Start on a gamepad, starts again. Escape frees the mouse and a click takes it
-back.
+In the demo, collect the six crystals and reach the exit in 60 seconds. R starts
+again.
 
 ## Make a game
 
@@ -37,7 +37,7 @@ back.
 scripts/new_game.sh ../my_game "My Game"
 ```
 
-The new game has a floor, the character and its camera, tests that pass, and a
+The new game has a floor, the character and its camera, a menu, tests that pass, and a
 `CLAUDE.md`, so that Claude can build on it from prompts. To change things by
 hand, open it in the Godot editor: `godot --path ../my_game --editor`.
 
@@ -58,8 +58,10 @@ game changed inside `addons/selenyte/` is lost, and the first command lists it.
    `Model` node with the game's own model.
 3. Add a `Camera3D` with the script `follow_camera.gd`, and set its `target` to
    the character.
-4. Set `Input.mouse_mode` to `MOUSE_MODE_CAPTURED` for the mouse to turn the
-   camera.
+4. Add `menu/game_menu.tscn`. It pauses the game, shows its controls and frees
+   the mouse. Connect `restarted`, or turn off `can_restart`, and call `show_end`
+   when the game is won or lost. `more_controls` adds the game's own controls to
+   the list.
 5. Turn on Physics > Common > Physics Interpolation in the project settings.
    Without it, movement is less smooth on screens faster than 60 Hz.
 
@@ -88,6 +90,11 @@ the mouse, save pictures and measure how long a frame takes. `tests/run.gd` and
 
 The mouse and the pictures need a window. `run_in_window.sh` opens one that
 nobody sees. It needs Linux and [cage](https://github.com/cage-kiosk/cage).
+
+## Change a sound
+
+The players are under the character's `Sounds` node: give one another stream.
+The sounds that come with Selenyte are made by `scripts/make_sounds.py`.
 
 ## Change a control
 

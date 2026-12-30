@@ -44,6 +44,8 @@ func _ready() -> void:
 	_pitch = global_rotation.x
 	_distance = distance
 	_probe.shape = _ball
+	# Behind the target from the start, also in a game that starts paused.
+	_process.call_deferred(0.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:

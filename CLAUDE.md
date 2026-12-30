@@ -21,9 +21,11 @@ Godot editor.
 | Open the editor | `godot --path . --editor` |
 | Run the tests | `godot --headless --fixed-fps 60 --path . --script res://tests/run.gd` |
 | Test the demo by playing it | `godot --headless --fixed-fps 60 --path . --script res://tests/demo.gd` |
+| Test the menu and the sounds | `godot --headless --fixed-fps 60 --path . --script res://tests/menu.gd` |
 | Run the tests that need a window | `addons/selenyte/testing/run_in_window.sh res://tests/window.gd` |
 | Turn a Blender file into a model | `addons/selenyte/models/blend_to_gltf.sh <model.blend> <folder/model.glb>` |
 | Make the sample model again, after a change to that | `tests/samples/make_model.sh`, then the tests |
+| Make the sounds again, after a change to them | `uv run --no-project python scripts/make_sounds.py`, then `--import` |
 | Make a new game | `scripts/new_game.sh <new folder> "<name>"` |
 | Put a version of Selenyte into a game | `scripts/update_game.sh <game folder> [version] [--apply]` |
 | Test those two and `starter/` | `tests/starter.sh` |
@@ -39,6 +41,8 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | `addons/selenyte/third_person_character.tscn` | The character: walk, run, jump, slopes. |
 | `addons/selenyte/follow_camera.gd` | The camera that follows it. |
 | `addons/selenyte/default_input.gd` | The default keys and gamepad inputs. |
+| `addons/selenyte/menu/` | The menu: pause, controls and volume. |
+| `addons/selenyte/character_sounds.gd` | Its steps, jumps and landings. |
 | `addons/selenyte/models/` | From Blender to Godot. |
 | `addons/selenyte/testing/play_test.gd` | The base of every test: input, pictures, speed. |
 | `addons/selenyte/testing/run_in_window.sh` | Runs a test in a window nobody sees. |
@@ -46,6 +50,8 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | `tests/demo.gd` | Plays the demo from start to end. |
 | `icon/icon.svg` | The icon. |
 | `starter/` | What a new game starts from. `GAME_NAME` is filled in. |
+| `scripts/make_sounds.py` | Makes every sound, in the addon and in `demo/`. |
+| `tests/menu.gd` | The menu and the sounds. In a window, the mouse too. |
 | `tests/run.gd` | The tests that need no window. |
 | `tests/samples/` | A scene, a model and a failing test that the tests use. |
 | `tests/window.gd` | The mouse test, pictures and speed of the test scene. |

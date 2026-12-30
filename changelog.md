@@ -1,6 +1,19 @@
 ## Changelog - selenyte
 
 
+### v0.8.0 - 30th December 2026
+
+- Added a menu for every game, `addons/selenyte/menu/game_menu.tscn`. It pauses
+  the game, shows the controls as pictures of keys and gamepad buttons, and keeps
+  the volume. The demo and new games have it.
+- Added sounds: steps, jumps, landings and the menu for every game, and crystals,
+  the exit, winning, losing, falls and the last ten seconds in the demo.
+  `scripts/make_sounds.py` makes them.
+- Escape, or Start on a gamepad, opens the menu, and R starts again. A gamepad
+  can now choose in menus, which Godot 4.8 does not set up by itself.
+- The camera is behind its target from the first moment, also in a paused game.
+
+
 ### v0.7.0 - 30th December 2026
 
 - Added a small demo game in `demo/`: collect six crystals over platforms and a

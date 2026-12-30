@@ -7,7 +7,7 @@ const DEMO := "res://demo/main.tscn"
 
 
 func test_can_be_won() -> void:
-	var game := await open_scene(DEMO)
+	var game := await _open_game()
 	await _picture("start")
 	await _run_to(game, Vector3(3.0, 0.0, -3.0))
 	check(game.crystals_left() == 5, "the first crystal is collected")
@@ -30,17 +30,19 @@ func test_can_be_won() -> void:
 	await _run_to(game, Vector3(10.0, 1.0, -4.5), true)
 	await _run_to(game, Vector3(11.0, 1.0, -2.0))
 	check(game.state == game.State.WON, "the exit wins the game")
-	check(game.get_node("Screen/End").visible, "the end is shown")
+	check(game.get_node("Sounds/Win").playing, "with its sound")
+	check(game.get_node("Menu").visible, "the end is shown")
 	print("Won with %.1f s left of %.0f" % [game.time_left, game.time_limit])
 	await _picture("won")
 
-	press_key(KEY_R, true)
-	press_key(KEY_R, false)
+	await tap_key(KEY_ESCAPE)
+	check(game.get_node("Menu").visible, "Escape does not skip the end")
+	await tap_key(KEY_R)
 	await ticks(5)
 	check(game.state == game.State.READY, "R starts again")
 	check(game.crystals_left() == 6, "with every crystal back")
 	check(game.time_left == game.time_limit, "and all the time")
-	check(not game.get_node("Screen/End").visible, "and no end on the screen")
+	check(not game.get_node("Menu").visible, "and no end on the screen")
 	press_key(KEY_W, true)
 	await ticks(20)
 	press_key(KEY_W, false)
@@ -49,7 +51,7 @@ func test_can_be_won() -> void:
 
 
 func test_exit_needs_every_crystal() -> void:
-	var game := await open_scene(DEMO)
+	var game := await _open_game()
 	game.get_node("Character").position = Vector3(11.0, 1.0, 1.0)
 	await _run_to(game, Vector3(11.0, 1.0, -2.0))
 	check(game.state == game.State.PLAYING, "the exit does nothing with crystals left")
@@ -57,13 +59,16 @@ func test_exit_needs_every_crystal() -> void:
 
 
 func test_time_runs_out() -> void:
-	var game := await open_scene(DEMO)
+	var game := await _open_game()
 	await ticks(60)
 	check(game.time_left == game.time_limit, "the time waits for the first step")
 	await _run_to(game, Vector3(0.0, 0.0, 0.0))
+	game.time_left = 10.1
+	check(await hears(game.get_node("Sounds/Tick"), 10), "the last seconds tick")
 	game.time_left = 0.5
 	await ticks(40)
 	check(game.state == game.State.LOST, "no time left loses the game")
+	check(game.get_node("Sounds/Lose").playing, "with its sound")
 	var character: ThirdPersonCharacter = game.get_node("Character")
 	var place := character.position
 	press_key(KEY_W, true)
@@ -71,15 +76,16 @@ func test_time_runs_out() -> void:
 	press_key(KEY_W, false)
 	check(character.position.is_equal_approx(place), "and the character stops")
 	await _picture("lost")
-	press_button(JOY_BUTTON_START, true)
-	press_button(JOY_BUTTON_START, false)
+	press_button(JOY_BUTTON_A, true)
+	await ticks(1)
+	press_button(JOY_BUTTON_A, false)
 	await ticks(5)
-	check(game.state == game.State.READY, "Start on the gamepad starts again")
+	check(game.state == game.State.READY, "A on the gamepad chooses Play again")
 	await close_scene(game)
 
 
 func test_a_fall_goes_back_to_the_start() -> void:
-	var game := await open_scene(DEMO)
+	var game := await _open_game()
 	await _run_to(game, Vector3(3.0, 0.0, -3.0))
 	var character: ThirdPersonCharacter = game.get_node("Character")
 	character.position = Vector3(0.0, 0.0, 9.0)
@@ -88,6 +94,15 @@ func test_a_fall_goes_back_to_the_start() -> void:
 	check(game.crystals_left() == 5, "with the crystal it had")
 	check(game.state == game.State.PLAYING, "and the game goes on")
 	await close_scene(game)
+
+
+## Opens the demo and chooses Play.
+func _open_game() -> Node:
+	var game := await open_scene(DEMO)
+	check(game.get_node("Menu").visible, "the demo starts with its menu")
+	await tap_key(KEY_ENTER)
+	check(not game.get_node("Menu").visible, "Enter chooses Play")
+	return game
 
 
 ## Runs straight to a place, by turning the camera to it and holding W. With

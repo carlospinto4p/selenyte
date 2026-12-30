@@ -17,11 +17,19 @@ var _pauses := true
 
 func _initialize() -> void:
 	OS.add_logger(_errors)
+	# Its own file, so that a test neither reads nor changes the player's volume.
+	GameMenu.settings_path = "user://test_settings_%d.cfg" % OS.get_process_id()
 	for method in get_method_list():
 		var test: String = method.name
 		if test.begins_with("test_"):
 			await call(test)
+	if FileAccess.file_exists(GameMenu.settings_path):
+		DirAccess.remove_absolute(GameMenu.settings_path)
 	OS.remove_logger(_errors)
+	# The sound thread lets go of the last sounds a moment after they stop.
+	for frame in 10:
+		OS.delay_msec(10)
+		await process_frame
 	var failures := _failures + _errors.count
 	print("FAILED: %d" % failures if failures else "All tests passed")
 	quit(1 if failures else 0)
@@ -68,6 +76,23 @@ func press_key(key: Key, pressed: bool) -> void:
 	event.keycode = key
 	event.pressed = pressed
 	Input.parse_input_event(event)
+
+
+## Waits like `ticks`, and says if the player sounds at any time in it.
+func hears(player: Node, count: int) -> bool:
+	var heard := false
+	for tick in count:
+		await ticks(1)
+		heard = heard or player.playing
+	return heard
+
+
+## Presses a key and lets it go.
+func tap_key(key: Key) -> void:
+	press_key(key, true)
+	await ticks(1)
+	press_key(key, false)
+	await ticks(1)
 
 
 func press_button(button: JoyButton, pressed: bool) -> void:

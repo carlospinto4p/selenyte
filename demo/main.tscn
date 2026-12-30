@@ -1,9 +1,16 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://demo/main.gd" id="main"]
 [ext_resource type="PackedScene" path="res://demo/crystal.tscn" id="crystal"]
 [ext_resource type="PackedScene" path="res://addons/selenyte/third_person_character.tscn" id="character"]
 [ext_resource type="Script" path="res://addons/selenyte/follow_camera.gd" id="follow_camera"]
+[ext_resource type="PackedScene" path="res://addons/selenyte/menu/game_menu.tscn" id="menu"]
+[ext_resource type="AudioStream" path="res://demo/sounds/crystal.wav" id="sound_crystal"]
+[ext_resource type="AudioStream" path="res://demo/sounds/exit.wav" id="sound_exit"]
+[ext_resource type="AudioStream" path="res://demo/sounds/win.wav" id="sound_win"]
+[ext_resource type="AudioStream" path="res://demo/sounds/lose.wav" id="sound_lose"]
+[ext_resource type="AudioStream" path="res://demo/sounds/fall.wav" id="sound_fall"]
+[ext_resource type="AudioStream" path="res://demo/sounds/tick.wav" id="sound_tick"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.16, 0.2, 0.42, 1)
@@ -61,16 +68,6 @@ height = 40.0
 
 [sub_resource type="LabelSettings" id="time_text"]
 font_size = 40
-outline_size = 8
-outline_color = Color(0, 0, 0, 0.6)
-
-[sub_resource type="LabelSettings" id="result_text"]
-font_size = 72
-outline_size = 12
-outline_color = Color(0, 0, 0, 0.6)
-
-[sub_resource type="LabelSettings" id="again_text"]
-font_size = 28
 outline_size = 8
 outline_color = Color(0, 0, 0, 0.6)
 
@@ -203,17 +200,25 @@ offset_bottom = 72.0
 label_settings = SubResource("time_text")
 horizontal_alignment = 2
 
-[node name="End" type="VBoxContainer" parent="Screen"]
-anchor_right = 1.0
-anchor_top = 0.25
-anchor_bottom = 0.25
-grow_horizontal = 2
+[node name="Menu" parent="." instance=ExtResource("menu")]
 
-[node name="Result" type="Label" parent="Screen/End"]
-label_settings = SubResource("result_text")
-horizontal_alignment = 1
+[node name="Sounds" type="Node" parent="."]
+process_mode = 3
 
-[node name="Again" type="Label" parent="Screen/End"]
-text = "R / Start: play again"
-label_settings = SubResource("again_text")
-horizontal_alignment = 1
+[node name="Crystal" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("sound_crystal")
+
+[node name="Exit" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("sound_exit")
+
+[node name="Win" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("sound_win")
+
+[node name="Lose" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("sound_lose")
+
+[node name="Fall" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("sound_fall")
+
+[node name="Tick" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("sound_tick")

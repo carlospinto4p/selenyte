@@ -1,0 +1,115 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://addons/selenyte/menu/game_menu.gd" id="script"]
+[ext_resource type="AudioStream" path="res://addons/selenyte/sounds/click.wav" id="click"]
+
+[sub_resource type="StyleBoxFlat" id="button"]
+bg_color = Color(1, 1, 1, 0.1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="button_hover"]
+bg_color = Color(1, 1, 1, 0.22)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="focus"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="Theme" id="theme"]
+default_font_size = 24
+Button/styles/normal = SubResource("button")
+Button/styles/hover = SubResource("button_hover")
+Button/styles/pressed = SubResource("button_hover")
+Button/styles/focus = SubResource("focus")
+
+[sub_resource type="LabelSettings" id="title"]
+font_size = 64
+
+[node name="GameMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("script")
+
+[node name="Click" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("click")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.05, 0.05, 0.12, 0.72)
+
+[node name="Middle" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = SubResource("theme")
+
+[node name="Parts" type="VBoxContainer" parent="Middle"]
+theme_override_constants/separation = 48
+
+[node name="Title" type="Label" parent="Middle/Parts"]
+unique_name_in_owner = true
+label_settings = SubResource("title")
+horizontal_alignment = 1
+
+[node name="Sides" type="HBoxContainer" parent="Middle/Parts"]
+theme_override_constants/separation = 96
+
+[node name="Choices" type="VBoxContainer" parent="Middle/Parts/Sides"]
+custom_minimum_size = Vector2(280, 0)
+theme_override_constants/separation = 14
+
+[node name="Play" type="Button" parent="Middle/Parts/Sides/Choices"]
+unique_name_in_owner = true
+text = "Play"
+
+[node name="Restart" type="Button" parent="Middle/Parts/Sides/Choices"]
+unique_name_in_owner = true
+text = "Restart"
+
+[node name="Quit" type="Button" parent="Middle/Parts/Sides/Choices"]
+unique_name_in_owner = true
+text = "Quit"
+
+[node name="Sound" type="HBoxContainer" parent="Middle/Parts/Sides/Choices"]
+theme_override_constants/separation = 16
+
+[node name="Name" type="Label" parent="Middle/Parts/Sides/Choices/Sound"]
+text = "Sound"
+
+[node name="Volume" type="HSlider" parent="Middle/Parts/Sides/Choices/Sound"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.1
+value = 0.8
+
+[node name="Controls" type="GridContainer" parent="Middle/Parts/Sides"]
+unique_name_in_owner = true
+columns = 3
+theme_override_constants/h_separation = 32
+theme_override_constants/v_separation = 12

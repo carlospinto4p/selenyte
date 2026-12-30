@@ -1,8 +1,7 @@
 extends Node3D
 ## A small game: collect every crystal, then reach the exit before time runs out.
 ##
-## The time starts with the first step. R, or Start on a gamepad, starts again.
-## Escape frees the mouse, and a click takes it back.
+## The time starts with the first step.
 
 enum State {
 	READY,
@@ -28,12 +27,17 @@ var _start: Transform3D
 @onready var _exit_light: Node3D = $Exit/Light
 @onready var _time: Label = $Screen/Time
 @onready var _icons: Node2D = $Screen/Icons
-@onready var _end: Control = $Screen/End
-@onready var _result: Label = $Screen/End/Result
+@onready var _menu: GameMenu = $Menu
+@onready var _crystal_sound: AudioStreamPlayer = $Sounds/Crystal
+@onready var _exit_sound: AudioStreamPlayer = $Sounds/Exit
+@onready var _win_sound: AudioStreamPlayer = $Sounds/Win
+@onready var _lose_sound: AudioStreamPlayer = $Sounds/Lose
+@onready var _fall_sound: AudioStreamPlayer = $Sounds/Fall
+@onready var _tick_sound: AudioStreamPlayer = $Sounds/Tick
 
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_menu.restarted.connect(restart)
 	_start = _character.transform
 	var icon: Polygon2D = _icons.get_child(0)
 	for index in range(1, _crystals.size()):
@@ -41,19 +45,6 @@ func _ready() -> void:
 		copy.position.x += index * 34.0
 		_icons.add_child(copy)
 	restart()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	var key := event as InputEventKey
-	var button := event as InputEventJoypadButton
-	if event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.is_pressed():
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif key and key.keycode == KEY_R and key.pressed and not key.echo:
-		restart()
-	elif button and button.button_index == JOY_BUTTON_START and button.pressed:
-		restart()
 
 
 func _process(delta: float) -> void:
@@ -67,6 +58,7 @@ func _physics_process(delta: float) -> void:
 	if state == State.PLAYING:
 		_play(delta)
 	if _character.position.y < lowest_height:
+		_fall_sound.play()
 		_put_at_start()
 
 
@@ -75,8 +67,6 @@ func restart() -> void:
 	time_left = time_limit
 	for crystal: Node3D in _crystals:
 		crystal.show()
-	_character.process_mode = Node.PROCESS_MODE_INHERIT
-	_end.hide()
 	_put_at_start()
 	_show_progress()
 
@@ -89,10 +79,14 @@ func crystals_left() -> int:
 
 
 func _play(delta: float) -> void:
+	var second := ceilf(time_left)
 	time_left = maxf(time_left - delta, 0.0)
+	if time_left < 10.0 and time_left > 0.0 and ceilf(time_left) < second:
+		_tick_sound.play()
 	for crystal: Node3D in _crystals:
 		if crystal.visible and _reaches(crystal):
 			crystal.hide()
+			_play_crystal_sound()
 	if crystals_left() == 0 and _reaches(_exit):
 		_finish(State.WON, "You made it!")
 	elif time_left == 0.0:
@@ -100,11 +94,19 @@ func _play(delta: float) -> void:
 	_show_progress()
 
 
+## Each crystal sounds two semitones higher than the one before.
+func _play_crystal_sound() -> void:
+	var before := _crystals.size() - crystals_left() - 1
+	_crystal_sound.pitch_scale = pow(2.0, before * 2.0 / 12.0)
+	_crystal_sound.play()
+	if crystals_left() == 0:
+		_exit_sound.play()
+
+
 func _finish(result: State, text: String) -> void:
 	state = result
-	_result.text = text
-	_end.show()
-	_character.process_mode = Node.PROCESS_MODE_DISABLED
+	(_win_sound if state == State.WON else _lose_sound).play()
+	_menu.show_end(text)
 
 
 func _reaches(thing: Node3D) -> bool:
