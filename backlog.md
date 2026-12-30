@@ -4,11 +4,6 @@
 
 - [ ] **Later shared parts,** each built when a game needs it: saving,
   settings, sound and menus.
-- [ ] **Build the tools Claude needs to check a 3D game alone:** automated
-  play tests, screenshots and speed checks. Include a test that the mouse
-  turns the camera: `tests/run.gd` cannot have one, because a headless Godot
-  does not capture the mouse. It was checked by script in a real window for
-  v0.3.0.
 - [ ] **Import 3D models from Blender by script,** as glTF files. Blender has
   to be installed first.
 - [ ] **Make a starter game** that a new game is created from, using a fixed

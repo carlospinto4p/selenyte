@@ -16,6 +16,7 @@ With Godot 4.8 installed, from this folder:
 godot --headless --path . --import   # once, after cloning
 godot --path .                       # open the test scene
 godot --headless --fixed-fps 60 --path . --script res://tests/run.gd   # run the tests
+addons/selenyte/testing/run_in_window.sh res://tests/window.gd   # mouse, pictures and speed
 ```
 
 | | Keyboard and mouse | Gamepad |
@@ -38,6 +39,18 @@ In the test scene, Escape frees the mouse and a click takes it back.
    camera.
 5. Turn on Physics > Common > Physics Interpolation in the project settings.
    Without it, movement is less smooth on screens faster than 60 Hz.
+
+## Test a game
+
+Write a script that extends `PlayTest`, with a method for each test whose name
+starts with `test_`. It can press keys and gamepad buttons, move the sticks and
+the mouse, save pictures and measure how long a frame takes. `tests/run.gd` and
+`tests/window.gd` are examples.
+
+The mouse and the pictures need a window. `run_in_window.sh` opens one that
+nobody sees. It needs Linux and [cage](https://github.com/cage-kiosk/cage).
+
+## Change a control
 
 To change a control, define its action in the game's input map. The names are
 in `default_input.gd`.

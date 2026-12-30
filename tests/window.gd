@@ -1,0 +1,38 @@
+extends PlayTest
+## The tests that need a window:
+##   addons/selenyte/testing/run_in_window.sh res://tests/window.gd
+
+
+func test_mouse_turns_the_camera_while_captured() -> void:
+	var main := await open_scene("res://demo/main.tscn")
+	var camera: FollowCamera = main.get_node("Camera")
+	var start := camera.global_rotation
+	move_mouse(Vector2(200.0, 100.0))
+	await ticks(2)
+	var turned := camera.global_rotation - start
+	var expected := Vector3(-100.0, -200.0, 0.0) * camera.mouse_speed
+	check(turned.is_equal_approx(expected), "the mouse turns the camera right and down")
+
+	press_key(KEY_ESCAPE, true)
+	press_key(KEY_ESCAPE, false)
+	await ticks(2)
+	start = camera.global_rotation
+	move_mouse(Vector2(200.0, 100.0))
+	await ticks(2)
+	check(camera.global_rotation.is_equal_approx(start), "Escape frees the mouse")
+	await close_scene(main)
+
+
+func test_pictures_and_speed() -> void:
+	var main := await open_scene("res://demo/main.tscn")
+	var character: ThirdPersonCharacter = main.get_node("Character")
+	await ticks(60)
+	await save_picture("start")
+	await measure_speed("the demo")
+	character.position = Vector3(-7.0, 1.6, -5.0)
+	await ticks(60)
+	await save_picture("slope")
+	character.position = Vector3(3.0, 0.0, 11.0)
+	await ticks(60)
+	await save_picture("wall")
+	await close_scene(main)

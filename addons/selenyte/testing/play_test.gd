@@ -1,0 +1,159 @@
+class_name PlayTest
+extends SceneTree
+## The base of a test that plays the game. It runs each method whose name starts
+## with `test_`, and exits with 1 if a check fails or a script has an error.
+##
+## Without a window, for everything that does not need a picture or the mouse:
+##   godot --headless --fixed-fps 60 --path . --script res://tests/run.gd
+## With one, that nobody sees: `run_in_window.sh`, next to this file.
+
+## Where `save_picture` writes. `run_in_window.sh` sets it.
+const PICTURES_ARGUMENT := "--pictures="
+
+var _failures := 0
+var _errors := ErrorCounter.new()
+var _pauses := true
+
+
+func _initialize() -> void:
+	OS.add_logger(_errors)
+	for method in get_method_list():
+		var test: String = method.name
+		if test.begins_with("test_"):
+			await call(test)
+	OS.remove_logger(_errors)
+	var failures := _failures + _errors.count
+	print("FAILED: %d" % failures if failures else "All tests passed")
+	quit(1 if failures else 0)
+
+
+## With no pause at all, Jolt warns that it has too many jobs waiting.
+func _process(_delta: float) -> bool:
+	if _pauses:
+		OS.delay_msec(2)
+	return false
+
+
+func check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures += 1
+		printerr("FAIL: " + message)
+
+
+func open_scene(path: String) -> Node:
+	var scene := (load(path) as PackedScene).instantiate()
+	root.add_child(scene)
+	await ticks(10)
+	return scene
+
+
+func close_scene(scene: Node) -> void:
+	scene.queue_free()
+	await process_frame
+
+
+## Waits for physics ticks, and for the camera to follow them. `process_frame`
+## comes before the nodes are updated, so the second one is the first after it.
+func ticks(count: int) -> void:
+	for tick in count:
+		await physics_frame
+	await process_frame
+	await process_frame
+
+
+## The key by its place on the keyboard.
+func press_key(key: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.keycode = key
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+func press_button(button: JoyButton, pressed: bool) -> void:
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+func move_stick(axis: JoyAxis, value: float) -> void:
+	var event := InputEventJoypadMotion.new()
+	event.axis = axis
+	event.axis_value = value
+	Input.parse_input_event(event)
+
+
+## Moves the mouse by some pixels. A game can only capture it in a window.
+func move_mouse(by: Vector2) -> void:
+	var event := InputEventMouseMotion.new()
+	event.relative = by
+	event.screen_relative = by
+	Input.parse_input_event(event)
+
+
+## Saves what the window shows as `<name>.png`.
+func save_picture(name: String) -> void:
+	var folder := ""
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with(PICTURES_ARGUMENT):
+			folder = argument.trim_prefix(PICTURES_ARGUMENT)
+	if folder.is_empty() or DisplayServer.get_name() == "headless":
+		check(false, "the picture %s needs run_in_window.sh" % name)
+		return
+	await RenderingServer.frame_post_draw
+	var path := folder.path_join(name + ".png")
+	check(root.get_texture().get_image().save_png(path) == OK, "the picture is saved: " + path)
+	print("Picture: " + path)
+
+
+## Prints how long a frame takes now, with one physics tick in each.
+func measure_speed(name: String, frames := 120) -> void:
+	var view := root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(view, true)
+	_pauses = false
+	await ticks(10)
+	var slowest := 0.0
+	var graphics := 0.0
+	var start := Time.get_ticks_usec()
+	var last := start
+	for frame in frames:
+		await process_frame
+		var now := Time.get_ticks_usec()
+		slowest = maxf(slowest, (now - last) / 1000.0)
+		last = now
+		graphics += RenderingServer.viewport_get_measured_render_time_gpu(view)
+	_pauses = true
+	RenderingServer.viewport_set_measure_render_time(view, false)
+	print(
+		"Speed of %s: frame %.2f ms, slowest %.2f ms, graphics card %.2f ms, %d draw calls, %d MB"
+		% [
+			name,
+			(last - start) / 1000.0 / frames,
+			slowest,
+			graphics / frames,
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1e6,
+		]
+	)
+
+
+## A script error ends the test it is in, which would then look like a pass.
+class ErrorCounter:
+	extends Logger
+
+	var count := 0
+
+
+	func _log_error(
+		_function: String,
+		_file: String,
+		_line: int,
+		_code: String,
+		_rationale: String,
+		_editor_notify: bool,
+		error_type: int,
+		_backtraces: Array[ScriptBacktrace],
+	) -> void:
+		if error_type != ERROR_TYPE_WARNING:
+			count += 1

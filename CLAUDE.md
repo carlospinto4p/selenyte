@@ -16,6 +16,7 @@ adds its own default controls when the game starts.
 | Open the test scene | `godot --path .` |
 | Open the editor | `godot --path . --editor` |
 | Run the tests | `godot --headless --fixed-fps 60 --path . --script res://tests/run.gd` |
+| Run the tests that need a window | `addons/selenyte/testing/run_in_window.sh res://tests/window.gd` |
 | Format and lint the scripts | `uvx pre-commit run --all-files` |
 
 On a fresh clone, or after adding a file with a `class_name`, run
@@ -28,7 +29,10 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | `addons/selenyte/third_person_character.tscn` | The character: walk, run, jump, slopes. |
 | `addons/selenyte/follow_camera.gd` | The camera that follows it. |
 | `addons/selenyte/default_input.gd` | The default keys and gamepad inputs. |
+| `addons/selenyte/testing/play_test.gd` | The base of every test: input, pictures, speed. |
+| `addons/selenyte/testing/run_in_window.sh` | Runs a test in a window nobody sees. |
 | `demo/` | A small scene to try the engine in. |
 | `icon/icon.svg` | The icon. |
-| `tests/run.gd` | All tests. |
+| `tests/run.gd` | The tests that need no window. |
+| `tests/window.gd` | The mouse test, pictures and speed of the demo. |
 | `roadmap.md` | What to build, and in what order. |

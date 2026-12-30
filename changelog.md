@@ -1,6 +1,17 @@
 ## Changelog - selenyte
 
 
+### v0.4.0 - 30th December 2026
+
+- Added `PlayTest`, in `addons/selenyte/testing/play_test.gd`: the base of a test
+  that plays the game with keys, gamepad and mouse, saves pictures and measures
+  how long a frame takes. A script error now fails the tests.
+- Added `addons/selenyte/testing/run_in_window.sh`, which runs such a test in a
+  window that nobody sees.
+- Added `tests/window.gd`: the mouse turns the camera, three pictures of the
+  test scene, and its speed. `tests/run.gd` now uses `PlayTest`.
+
+
 ### v0.3.0 - 30th December 2026
 
 - Added a third-person character, `addons/selenyte/third_person_character.tscn`.
