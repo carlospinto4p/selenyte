@@ -1,6 +1,12 @@
 ## Changelog - selenyte
 
 
+### v0.2.0 - 30th December 2026
+
+- Added the icon, `icon/icon.svg`: a crystal with a crescent moon cut out.
+- Added `LICENSE`: Selenyte is under the MIT licence.
+
+
 ### v0.1.1 - 30th December 2026
 
 - Added `README.md`: what Selenyte is and how to run it.

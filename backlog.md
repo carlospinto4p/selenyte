@@ -2,15 +2,11 @@
 
 ### 2026.12.30 (project start)
 
-- [ ] **Add the icon** once the owner has chosen one of the four candidates
-  shown on 2026-12-30: save it as `icon/icon.svg` and set it as
-  `config/icon` in `project.godot`.
-- [ ] **Choose a licence.** The repository is public and has none, so nobody
-  else may reuse the code yet.
-- [ ] **Choose the first 3D game to build on Selenyte.** It decides which
-  shared parts are built first. The proposed parts, to be confirmed against
-  that game: character movement, cameras, input, saving, settings, sound and
-  menus.
+- [ ] **Third-person character and camera.** A character that walks, runs,
+  jumps and climbs slopes, and a camera that follows it without going
+  through walls. Keyboard and mouse, and gamepad.
+- [ ] **Later shared parts,** each built when a game needs it: saving,
+  settings, sound and menus.
 - [ ] **Build the tools Claude needs to check a 3D game alone:** automated
   play tests, screenshots and speed checks.
 - [ ] **Import 3D models from Blender by script,** as glTF files. Blender has

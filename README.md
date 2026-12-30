@@ -1,3 +1,5 @@
+<img src="icon/icon.svg" width="96" alt="">
+
 # Selenyte
 
 A shared base for 3D games, built as a layer on top of

@@ -26,5 +26,6 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | Path | Holds |
 |------|-------|
 | `demo/` | A small scene to try the engine in. |
+| `icon/icon.svg` | The icon. |
 | `tests/run.gd` | All tests. |
 | `roadmap.md` | What to build, and in what order. |
