@@ -1,6 +1,16 @@
 ## Changelog - selenyte
 
 
+### v0.6.0 - 30th December 2026
+
+- Added `scripts/new_game.sh`, which makes a new game from `starter/`: a floor,
+  the character and its camera, passing tests and a `CLAUDE.md`.
+- Added `scripts/update_game.sh`, which puts any version of Selenyte into a game.
+  Without `--apply` it only shows what would change, and what the game would lose.
+- Added `tests/starter.sh`, which makes, tests and updates a game in a temporary
+  folder.
+
+
 ### v0.5.0 - 30th December 2026
 
 - Added `addons/selenyte/models/blend_to_gltf.sh`, which turns a Blender file

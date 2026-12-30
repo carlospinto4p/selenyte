@@ -28,9 +28,29 @@ addons/selenyte/testing/run_in_window.sh res://tests/window.gd   # mouse, pictur
 
 In the test scene, Escape frees the mouse and a click takes it back.
 
-## Use it in a game
+## Make a game
 
-1. Copy `addons/selenyte/` into the game.
+```bash
+scripts/new_game.sh ../my_game "My Game"
+```
+
+The new game has a floor, the character and its camera, tests that pass, and a
+`CLAUDE.md`, so that Claude can build on it from prompts. To change things by
+hand, open it in the Godot editor: `godot --path ../my_game --editor`.
+
+The game has its own copy of Selenyte. To bring it to the newest version:
+
+```bash
+scripts/update_game.sh ../my_game           # show what would change
+scripts/update_game.sh ../my_game --apply   # do it
+```
+
+A version number after the folder picks that version, older ones too. What the
+game changed inside `addons/selenyte/` is lost, and the first command lists it.
+
+## Use it in a game that exists
+
+1. Put it in with `scripts/update_game.sh <game folder> --apply`.
 2. Add `third_person_character.tscn` to a scene. Replace what is under its
    `Model` node with the game's own model.
 3. Add a `Camera3D` with the script `follow_camera.gd`, and set its `target` to

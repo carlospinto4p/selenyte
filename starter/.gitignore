@@ -1,0 +1,15 @@
+# Godot
+.godot/
+*.tmp
+
+# Exported builds
+build/
+
+# Local tool state
+.claude/settings.local.json
+.claude/wip
+.claude/docs-ok
+.tyfold/
+
+# Python
+__pycache__/

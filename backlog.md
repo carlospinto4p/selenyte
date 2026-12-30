@@ -4,8 +4,10 @@
 
 - [ ] **Later shared parts,** each built when a game needs it: saving,
   settings, sound and menus.
-- [ ] **Make a starter game** that a new game is created from, using a fixed
-  version of Selenyte. Decide how a game gets that version.
+- [ ] **A user interface for changing a game by hand.** Asked for by the owner on
+  2026-12-30, for later: games are built with Claude prompts for now. Today the
+  Godot editor does this, through the `@export` values. Decide what it should
+  do that the editor does not.
 - [ ] **Review a move from Godot to Bevy.** Asked for by the owner on
   2026-12-30, for some time in the future; no date set. As of 2026-12-30,
   against Bevy 0.20:

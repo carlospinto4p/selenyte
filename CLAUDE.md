@@ -9,6 +9,9 @@ It uses the Forward+ renderer and Jolt physics.
 What the games share is in `addons/selenyte/`, the folder a game copies. It
 adds its own default controls when the game starts.
 
+The games are built by prompting Claude. The person changes things by hand in the
+Godot editor.
+
 ## Commands
 
 | Task | Command, from the project folder |
@@ -19,6 +22,9 @@ adds its own default controls when the game starts.
 | Run the tests that need a window | `addons/selenyte/testing/run_in_window.sh res://tests/window.gd` |
 | Turn a Blender file into a model | `addons/selenyte/models/blend_to_gltf.sh <model.blend> <folder/model.glb>` |
 | Make the sample model again, after a change to that | `tests/samples/make_model.sh`, then the tests |
+| Make a new game | `scripts/new_game.sh <new folder> "<name>"` |
+| Put a version of Selenyte into a game | `scripts/update_game.sh <game folder> [version] [--apply]` |
+| Test those two and `starter/` | `tests/starter.sh` |
 | Format and lint the scripts | `uvx pre-commit run --all-files` |
 
 On a fresh clone, or after adding a file with a `class_name`, run
@@ -36,6 +42,7 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | `addons/selenyte/testing/run_in_window.sh` | Runs a test in a window nobody sees. |
 | `demo/` | A small scene to try the engine in. |
 | `icon/icon.svg` | The icon. |
+| `starter/` | What a new game starts from. `GAME_NAME` is filled in. |
 | `tests/run.gd` | The tests that need no window. |
 | `tests/samples/` | A model and a failing test that the tests use. |
 | `tests/window.gd` | The mouse test, pictures and speed of the demo. |

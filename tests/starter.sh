@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Makes a game from the files as they are now, committed or not, runs its tests
+# and updates it. Everything happens in a temporary folder.
+#
+#   tests/starter.sh [pictures folder]
+set -euo pipefail
+
+here=$(realpath "$(dirname "$0")/..")
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+base=$work/selenyte
+game=$work/games/sample
+failures=0
+
+check() { # <message> <command...>
+  local message=$1
+  shift
+  "$@" || { echo "FAIL: $message"; failures=$((failures + 1)); }
+}
+fails() { ! "$@" >/dev/null 2>&1; }
+save() { # <folder> <message>
+  git -C "$1" add -A
+  git -C "$1" -c user.name=test -c user.email=test@example.com -c commit.gpgsign=false \
+    -c core.hooksPath=/dev/null commit --quiet -m "$2"
+}
+
+# A copy of this repository, where a later version can be made.
+mkdir -p "$base"
+git -C "$here" ls-files -z --cached --others --exclude-standard \
+  | tar -C "$here" --null --files-from=- -c | tar -x -C "$base"
+git -C "$base" init --quiet --initial-branch=main
+save "$base" one
+first=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' "$base/project.godot")
+
+"$base/scripts/new_game.sh" "$game" "Sample & Game"
+check "the name is filled in" grep -q 'config/name="Sample & Game"' "$game/project.godot"
+check "no name is left to fill in" fails grep -rq --exclude-dir=.godot GAME_NAME "$game"
+check "the version is recorded" grep -qx "$first" "$game/addons/selenyte/version.txt"
+check "a folder that exists is refused" fails "$base/scripts/new_game.sh" "$game" Other
+check "the game passes its tests" timeout 60 godot --headless --fixed-fps 60 --path "$game" \
+  --script res://tests/run.gd
+check "the game runs in a window" "$game/addons/selenyte/testing/run_in_window.sh" \
+  res://tests/window.gd "${1:-$work/pictures}"
+save "$game" one
+
+text=$(<"$base/project.godot")
+printf '%s\n' "${text/"$first"/99.0.0}" >"$base/project.godot"
+echo "# new" >>"$base/addons/selenyte/default_input.gd"
+save "$base" two
+echo "# mine" >>"$game/addons/selenyte/follow_camera.gd"
+
+update=$base/scripts/update_game.sh
+"$update" "$game" >"$work/preview"
+cat "$work/preview"
+check "the preview names what the game changed" \
+  grep -A9 -q '^Changed inside' "$work/preview"
+check "the preview changes nothing" grep -qx "$first" "$game/addons/selenyte/version.txt"
+check "uncommitted changes stop the update" fails "$update" "$game" --apply
+check "and are still there" grep -q "# mine" "$game/addons/selenyte/follow_camera.gd"
+save "$game" two
+"$update" "$game" --apply >/dev/null
+check "the update brings the new file" grep -q "# new" "$game/addons/selenyte/default_input.gd"
+check "the update records the version" grep -qx 99.0.0 "$game/addons/selenyte/version.txt"
+save "$game" three
+"$update" "$game" "v$first" --apply >/dev/null
+check "an older version can be put back" fails grep -q "# new" "$game/addons/selenyte/default_input.gd"
+check "a version that does not exist is refused" fails "$update" "$game" 1.2.3 --apply
+
+if [ "$failures" -gt 0 ]; then
+  echo "FAILED: $failures"
+  exit 1
+fi
+echo "The starter passed"

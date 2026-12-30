@@ -1,0 +1,36 @@
+# CLAUDE.md: GAME_NAME
+
+## Project Overview
+
+GAME_NAME is a 3D game on **Godot 4.8** in typed GDScript, with the Forward+
+renderer and Jolt physics. It is built by prompting Claude. The person changes
+things by hand in the Godot editor, where every `@export` value of a script can
+be edited.
+
+`addons/selenyte/` is a copy of [Selenyte](https://github.com/carlospinto4p/selenyte),
+the base that several games share. Its version is in `addons/selenyte/version.txt`.
+An update replaces the whole folder, so a change made there is lost: make it in
+Selenyte, or extend its scripts and scenes from the game.
+
+## Commands
+
+| Task | Command, from the project folder |
+|------|---------|
+| Play | `godot --path .` |
+| Open the editor | `godot --path . --editor` |
+| Run the tests | `godot --headless --fixed-fps 60 --path . --script res://tests/run.gd` |
+| Take pictures and measure the speed | `addons/selenyte/testing/run_in_window.sh res://tests/window.gd` |
+| Turn a Blender file into a model | `addons/selenyte/models/blend_to_gltf.sh <model.blend> <folder/model.glb>` |
+| Update Selenyte, from its own folder | `scripts/update_game.sh <this folder> [version] [--apply]` |
+
+On a fresh clone, or after adding a file with a `class_name`, run
+`godot --headless --path . --import` once before the tests.
+
+## Layout
+
+| Path | Holds |
+|------|-------|
+| `main.tscn` | The first scene: a floor, the character and its camera. |
+| `addons/selenyte/` | The character, camera, controls, tests and Blender import. |
+| `tests/run.gd` | The tests that need no window. |
+| `tests/window.gd` | Pictures and speed. |
