@@ -1,0 +1,118 @@
+class_name Enemy
+extends ThirdPersonCharacter
+## A character that goes after the nearest one of another team, and hits it.
+##
+## It walks in a straight line, does not step off an edge, and goes back to its
+## place when it loses sight of its target.
+
+## How far away, and how much higher or lower, it notices someone.
+@export_range(0.0, 50.0, 0.5, "or_greater", "suffix:m") var sight := 7.0
+@export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m") var sight_height := 1.5
+@export_range(0.1, 10.0, 0.05, "suffix:m") var attack_distance := 1.2
+## How long it lies on the ground before it is gone.
+@export_range(0.0, 20.0, 0.1, "suffix:s") var lie_time := 3.0
+## The colour of the first material of its model.
+@export var color := Color(0.75, 0.16, 0.14)
+
+## The paint, by the material it is made from and its colour. Enemies share it.
+static var _paints := { }
+
+var _home: Transform3D
+var _target: ThirdPersonCharacter
+var _way := Vector3.ZERO
+var _lying := 0.0
+
+
+func _ready() -> void:
+	super()
+	_home = global_transform
+	var mesh: MeshInstance3D = $Model.find_children("*", "MeshInstance3D", true, false).pop_front()
+	if mesh:
+		mesh.set_surface_override_material(0, _painted(mesh.get_active_material(0)))
+
+
+func _physics_process(delta: float) -> void:
+	if global_position.y < _home.origin.y - 20.0:
+		health.take(health.current)
+		_lying = lie_time
+	if health.is_dead():
+		_lying += delta
+		if _lying >= lie_time:
+			hide()
+			set_physics_process(false)
+			return
+	else:
+		_think()
+	super(delta)
+
+
+## Puts it back in its place, alive.
+func revive() -> void:
+	super()
+	global_transform = _home
+	velocity = Vector3.ZERO
+	_target = null
+	_lying = 0.0
+	show()
+	set_physics_process(true)
+	reset_physics_interpolation()
+
+
+func _painted(material: BaseMaterial3D) -> BaseMaterial3D:
+	var key := [material, color]
+	if not _paints.has(key):
+		var paint: BaseMaterial3D = material.duplicate()
+		paint.albedo_color = color
+		_paints[key] = paint
+	return _paints[key]
+
+
+func _think() -> void:
+	_way = Vector3.ZERO
+	_target = _find_target()
+	if attack.is_busy():
+		return
+	var goal := _target.global_position if _target else _home.origin
+	var way := goal - global_position
+	way.y = 0.0
+	if _target and way.length() < attack_distance:
+		face(way)
+		attack.start()
+	elif way.length() > 0.3 and _has_ground(way.normalized()):
+		_way = way.normalized()
+
+
+## The one it already follows is lost only at half as far again.
+func _find_target() -> ThirdPersonCharacter:
+	var nearest: ThirdPersonCharacter = null
+	var best := INF
+	for other in opponents():
+		var way := other.global_position - global_position
+		var limit := sight * (1.5 if other == _target else 1.0)
+		if way.length() < minf(limit, best) and absf(way.y) < sight_height:
+			nearest = other
+			best = way.length()
+	return nearest
+
+
+func _has_ground(way: Vector3) -> bool:
+	var from := global_position + way * 0.7 + Vector3.UP * 0.5
+	var ray := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 1.1, 1)
+	ray.exclude = [get_rid()]
+	return not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+func _wanted_direction() -> Vector3:
+	return _way
+
+
+func _wants_to_run() -> bool:
+	return false
+
+
+func _wants_to_jump() -> bool:
+	return false
+
+
+func _wants_to_attack() -> bool:
+	return false # `_think` attacks.

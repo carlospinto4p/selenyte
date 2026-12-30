@@ -6,7 +6,7 @@ A shared base for 3D games, built as a layer on top of
 [Godot 4.8](https://godotengine.org/).
 
 It has just started. Today it holds a third-person character, a camera that
-follows it, sounds, a menu, and a small game to try them in.
+follows it, enemies to fight, sounds, a menu, and a small game to try them in.
 
 ## Try it
 
@@ -26,10 +26,11 @@ addons/selenyte/testing/run_in_window.sh res://tests/window.gd   # mouse, pictur
 | Look | Mouse | Right stick |
 | Run | Shift | Left shoulder button |
 | Jump | Space | Bottom button (A) |
+| Attack, in the demo | Left mouse button | X |
 | Menu | Escape | Start |
 
-In the demo, collect the six crystals and reach the exit in 60 seconds. R starts
-again.
+In the demo, collect the six crystals and reach the exit in 60 seconds, past
+three enemies. R starts again.
 
 ## Make a game
 
@@ -92,11 +93,23 @@ the mouse, save pictures and measure how long a frame takes. `tests/run.gd` and
 The mouse and the pictures need a window. `run_in_window.sh` opens one that
 nobody sees. It needs Linux and [cage](https://github.com/cage-kiosk/cage).
 
+## Add enemies
+
+1. Turn on `can_attack` in the character, and add `"Attack": &"attack"` to the
+   menu's `more_controls`.
+2. Put `combat/enemy.tscn` in the scene. How far it sees and its colour are in the
+   enemy. Its health is in its `Health` node, and its blow in `Attack`.
+3. Connect the character's `health.died` to what happens when the player loses.
+   `revive()` gives a character all its health back.
+
+Characters hit only those of another `team`. An enemy walks straight at its target
+and does not find a way around walls.
+
 ## The figure
 
 The character is the mannequin of the
 [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html)
-by Quaternius, under CC0. It has 46 animations. Selenyte uses five, and a game can
+by Quaternius, under CC0. It has 46 animations. Selenyte uses nine, and a game can
 play the others, such as `Roll`, `Swim_Fwd` or `Sword_Attack`.
 
 ## Change a sound

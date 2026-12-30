@@ -102,6 +102,13 @@ func press_button(button: JoyButton, pressed: bool) -> void:
 	Input.parse_input_event(event)
 
 
+func press_mouse(button: MouseButton, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
 func move_stick(axis: JoyAxis, value: float) -> void:
 	var event := InputEventJoypadMotion.new()
 	event.axis = axis

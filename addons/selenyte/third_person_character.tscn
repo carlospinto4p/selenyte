@@ -1,8 +1,13 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://addons/selenyte/third_person_character.gd" id="script"]
 [ext_resource type="Script" path="res://addons/selenyte/character_sounds.gd" id="sounds"]
 [ext_resource type="Script" path="res://addons/selenyte/character_animation.gd" id="animation"]
+[ext_resource type="Script" path="res://addons/selenyte/combat/health.gd" id="health"]
+[ext_resource type="Script" path="res://addons/selenyte/combat/attack.gd" id="attack"]
+[ext_resource type="AudioStream" path="res://addons/selenyte/sounds/swing.wav" id="swing"]
+[ext_resource type="AudioStream" path="res://addons/selenyte/sounds/hit.wav" id="hit"]
+[ext_resource type="AudioStream" path="res://addons/selenyte/sounds/down.wav" id="down"]
 [ext_resource type="PackedScene" path="res://addons/selenyte/character/mannequin.glb" id="mannequin"]
 [ext_resource type="AudioStream" path="res://addons/selenyte/sounds/step.wav" id="step"]
 [ext_resource type="AudioStream" path="res://addons/selenyte/sounds/jump.wav" id="jump"]
@@ -19,6 +24,7 @@ radius = 0.4
 height = 1.8
 
 [node name="ThirdPersonCharacter" type="CharacterBody3D"]
+collision_mask = 3
 floor_constant_speed = true
 floor_snap_length = 0.3
 script = ExtResource("script")
@@ -31,6 +37,13 @@ shape = SubResource("shape")
 rotation_degrees = Vector3(0, 180, 0)
 
 [node name="Mannequin" parent="Model" instance=ExtResource("mannequin")]
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("health")
+safe_time = 0.8
+
+[node name="Attack" type="Node" parent="."]
+script = ExtResource("attack")
 
 [node name="Animation" type="Node" parent="."]
 script = ExtResource("animation")
@@ -47,3 +60,15 @@ stream = ExtResource("jump")
 
 [node name="Land" type="AudioStreamPlayer3D" parent="Sounds"]
 stream = ExtResource("land")
+
+[node name="Swing" type="AudioStreamPlayer3D" parent="Sounds"]
+position = Vector3(0, 0.9, 0)
+stream = ExtResource("swing")
+
+[node name="Hit" type="AudioStreamPlayer3D" parent="Sounds"]
+position = Vector3(0, 0.9, 0)
+stream = ExtResource("hit")
+
+[node name="Down" type="AudioStreamPlayer3D" parent="Sounds"]
+position = Vector3(0, 0.9, 0)
+stream = ExtResource("down")

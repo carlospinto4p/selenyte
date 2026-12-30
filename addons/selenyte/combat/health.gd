@@ -1,0 +1,51 @@
+class_name Health
+extends Node
+## How many hits a character can take.
+
+signal changed
+signal hurt
+signal died
+
+@export_range(1, 100, 1, "or_greater") var maximum := 5
+## After a hit, no other one counts for this long.
+@export_range(0.0, 5.0, 0.05, "suffix:s") var safe_time := 0.0
+
+var current := 0
+
+var _safe_left := 0.0
+
+
+func _ready() -> void:
+	current = maximum
+
+
+func _physics_process(delta: float) -> void:
+	_safe_left = maxf(_safe_left - delta, 0.0)
+
+
+func is_dead() -> bool:
+	return current == 0
+
+
+## Takes some away, and says whether it counted.
+func take(amount: int) -> bool:
+	if is_dead() or _safe_left > 0.0:
+		return false
+	_safe_left = safe_time
+	current = maxi(current - amount, 0)
+	changed.emit()
+	if is_dead():
+		died.emit()
+	else:
+		hurt.emit()
+	return true
+
+
+func give(amount: int) -> void:
+	current = mini(current + amount, maximum)
+	changed.emit()
+
+
+func refill() -> void:
+	_safe_left = 0.0
+	give(maximum)

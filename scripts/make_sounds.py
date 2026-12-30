@@ -91,6 +91,28 @@ save(
     0.55,
     mix((0, 1.0, tone(130, 50, 0.2, 20)), (0, 0.6, noise(0.12, 35, 0.93))),
 )
+save(
+    SHARED + "swing.wav",
+    0.3,
+    [
+        sample * math.sin(math.pi * index / (0.14 * RATE))
+        for index, sample in enumerate(noise(0.14, 4, 0.8))
+    ],
+)
+save(
+    SHARED + "hit.wav",
+    0.6,
+    mix((0, 1.0, tone(190, 70, 0.14, 26)), (0, 0.8, noise(0.08, 50, 0.75))),
+)
+save(
+    SHARED + "down.wav",
+    0.6,
+    mix(
+        (0, 1.0, tone(190, 60, 0.18, 20)),
+        (0, 0.7, noise(0.1, 40, 0.75)),
+        (0.55, 0.8, tone(90, 40, 0.25, 16)),
+    ),
+)
 save(SHARED + "click.wav", 0.3, tone(900, 700, 0.05, 70))
 
 DEMO = "demo/sounds/"

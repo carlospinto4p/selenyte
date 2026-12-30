@@ -1,7 +1,7 @@
 class_name CharacterAnimation
 extends Node
 ## Moves the model of the character it is a child of: it stands, walks, runs,
-## jumps and lands.
+## jumps, lands, hits, is hit and falls down.
 ##
 ## It uses the first `AnimationPlayer` under the character's `Model` node. For a
 ## model of your own, put the names of its animations here. A model without an
@@ -20,6 +20,16 @@ const LOWEST_LANDING := 0.15
 @export var run := &"Jog_Fwd"
 @export var jump := &"Jump"
 @export var land := &"Jump_Land"
+@export_group("Combat")
+## The blows, in turn. The model needs these only to fight.
+@export var blows: Array[StringName] = [&"Punch_Jab", &"Punch_Cross"]
+## Where in a blow it starts, to skip a slow start, and how fast it goes.
+@export_range(0.0, 3.0, 0.01, "suffix:s") var blow_start := 0.1
+@export_range(0.1, 5.0, 0.05) var blow_speed := 1.4
+@export var pain := &"Hit_Chest"
+@export var fall := &"Death01"
+## Blows and pain move only this bone and what hangs from it, so the legs go on.
+@export var upper_body := &"DEF-spine.001"
 @export_group("Strides")
 ## The ground one cycle of the walk covers, two steps, when no foot slides.
 @export_range(0.1, 10.0, 0.01, "suffix:m") var walk_stride := 1.47
@@ -35,6 +45,15 @@ var _phase := 0.0
 var _moving := 0.0
 var _flying := 0.0
 var _landing := 0.0
+var _parts := AnimationNodeBlendTree.new()
+var _action := &""
+var _action_time := 0.0
+var _action_speed := 1.0
+var _acting := 0.0
+var _next_blow := 0
+var _fallen := 0.0
+var _flash := StandardMaterial3D.new()
+var _flash_left := 0.0
 
 @onready var _character: ThirdPersonCharacter = get_parent()
 
@@ -50,6 +69,9 @@ func _ready() -> void:
 			_player = null
 			return
 	_make_tree()
+	_flash.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_flash.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_connect_combat.call_deferred()
 	_character.landed.connect(
 		func() -> void:
 			_landing = landing_amount,
@@ -82,11 +104,77 @@ func _process(delta: float) -> void:
 	_tree["parameters/moving/blend_amount"] = smoothstep(0.0, 1.0, _moving)
 	_tree["parameters/landing/blend_amount"] = _landing
 	_tree["parameters/flying/blend_amount"] = smoothstep(0.0, 1.0, _flying)
+	_animate_combat(delta)
 	_tree.advance(delta)
 
 
 func is_animating() -> bool:
 	return is_instance_valid(_player)
+
+
+## Plays an animation over the upper body, once.
+func act(animation: StringName, from := 0.0, speed := 1.0) -> void:
+	if not is_animating() or not _player.has_animation(animation):
+		return
+	(_parts.get_node("action") as AnimationNodeAnimation).animation = animation
+	_action = animation
+	_action_time = from
+	_action_speed = speed
+
+
+## Covers the model in a colour for a moment.
+func flash(color: Color, time: float) -> void:
+	_flash.albedo_color = color
+	_flash_left = time
+	_cover_with(_flash)
+
+
+func _connect_combat() -> void:
+	_character.attack.wound_up.connect(
+		func() -> void:
+			flash(Color(1.0, 0.75, 0.2, 0.55), _character.attack.windup),
+	)
+	_character.attack.swung.connect(
+		func() -> void:
+			act(blows[_next_blow], blow_start, blow_speed)
+			_next_blow = (_next_blow + 1) % blows.size(),
+	)
+	_character.health.hurt.connect(
+		func() -> void:
+			flash(Color(1.0, 1.0, 1.0, 0.7), 0.12)
+			act(pain),
+	)
+	_character.health.died.connect(flash.bind(Color(1.0, 1.0, 1.0, 0.7), 0.12))
+
+
+func _animate_combat(delta: float) -> void:
+	if _flash_left > 0.0:
+		_flash_left -= delta
+		if _flash_left <= 0.0:
+			_cover_with(null)
+
+	_action_time += delta * _action_speed
+	var acts := _action != &"" and _action_time < _length(_action) - 0.15
+	_acting = move_toward(_acting, 1.0 if acts else 0.0, (20.0 if acts else 6.0) * delta)
+	if _action:
+		_tree["parameters/action_time/seek_request"] = minf(_action_time, _length(_action) - 0.01)
+	_tree["parameters/acting/blend_amount"] = _acting
+
+	var dead := _character.is_node_ready() and _character.health.is_dead()
+	_fallen = _fallen + delta if dead else 0.0
+	if _player.has_animation(fall):
+		_tree["parameters/fall_time/seek_request"] = minf(_fallen, _length(fall) - 0.01)
+		_tree["parameters/falling/blend_amount"] = minf(_fallen * 8.0, 1.0)
+
+
+func _cover_with(material: Material) -> void:
+	for mesh: MeshInstance3D in _character.get_node("Model").find_children(
+		"*",
+		"MeshInstance3D",
+		true,
+		false,
+	):
+		mesh.material_overlay = material
 
 
 ## How much of the run to mix into the walk, 0 to 1, so that a cycle covers its
@@ -101,30 +189,60 @@ func _length(animation: StringName) -> float:
 	return _player.get_animation(animation).length
 
 
-## idle, or walk mixed with run, then the landing over it, then the jump.
+## idle, or walk mixed with run, then the landing over it, then the jump, then a
+## blow or pain on the upper body, then the fall when it dies.
 func _make_tree() -> void:
-	var parts := AnimationNodeBlendTree.new()
-	for animation: StringName in [idle, walk, run, jump, land]:
+	var animations := {
+		"idle": idle,
+		"walk": walk,
+		"run": run,
+		"jump": jump,
+		"land": land,
+		"action": pain,
+		"fall": fall,
+	}
+	for name: String in animations:
 		var node := AnimationNodeAnimation.new()
-		node.animation = animation
-		parts.add_node(animation, node)
-	for pair: Array in [["walk_time", walk], ["run_time", run], ["land_time", land]]:
-		parts.add_node(pair[0], AnimationNodeTimeSeek.new())
-		parts.connect_node(pair[0], 0, pair[1])
+		node.animation = animations[name] if _player.has_animation(animations[name]) else idle
+		_parts.add_node(name, node)
+	for name: String in ["walk", "run", "land", "action", "fall"]:
+		_parts.add_node(name + "_time", AnimationNodeTimeSeek.new())
+		_parts.connect_node(name + "_time", 0, name)
 	for mix: Array in [
 		["gait", "walk_time", "run_time"],
-		["moving", idle, "gait"],
+		["moving", "idle", "gait"],
 		["landing", "moving", "land_time"],
-		["flying", "landing", jump],
+		["flying", "landing", "jump"],
+		["acting", "flying", "action_time"],
+		["falling", "acting", "fall_time"],
 	]:
-		parts.add_node(mix[0], AnimationNodeBlend2.new())
-		parts.connect_node(mix[0], 0, mix[1])
-		parts.connect_node(mix[0], 1, mix[2])
-	parts.connect_node("output", 0, "flying")
+		_parts.add_node(mix[0], AnimationNodeBlend2.new())
+		_parts.connect_node(mix[0], 0, mix[1])
+		_parts.connect_node(mix[0], 1, mix[2])
+	_parts.connect_node("output", 0, "falling")
+	_limit_to_upper_body(_parts.get_node("acting"))
 
 	_tree = AnimationTree.new()
-	_tree.tree_root = parts
+	_tree.tree_root = _parts
 	_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	add_child(_tree)
 	_tree.anim_player = _tree.get_path_to(_player)
 	_tree.active = true
+
+
+## Without that bone, a blow moves the whole body.
+func _limit_to_upper_body(node: AnimationNode) -> void:
+	var animation := _player.get_animation(idle)
+	var model := _player.get_node(_player.root_node)
+	for track in animation.get_track_count():
+		var path := animation.track_get_path(track)
+		var skeleton := model.get_node_or_null(NodePath(path.get_concatenated_names()))
+		if not skeleton is Skeleton3D or path.get_subname_count() == 0:
+			continue
+		var bone: int = skeleton.find_bone(path.get_subname(0))
+		var top: int = skeleton.find_bone(upper_body)
+		while bone != -1 and bone != top:
+			bone = skeleton.get_bone_parent(bone)
+		if bone != -1:
+			node.set_filter_path(path, true)
+			node.filter_enabled = true

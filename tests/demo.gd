@@ -7,8 +7,9 @@ const DEMO := "res://demo/main.tscn"
 
 
 func test_can_be_won() -> void:
-	var game := await _open_game()
+	var game := await _open_game(true)
 	await _picture("start")
+	await _fight(game, "Start")
 	await _run_to(game, Vector3(3.0, 0.0, -3.0))
 	check(game.crystals_left() == 5, "the first crystal is collected")
 	await _run_to(game, Vector3(-3.0, 0.0, 0.0))
@@ -18,6 +19,7 @@ func test_can_be_won() -> void:
 	await _run_to(game, Vector3(-4.0, 0.0, -4.0), true)
 	await _run_to(game, Vector3(0.0, 0.0, -5.0))
 	await _run_to(game, Vector3(0.0, 2.7, -15.0))
+	await _fight(game, "Top")
 	await _run_to(game, Vector3(-2.0, 2.7, -19.0))
 	await _run_to(game, Vector3(1.0, 2.7, -17.5))
 	await _picture("top")
@@ -28,11 +30,13 @@ func test_can_be_won() -> void:
 	check(game.get_node("Exit/Light").visible, "the exit lights up")
 	await _picture("exit")
 	await _run_to(game, Vector3(10.0, 1.0, -4.5), true)
+	await _fight(game, "End")
 	await _run_to(game, Vector3(11.0, 1.0, -2.0))
 	check(game.state == game.State.WON, "the exit wins the game")
 	check(game.get_node("Sounds/Win").playing, "with its sound")
 	check(game.get_node("Menu").visible, "the end is shown")
-	print("Won with %.1f s left of %.0f" % [game.time_left, game.time_limit])
+	var hearts: int = game.get_node("Character").health.current
+	print("Won with %.1f s and %d hearts left" % [game.time_left, hearts])
 	await _picture("won")
 
 	await tap_key(KEY_ESCAPE)
@@ -42,6 +46,8 @@ func test_can_be_won() -> void:
 	check(game.state == game.State.READY, "R starts again")
 	check(game.crystals_left() == 6, "with every crystal back")
 	check(game.time_left == game.time_limit, "and all the time")
+	for enemy: Enemy in game.get_node("Enemies").get_children():
+		check(enemy.visible and enemy.health.current == 3, "and every enemy")
 	check(not game.get_node("Menu").visible, "and no end on the screen")
 	press_key(KEY_W, true)
 	await ticks(20)
@@ -96,9 +102,32 @@ func test_a_fall_goes_back_to_the_start() -> void:
 	await close_scene(game)
 
 
-## Opens the demo and chooses Play.
-func _open_game() -> Node:
+func test_losing_the_fight() -> void:
+	var game := await _open_game(true)
+	var character: ThirdPersonCharacter = game.get_node("Character")
+	character.position = Vector3(-3.0, 0.0, -2.0)
+	for tick in 1200:
+		await ticks(1)
+		if character.health.is_dead():
+			break
+	check(character.health.is_dead(), "an enemy defeats who does nothing")
+	check(not game.get_node("Menu").visible, "the fall is seen first")
+	await ticks(60)
+	await _picture("defeated")
+	await ticks(60)
+	check(game.get_node("Menu").visible, "then the end is shown")
+	await tap_key(KEY_ENTER)
+	await ticks(5)
+	check(character.health.current == 5, "and a new game gives all the health back")
+	await close_scene(game)
+
+
+## Opens the demo and chooses Play. The enemies would disturb most of the tests.
+func _open_game(with_enemies := false) -> Node:
 	var game := await open_scene(DEMO)
+	if not with_enemies:
+		for enemy in game.get_node("Enemies").get_children():
+			enemy.free()
 	check(game.get_node("Menu").visible, "the demo starts with its menu")
 	await tap_key(KEY_ENTER)
 	check(not game.get_node("Menu").visible, "Enter chooses Play")
@@ -134,6 +163,27 @@ func _run_to(game: Node, place: Vector3, jump := false) -> void:
 	await ticks(20)
 	var missed := Vector2(place.x - character.position.x, place.z - character.position.z)
 	check(missed.length() < 1.5, "it gets to %s, not %s" % [place, character.position])
+
+
+## Walks up to an enemy and hits it with the mouse button until it falls.
+func _fight(game: Node, name: String) -> void:
+	var character: ThirdPersonCharacter = game.get_node("Character")
+	var camera: FollowCamera = game.get_node("Camera")
+	var enemy: Enemy = game.get_node("Enemies/" + name)
+	for tick in 600:
+		var way := enemy.global_position - character.global_position
+		way.y = 0.0
+		camera.turn(Vector2(angle_difference(atan2(-way.x, -way.z), camera.rotation.y), 0.0))
+		press_key(KEY_W, way.length() > 1.3)
+		press_mouse(MOUSE_BUTTON_LEFT, way.length() < 1.5 and tick % 4 < 2)
+		await ticks(1)
+		if enemy.health.is_dead():
+			break
+	press_key(KEY_W, false)
+	press_mouse(MOUSE_BUTTON_LEFT, false)
+	await _picture("fight_" + name.to_lower())
+	check(enemy.health.is_dead(), "the enemy %s is defeated" % name)
+	await ticks(20)
 
 
 func _at_an_edge(character: ThirdPersonCharacter, way: Vector3) -> bool:

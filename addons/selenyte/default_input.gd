@@ -14,6 +14,7 @@ static func add_missing() -> void:
 	_add("move_right", [_key(KEY_D), _axis(JOY_AXIS_LEFT_X, 1.0)])
 	_add("run", [_key(KEY_SHIFT), _button(JOY_BUTTON_LEFT_SHOULDER)])
 	_add("jump", [_key(KEY_SPACE), _button(JOY_BUTTON_A)])
+	_add("attack", [_mouse(MOUSE_BUTTON_LEFT), _button(JOY_BUTTON_X)])
 	_add("menu", [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
 	_add("restart", [_key(KEY_R)])
 	# The mouse also turns the camera. `FollowCamera` reads it directly.
@@ -54,6 +55,12 @@ static func _add_events(action: StringName, events: Array[InputEvent]) -> void:
 static func _key(code: Key) -> InputEventKey:
 	var event := InputEventKey.new()
 	event.physical_keycode = code
+	return event
+
+
+static func _mouse(index: MouseButton) -> InputEventMouseButton:
+	var event := InputEventMouseButton.new()
+	event.button_index = index
 	return event
 
 

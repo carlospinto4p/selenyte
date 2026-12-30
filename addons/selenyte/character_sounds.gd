@@ -1,6 +1,6 @@
 class_name CharacterSounds
 extends Node3D
-## The steps, jumps and landings of the character it is a child of.
+## The steps, jumps, landings and blows of the character it is a child of.
 ##
 ## Each sound is a player under this node: change its stream for another sound.
 
@@ -19,9 +19,14 @@ var _since_step := 0.0
 
 
 func _ready() -> void:
+	# Its `attack` and `health` are set when it is ready, after its children.
+	await _character.ready
 	_character.jumped.connect(_jump.play)
 	_character.landed.connect(_land.play)
 	_animation.stepped.connect(_step.play)
+	_character.attack.swung.connect(($Swing as AudioStreamPlayer3D).play)
+	_character.health.hurt.connect(($Hit as AudioStreamPlayer3D).play)
+	_character.health.died.connect(($Down as AudioStreamPlayer3D).play)
 
 
 func _physics_process(delta: float) -> void:

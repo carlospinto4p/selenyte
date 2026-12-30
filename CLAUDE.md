@@ -23,6 +23,7 @@ Godot editor.
 | Test the demo by playing it | `godot --headless --fixed-fps 60 --path . --script res://tests/demo.gd` |
 | Test the menu and the sounds | `godot --headless --fixed-fps 60 --path . --script res://tests/menu.gd` |
 | Test how the figure moves | `godot --headless --fixed-fps 60 --path . --script res://tests/character.gd` |
+| Test the fights | `godot --headless --fixed-fps 60 --path . --script res://tests/combat.gd` |
 | Run the tests that need a window | `addons/selenyte/testing/run_in_window.sh res://tests/window.gd` |
 | Turn a Blender file into a model | `addons/selenyte/models/blend_to_gltf.sh <model.blend> <folder/model.glb>` |
 | Make the sample model again, after a change to that | `tests/samples/make_model.sh`, then the tests |
@@ -44,17 +45,19 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | `addons/selenyte/default_input.gd` | The default keys and gamepad inputs. |
 | `addons/selenyte/character/` | Its figure, with 46 animations, and the licence. |
 | `addons/selenyte/character_animation.gd` | Picks and mixes the animations. |
+| `addons/selenyte/combat/` | Health, blows and enemies. |
 | `addons/selenyte/menu/` | The menu: pause, controls and volume. |
 | `addons/selenyte/character_sounds.gd` | Its steps, jumps and landings. |
 | `addons/selenyte/models/` | From Blender to Godot. |
 | `addons/selenyte/testing/play_test.gd` | The base of every test: input, pictures, speed. |
 | `addons/selenyte/testing/run_in_window.sh` | Runs a test in a window nobody sees. |
-| `demo/` | A small game: collect the crystals, reach the exit in time. |
+| `demo/` | A small game: collect the crystals, pass the enemies, reach the exit in time. |
 | `tests/demo.gd` | Plays the demo from start to end. |
 | `icon/icon.svg` | The icon. |
 | `starter/` | What a new game starts from. `GAME_NAME` is filled in. |
 | `scripts/make_sounds.py` | Makes every sound, in the addon and in `demo/`. |
 | `tests/character.gd` | The feet, steps, jump and landing of the figure. |
+| `tests/combat.gd` | Blows, health and what an enemy does. |
 | `tests/menu.gd` | The menu and the sounds. In a window, the mouse too. |
 | `tests/run.gd` | The tests that need no window. |
 | `tests/samples/` | A scene, a model and a failing test that the tests use. |

@@ -5,6 +5,8 @@ extends Control
 enum Shape {
 	KEY,
 	MOUSE,
+	MOUSE_LEFT,
+	MOUSE_RIGHT,
 	STICK,
 	BUTTON,
 }
@@ -65,6 +67,11 @@ static func of(event: InputEvent) -> ControlPicture:
 				return ControlPicture.new(Shape.BUTTON, "LT")
 			_:
 				return ControlPicture.new(Shape.BUTTON, "RT")
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			return ControlPicture.new(Shape.MOUSE_LEFT)
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			return ControlPicture.new(Shape.MOUSE_RIGHT)
 	return ControlPicture.new(Shape.MOUSE)
 
 
@@ -78,13 +85,28 @@ func _draw() -> void:
 		Shape.STICK:
 			draw_arc(middle, SIDE / 2.0 - 1.0, 0.0, TAU, 48, LINE, 2.0, true)
 			draw_circle(middle, SIDE / 2.0 - 7.0, FILL, true, -1.0, true)
-		Shape.MOUSE:
+		Shape.MOUSE, Shape.MOUSE_LEFT, Shape.MOUSE_RIGHT:
 			var body := Rect2(middle.x - 13.0, 0.0, 26.0, SIDE)
 			_box(body, 13)
-			draw_line(Vector2(middle.x, 8.0), Vector2(middle.x, 15.0), LINE, 3.0)
+			if shape == Shape.MOUSE:
+				draw_line(Vector2(middle.x, 8.0), Vector2(middle.x, 15.0), LINE, 3.0)
+			else:
+				_fill_mouse_button(body, shape == Shape.MOUSE_LEFT)
 	var font := ThemeDB.fallback_font
 	var base := middle.y + (font.get_ascent(FONT_SIZE) - font.get_descent(FONT_SIZE)) / 2.0
 	draw_string(font, Vector2(0.0, base), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, FONT_SIZE)
+
+
+func _fill_mouse_button(body: Rect2, left: bool) -> void:
+	var button := StyleBoxFlat.new()
+	button.bg_color = LINE
+	var place := Rect2(body.position, Vector2(body.size.x / 2.0, 17.0))
+	if left:
+		button.corner_radius_top_left = 13
+	else:
+		button.corner_radius_top_right = 13
+		place.position.x += place.size.x
+	draw_style_box(button, place)
 
 
 func _box(place: Rect2, corner: int) -> void:

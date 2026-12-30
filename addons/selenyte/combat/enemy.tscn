@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://addons/selenyte/third_person_character.tscn" id="character"]
+[ext_resource type="Script" path="res://addons/selenyte/combat/enemy.gd" id="script"]
+
+[node name="Enemy" instance=ExtResource("character")]
+collision_layer = 2
+script = ExtResource("script")
+walk_speed = 2.5
+team = &"enemies"
+
+[node name="Health" parent="."]
+maximum = 3
+safe_time = 0.0
+
+[node name="Attack" parent="."]
+windup = 0.45
+contact = 0.1
+recovery = 0.8

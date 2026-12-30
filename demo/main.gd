@@ -1,5 +1,6 @@
 extends Node3D
-## A small game: collect every crystal, then reach the exit before time runs out.
+## A small game: collect every crystal, then reach the exit before time runs out,
+## past the enemies.
 ##
 ## The time starts with the first step.
 
@@ -27,6 +28,8 @@ var _start: Transform3D
 @onready var _exit_light: Node3D = $Exit/Light
 @onready var _time: Label = $Screen/Time
 @onready var _icons: Node2D = $Screen/Icons
+@onready var _hearts: Node2D = $Screen/Hearts
+@onready var _enemies: Node3D = $Enemies
 @onready var _menu: GameMenu = $Menu
 @onready var _crystal_sound: AudioStreamPlayer = $Sounds/Crystal
 @onready var _exit_sound: AudioStreamPlayer = $Sounds/Exit
@@ -39,11 +42,10 @@ var _start: Transform3D
 func _ready() -> void:
 	_menu.restarted.connect(restart)
 	_start = _character.transform
-	var icon: Polygon2D = _icons.get_child(0)
-	for index in range(1, _crystals.size()):
-		var copy: Polygon2D = icon.duplicate()
-		copy.position.x += index * 34.0
-		_icons.add_child(copy)
+	_fill_row(_icons, _crystals.size(), 34.0)
+	_fill_row(_hearts, _character.health.maximum, 40.0)
+	_character.health.changed.connect(_show_progress)
+	_character.health.died.connect(_lose_the_fight)
 	restart()
 
 
@@ -67,6 +69,9 @@ func restart() -> void:
 	time_left = time_limit
 	for crystal: Node3D in _crystals:
 		crystal.show()
+	for enemy: Enemy in _enemies.get_children():
+		enemy.revive()
+	_character.revive()
 	_put_at_start()
 	_show_progress()
 
@@ -109,6 +114,28 @@ func _finish(result: State, text: String) -> void:
 	_menu.show_end(text)
 
 
+## The fall is seen before the menu covers it.
+func _lose_the_fight() -> void:
+	state = State.LOST
+	await get_tree().create_timer(1.6, false, true).timeout
+	if state == State.LOST and _character.health.is_dead():
+		_finish(State.LOST, "Defeated")
+
+
+## Copies the first picture of a row until there are enough.
+func _fill_row(row: Node2D, count: int, gap: float) -> void:
+	for index in range(1, count):
+		var copy: Node2D = row.get_child(0).duplicate()
+		copy.position.x += index * gap
+		row.add_child(copy)
+
+
+## Shows the first pictures of a row bright and the others faint.
+func _light_row(row: Node2D, count: int) -> void:
+	for index in row.get_child_count():
+		row.get_child(index).modulate.a = 1.0 if index < count else 0.25
+
+
 func _reaches(thing: Node3D) -> bool:
 	var middle := _character.global_position + Vector3.UP * 0.9
 	return middle.distance_to(thing.global_position) < reach
@@ -123,7 +150,6 @@ func _put_at_start() -> void:
 func _show_progress() -> void:
 	_time.text = "%.1f" % time_left
 	_time.modulate = Color.ORANGE_RED if time_left < 10.0 else Color.WHITE
-	var collected := _crystals.size() - crystals_left()
-	for index in _icons.get_child_count():
-		_icons.get_child(index).modulate.a = 1.0 if index < collected else 0.25
+	_light_row(_icons, _crystals.size() - crystals_left())
+	_light_row(_hearts, _character.health.current)
 	_exit_light.visible = crystals_left() == 0

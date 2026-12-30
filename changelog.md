@@ -1,6 +1,18 @@
 ## Changelog - selenyte
 
 
+### v0.10.0 - 31st December 2026
+
+- Added combat, in `addons/selenyte/combat/`: `Health`, `Attack` and `Enemy`. The
+  character punches with the left mouse button, or X on a gamepad, when its
+  `can_attack` is on. Hits throw back, flash and sound.
+- An enemy notices the player, comes near, glows before it hits, stays off edges
+  and goes back to its place.
+- The demo has three enemies and five hearts, and is lost without any left.
+- `CharacterAnimation` has blows, pain and a fall, and `act` plays any animation
+  over the upper body.
+
+
 ### v0.9.0 - 31st December 2026
 
 - The character is now an animated figure that stands, walks, runs, jumps and
