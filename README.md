@@ -55,7 +55,8 @@ game changed inside `addons/selenyte/` is lost, and the first command lists it.
 
 1. Put it in with `scripts/update_game.sh <game folder> --apply`.
 2. Add `third_person_character.tscn` to a scene. Replace what is under its
-   `Model` node with the game's own model.
+   `Model` node with the game's own model, and put the names of its animations in
+   the `Animation` node.
 3. Add a `Camera3D` with the script `follow_camera.gd`, and set its `target` to
    the character.
 4. Add `menu/game_menu.tscn`. It pauses the game, shows its controls and frees
@@ -90,6 +91,13 @@ the mouse, save pictures and measure how long a frame takes. `tests/run.gd` and
 
 The mouse and the pictures need a window. `run_in_window.sh` opens one that
 nobody sees. It needs Linux and [cage](https://github.com/cage-kiosk/cage).
+
+## The figure
+
+The character is the mannequin of the
+[Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html)
+by Quaternius, under CC0. It has 46 animations. Selenyte uses five, and a game can
+play the others, such as `Roll`, `Swim_Fwd` or `Sword_Attack`.
 
 ## Change a sound
 

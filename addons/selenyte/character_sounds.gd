@@ -4,13 +4,15 @@ extends Node3D
 ##
 ## Each sound is a player under this node: change its stream for another sound.
 
-## The ground covered between two steps, walking and running.
+## The ground between two steps, walking and running, for a model that does not
+## move its feet. For one that does, each step sounds when a foot touches the ground.
 @export_range(0.1, 5.0, 0.05, "suffix:m") var walk_stride := 1.3
 @export_range(0.1, 5.0, 0.05, "suffix:m") var run_stride := 2.1
 
 var _since_step := 0.0
 
 @onready var _character: ThirdPersonCharacter = get_parent()
+@onready var _animation: CharacterAnimation = $"../Animation"
 @onready var _step: AudioStreamPlayer3D = $Step
 @onready var _jump: AudioStreamPlayer3D = $Jump
 @onready var _land: AudioStreamPlayer3D = $Land
@@ -19,9 +21,12 @@ var _since_step := 0.0
 func _ready() -> void:
 	_character.jumped.connect(_jump.play)
 	_character.landed.connect(_land.play)
+	_animation.stepped.connect(_step.play)
 
 
 func _physics_process(delta: float) -> void:
+	if _animation.is_animating():
+		return
 	var speed := Vector2(_character.velocity.x, _character.velocity.z).length()
 	if not _character.is_on_floor() or speed < 0.1:
 		_since_step = 0.0

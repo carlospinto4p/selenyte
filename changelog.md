@@ -1,6 +1,15 @@
 ## Changelog - selenyte
 
 
+### v0.9.0 - 31st December 2026
+
+- The character is now an animated figure that stands, walks, runs, jumps and
+  lands. It is the mannequin of Quaternius's Universal Animation Library (CC0),
+  with all 46 animations of its free version.
+- Added `CharacterAnimation`, which mixes the walk and the run by speed so that
+  the feet hold the ground. Each step sounds when a foot touches it.
+
+
 ### v0.8.0 - 30th December 2026
 
 - Added a menu for every game, `addons/selenyte/menu/game_menu.tscn`. It pauses
