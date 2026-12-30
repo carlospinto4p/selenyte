@@ -1,0 +1,9 @@
+## Changelog - selenyte
+
+
+### v0.1.0 - 30th December 2026
+
+- Created the project on Godot 4.8, with the Forward+ renderer and Jolt
+  physics.
+- Added `demo/main.tscn`: a floor, a light, a camera and a falling ball.
+- Added `tests/run.gd`: checks that the ball lands on the floor.
