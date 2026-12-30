@@ -116,3 +116,7 @@ func _wants_to_jump() -> bool:
 
 func _wants_to_attack() -> bool:
 	return false # `_think` attacks.
+
+
+func _wants_to_roll() -> bool:
+	return false

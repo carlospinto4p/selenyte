@@ -1,7 +1,7 @@
 class_name CharacterAnimation
 extends Node
 ## Moves the model of the character it is a child of: it stands, walks, runs,
-## jumps, lands, hits, is hit and falls down.
+## jumps, lands, rolls, hits, is hit and falls down.
 ##
 ## It uses the first `AnimationPlayer` under the character's `Model` node. For a
 ## model of your own, put the names of its animations here. A model without an
@@ -26,6 +26,7 @@ const LOWEST_LANDING := 0.15
 ## Where in a blow it starts, to skip a slow start, and how fast it goes.
 @export_range(0.0, 3.0, 0.01, "suffix:s") var blow_start := 0.1
 @export_range(0.1, 5.0, 0.05) var blow_speed := 1.4
+@export var roll := &"Roll"
 @export var pain := &"Hit_Chest"
 @export var fall := &"Death01"
 ## Blows and pain move only this bone and what hangs from it, so the legs go on.
@@ -52,6 +53,8 @@ var _action_speed := 1.0
 var _acting := 0.0
 var _next_blow := 0
 var _fallen := 0.0
+var _rolled := 0.0
+var _rolling := 0.0
 var _flash := StandardMaterial3D.new()
 var _flash_left := 0.0
 
@@ -92,8 +95,9 @@ func _process(delta: float) -> void:
 	var part := _run_part(speed)
 	var before := _phase
 	_phase += speed / lerpf(walk_stride, run_stride, part) * delta
+	var on_foot := _character.is_on_floor() and _rolling == 0.0
 	for footfall in FOOTFALLS:
-		if before < footfall and _phase >= footfall and _character.is_on_floor():
+		if on_foot and before < footfall and _phase >= footfall:
 			stepped.emit()
 	_phase = fmod(_phase, 1.0)
 
@@ -144,6 +148,10 @@ func _connect_combat() -> void:
 			flash(Color(1.0, 1.0, 1.0, 0.7), 0.12)
 			act(pain),
 	)
+	_character.rolled.connect(
+		func() -> void:
+			_rolled = 0.0,
+	)
 	_character.health.died.connect(flash.bind(Color(1.0, 1.0, 1.0, 0.7), 0.12))
 
 
@@ -159,6 +167,15 @@ func _animate_combat(delta: float) -> void:
 	if _action:
 		_tree["parameters/action_time/seek_request"] = minf(_action_time, _length(_action) - 0.01)
 	_tree["parameters/acting/blend_amount"] = _acting
+
+	# The roll takes a little longer than the way it covers, to stand up again.
+	var rolls := _character.is_rolling()
+	_rolled = _rolled + delta if rolls or _rolling > 0.0 else 0.0
+	_rolling = move_toward(_rolling, 1.0 if rolls else 0.0, (15.0 if rolls else 5.0) * delta)
+	if _player.has_animation(roll):
+		var part := minf(_rolled / (_character.roll_time + 0.2), 0.99)
+		_tree["parameters/roll_time/seek_request"] = part * _length(roll)
+		_tree["parameters/rolling/blend_amount"] = _rolling
 
 	var dead := _character.is_node_ready() and _character.health.is_dead()
 	_fallen = _fallen + delta if dead else 0.0
@@ -199,13 +216,14 @@ func _make_tree() -> void:
 		"jump": jump,
 		"land": land,
 		"action": pain,
+		"roll": roll,
 		"fall": fall,
 	}
 	for name: String in animations:
 		var node := AnimationNodeAnimation.new()
 		node.animation = animations[name] if _player.has_animation(animations[name]) else idle
 		_parts.add_node(name, node)
-	for name: String in ["walk", "run", "land", "action", "fall"]:
+	for name: String in ["walk", "run", "land", "action", "roll", "fall"]:
 		_parts.add_node(name + "_time", AnimationNodeTimeSeek.new())
 		_parts.connect_node(name + "_time", 0, name)
 	for mix: Array in [
@@ -214,7 +232,8 @@ func _make_tree() -> void:
 		["landing", "moving", "land_time"],
 		["flying", "landing", "jump"],
 		["acting", "flying", "action_time"],
-		["falling", "acting", "fall_time"],
+		["rolling", "acting", "roll_time"],
+		["falling", "rolling", "fall_time"],
 	]:
 		_parts.add_node(mix[0], AnimationNodeBlend2.new())
 		_parts.connect_node(mix[0], 0, mix[1])

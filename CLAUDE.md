@@ -45,6 +45,7 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | `addons/selenyte/default_input.gd` | The default keys and gamepad inputs. |
 | `addons/selenyte/character/` | Its figure, with 46 animations, and the licence. |
 | `addons/selenyte/character_animation.gd` | Picks and mixes the animations. |
+| `addons/selenyte/character_effects.gd`, `burst.gd` | Sparks, dust and the shaking camera. |
 | `addons/selenyte/combat/` | Health, blows and enemies. |
 | `addons/selenyte/menu/` | The menu: pause, controls and volume. |
 | `addons/selenyte/character_sounds.gd` | Its steps, jumps and landings. |

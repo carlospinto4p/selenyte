@@ -41,6 +41,11 @@ func take(amount: int) -> bool:
 	return true
 
 
+## Keeps it safe from hits for a time.
+func protect(time: float) -> void:
+	_safe_left = maxf(_safe_left, time)
+
+
 func give(amount: int) -> void:
 	current = mini(current + amount, maximum)
 	changed.emit()

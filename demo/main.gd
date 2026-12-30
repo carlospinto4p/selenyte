@@ -91,6 +91,7 @@ func _play(delta: float) -> void:
 	for crystal: Node3D in _crystals:
 		if crystal.visible and _reaches(crystal):
 			crystal.hide()
+			Burst.at(self, crystal.global_position, Color(0.5, 0.9, 1.0), 20)
 			_play_crystal_sound()
 	if crystals_left() == 0 and _reaches(_exit):
 		_finish(State.WON, "You made it!")

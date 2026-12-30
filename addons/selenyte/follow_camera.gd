@@ -16,6 +16,10 @@ extends Camera3D
 @export_range(0.0, 1.0, 0.01, "radians_as_degrees") var mouse_speed := deg_to_rad(0.15)
 ## The angle for each second the stick is fully tilted.
 @export_range(0.0, 720.0, 1.0, "radians_as_degrees") var stick_speed := deg_to_rad(180.0)
+@export_group("Shaking")
+## How far the picture moves at the strongest. 0 turns shaking off.
+@export_range(0.0, 1.0, 0.01, "suffix:m") var shake_distance := 0.12
+@export_range(0.1, 10.0, 0.1) var shake_recovery := 1.3
 @export_group("Walls")
 ## What the camera does not go through.
 @export_flags_3d_physics var wall_mask := 1
@@ -31,6 +35,7 @@ var _yaw := 0.0
 var _pitch := 0.0
 var _distance := 0.0
 var _hides_target := false
+var _shaking := 0.0
 var _ball := SphereShape3D.new()
 var _probe := PhysicsShapeQueryParameters3D.new()
 
@@ -56,6 +61,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	turn(Input.get_vector("look_left", "look_right", "look_up", "look_down") * stick_speed * delta)
+	_shaking = move_toward(_shaking, 0.0, shake_recovery * delta)
+	h_offset = randf_range(-1.0, 1.0) * _shaking * shake_distance
+	v_offset = randf_range(-1.0, 1.0) * _shaking * shake_distance
 	if not is_instance_valid(target):
 		return
 	var pivot := target.get_global_transform_interpolated().origin + Vector3.UP * height
@@ -67,6 +75,11 @@ func _process(delta: float) -> void:
 	if _hides_target != (_distance < hide_distance):
 		_hides_target = not _hides_target
 		target.visible = not _hides_target
+
+
+## Shakes the picture, 0 to 1. It does not change where the camera is.
+func shake(amount: float) -> void:
+	_shaking = maxf(_shaking, amount)
 
 
 ## Turns by an angle in radians: right for positive x, down for positive y.

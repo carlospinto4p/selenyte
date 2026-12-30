@@ -1,9 +1,11 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://addons/selenyte/third_person_character.gd" id="script"]
 [ext_resource type="Script" path="res://addons/selenyte/character_sounds.gd" id="sounds"]
 [ext_resource type="Script" path="res://addons/selenyte/character_animation.gd" id="animation"]
 [ext_resource type="Script" path="res://addons/selenyte/combat/health.gd" id="health"]
+[ext_resource type="Script" path="res://addons/selenyte/character_effects.gd" id="effects"]
+[ext_resource type="AudioStream" path="res://addons/selenyte/sounds/roll.wav" id="roll"]
 [ext_resource type="Script" path="res://addons/selenyte/combat/attack.gd" id="attack"]
 [ext_resource type="AudioStream" path="res://addons/selenyte/sounds/swing.wav" id="swing"]
 [ext_resource type="AudioStream" path="res://addons/selenyte/sounds/hit.wav" id="hit"]
@@ -48,6 +50,9 @@ script = ExtResource("attack")
 [node name="Animation" type="Node" parent="."]
 script = ExtResource("animation")
 
+[node name="Effects" type="Node" parent="."]
+script = ExtResource("effects")
+
 [node name="Sounds" type="Node3D" parent="."]
 script = ExtResource("sounds")
 
@@ -72,3 +77,6 @@ stream = ExtResource("hit")
 [node name="Down" type="AudioStreamPlayer3D" parent="Sounds"]
 position = Vector3(0, 0.9, 0)
 stream = ExtResource("down")
+
+[node name="Roll" type="AudioStreamPlayer3D" parent="Sounds"]
+stream = ExtResource("roll")

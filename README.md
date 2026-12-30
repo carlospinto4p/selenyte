@@ -27,6 +27,7 @@ addons/selenyte/testing/run_in_window.sh res://tests/window.gd   # mouse, pictur
 | Run | Shift | Left shoulder button |
 | Jump | Space | Bottom button (A) |
 | Attack, in the demo | Left mouse button | X |
+| Roll, in the demo | Right mouse button | B |
 | Menu | Escape | Start |
 
 In the demo, collect the six crystals and reach the exit in 60 seconds, past
@@ -96,7 +97,8 @@ nobody sees. It needs Linux and [cage](https://github.com/cage-kiosk/cage).
 ## Add enemies
 
 1. Turn on `can_attack` in the character, and add `"Attack": &"attack"` to the
-   menu's `more_controls`.
+   menu's `more_controls`. `can_roll` and `"Roll": &"roll"` add a roll, and
+   nothing hits the character during it.
 2. Put `combat/enemy.tscn` in the scene. How far it sees and its colour are in the
    enemy. Its health is in its `Health` node, and its blow in `Attack`.
 3. Connect the character's `health.died` to what happens when the player loses.
@@ -105,12 +107,17 @@ nobody sees. It needs Linux and [cage](https://github.com/cage-kiosk/cage).
 Characters hit only those of another `team`. An enemy walks straight at its target
 and does not find a way around walls.
 
+## Effects
+
+`Burst.at(self, place, color)` throws a few sparks. `shake(0.5)` on the camera
+shakes the picture, and its `shake_distance` at 0 turns all shaking off.
+
 ## The figure
 
 The character is the mannequin of the
 [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html)
-by Quaternius, under CC0. It has 46 animations. Selenyte uses nine, and a game can
-play the others, such as `Roll`, `Swim_Fwd` or `Sword_Attack`.
+by Quaternius, under CC0. It has 46 animations. Selenyte uses ten, and a game can
+play the others, such as `Dance`, `Swim_Fwd` or `Sword_Attack`.
 
 ## Change a sound
 

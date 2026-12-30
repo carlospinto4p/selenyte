@@ -24,6 +24,7 @@ func _ready() -> void:
 	_character.jumped.connect(_jump.play)
 	_character.landed.connect(_land.play)
 	_animation.stepped.connect(_step.play)
+	_character.rolled.connect(($Roll as AudioStreamPlayer3D).play)
 	_character.attack.swung.connect(($Swing as AudioStreamPlayer3D).play)
 	_character.health.hurt.connect(($Hit as AudioStreamPlayer3D).play)
 	_character.health.died.connect(($Down as AudioStreamPlayer3D).play)

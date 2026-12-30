@@ -1,6 +1,16 @@
 ## Changelog - selenyte
 
 
+### v0.11.0 - 31st December 2026
+
+- Added a roll, with the right mouse button or B on a gamepad, when a character's
+  `can_roll` is on. Nothing hits it meanwhile.
+- Added `Burst`, a few sparks or bits of dust, and `CharacterEffects`, which uses
+  it for hits, landings and rolls. Crystals in the demo sparkle.
+- The camera shakes when its character hits or is hit. `shake_distance` at 0 turns
+  that off.
+
+
 ### v0.10.0 - 31st December 2026
 
 - Added combat, in `addons/selenyte/combat/`: `Health`, `Attack` and `Enemy`. The

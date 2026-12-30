@@ -144,6 +144,62 @@ func test_the_camera_ignores_enemies() -> void:
 	await close_scene(_main)
 
 
+func test_a_roll_avoids_a_blow() -> void:
+	await _open()
+	var enemy := await _add_enemy(Vector3(0.0, 0.0, -1.2))
+	_player.can_roll = false
+	await _roll(1)
+	check(not _player.is_rolling(), "a game without a roll has none")
+	_player.can_roll = true
+	var start := _player.global_position
+	press_key(KEY_D, true)
+	await _roll(2)
+	press_key(KEY_D, false)
+	check(_player.is_rolling(), "the right mouse button rolls")
+	check(not _player.be_hit(1, Vector3.ZERO), "and nothing hits it meanwhile")
+	await _punch()
+	check(not enemy.attack.is_busy() and not _player.attack.is_busy(), "nor does it punch")
+	await _picture("roll")
+	await ticks(40)
+	var way := _player.global_position - start
+	check(way.x > 3.5 and way.x < 5.5, "it rolls 4 to 5 m to the right, not %.1f" % way.x)
+	check(absf(way.z) < 0.3, "and only there")
+	check(_player.be_hit(1, Vector3.ZERO), "after it, a hit counts again")
+	await close_scene(_main)
+
+
+func test_hits_are_felt() -> void:
+	await _open()
+	var camera: FollowCamera = _main.get_node("Camera")
+	var enemy := await _add_enemy(Vector3(0.0, 0.0, -1.2))
+	var forward := camera.global_basis
+	await _punch()
+	check(_bursts() == 1, "a hit makes sparks, not %d times" % _bursts())
+	check(camera.h_offset != 0.0, "and shakes the picture")
+	check(camera.global_basis.is_equal_approx(forward), "but does not turn the camera")
+	await _picture("sparks")
+	await ticks(60)
+	check(_bursts() == 0 and camera.h_offset == 0.0, "for a moment")
+	enemy.be_hit(1, Vector3.ZERO)
+	await ticks(2)
+	check(camera.h_offset == 0.0, "only what the player does shakes it")
+	camera.shake_distance = 0.0
+	_player.be_hit(1, Vector3.ZERO)
+	await ticks(2)
+	check(camera.h_offset == 0.0, "and it can be turned off")
+	await close_scene(_main)
+
+
+func _bursts() -> int:
+	return _main.find_children("*", "CPUParticles3D", true, false).size()
+
+
+func _roll(wait: int) -> void:
+	press_mouse(MOUSE_BUTTON_RIGHT, true)
+	await ticks(wait)
+	press_mouse(MOUSE_BUTTON_RIGHT, false)
+
+
 func _open() -> void:
 	_main = await open_scene(SCENE)
 	_player = _main.get_node("Character")

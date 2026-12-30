@@ -13,6 +13,7 @@ extends CharacterBody3D
 signal jumped
 ## After a fall, or a jump. Not after a small step down.
 signal landed
+signal rolled
 
 ## The slowest fall that counts as a landing, in m/s.
 const LANDING_SPEED := 1.5
@@ -30,10 +31,19 @@ const STUN_TIME := 0.25
 @export_group("Combat")
 ## Whether the player's attack button does something.
 @export var can_attack := false
+## Whether the roll button does something. Nothing hits it while it rolls.
+@export var can_roll := false
+@export_range(0.0, 30.0, 0.1, "or_greater", "suffix:m/s") var roll_speed := 7.5
+@export_range(0.1, 3.0, 0.05, "suffix:s") var roll_time := 0.6
+## From the end of a roll to the next one.
+@export_range(0.0, 5.0, 0.05, "suffix:s") var roll_pause := 0.25
 ## Characters of the same team do not hit each other.
 @export var team := &"players"
 
 var _stunned := 0.0
+var _roll_left := 0.0
+var _roll_wait := 0.0
+var _roll_way := Vector3.ZERO
 
 @onready var health: Health = $Health
 @onready var attack: Attack = $Attack
@@ -51,10 +61,19 @@ func _physics_process(delta: float) -> void:
 	var free := _stunned == 0.0 and not health.is_dead()
 	var direction := _wanted_direction() if free else Vector3.ZERO
 	var speed := run_speed if _wants_to_run() else walk_speed
+	_roll_left = maxf(_roll_left - delta, 0.0)
+	_roll_wait = maxf(_roll_wait - delta, 0.0)
+	if free and _wants_to_roll() and _roll_wait == 0.0 and is_on_floor():
+		_roll(direction)
+	if is_rolling():
+		free = false
+		direction = _roll_way
+		speed = roll_speed
 	if free and _wants_to_attack():
 		attack.start()
 	var ground := Vector3(velocity.x, 0.0, velocity.z)
-	ground = ground.move_toward(direction * speed, acceleration * delta)
+	var change := INF if is_rolling() else acceleration * delta
+	ground = ground.move_toward(direction * speed, change)
 	velocity.x = ground.x
 	velocity.z = ground.z
 
@@ -82,6 +101,10 @@ func opponents() -> Array[ThirdPersonCharacter]:
 	return found
 
 
+func is_rolling() -> bool:
+	return _roll_left > 0.0
+
+
 ## Turns to a direction at once.
 func face(direction: Vector3) -> void:
 	if Vector2(direction.x, direction.z):
@@ -94,6 +117,7 @@ func be_hit(damage: int, push: Vector3) -> bool:
 		return false
 	attack.cancel()
 	_stunned = STUN_TIME
+	_roll_left = 0.0
 	velocity += push
 	return true
 
@@ -102,7 +126,19 @@ func be_hit(damage: int, push: Vector3) -> bool:
 func revive() -> void:
 	health.refill()
 	_stunned = 0.0
+	_roll_left = 0.0
 	collision_layer = _layer
+
+
+## Rolls where the player steers, or else ahead.
+func _roll(direction: Vector3) -> void:
+	_roll_way = direction.normalized() if direction else -global_basis.z
+	_roll_left = roll_time
+	_roll_wait = roll_time + roll_pause
+	attack.cancel()
+	face(_roll_way)
+	health.protect(roll_time)
+	rolled.emit()
 
 
 ## On the ground, it is in nobody's way.
@@ -128,3 +164,7 @@ func _wants_to_jump() -> bool:
 
 func _wants_to_attack() -> bool:
 	return can_attack and Input.is_action_just_pressed("attack")
+
+
+func _wants_to_roll() -> bool:
+	return can_roll and Input.is_action_just_pressed("roll")

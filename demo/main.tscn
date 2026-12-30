@@ -92,6 +92,7 @@ target = NodePath("../Character")
 [node name="Character" parent="." instance=ExtResource("character")]
 position = Vector3(0, 0, 3)
 can_attack = true
+can_roll = true
 
 [node name="Level" type="Node3D" parent="."]
 
@@ -224,7 +225,8 @@ horizontal_alignment = 2
 
 [node name="Menu" parent="." instance=ExtResource("menu")]
 more_controls = Dictionary[String, StringName]({
-"Attack": &"attack"
+"Attack": &"attack",
+"Roll": &"roll"
 })
 
 [node name="Sounds" type="Node" parent="."]

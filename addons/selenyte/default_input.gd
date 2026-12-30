@@ -15,6 +15,7 @@ static func add_missing() -> void:
 	_add("run", [_key(KEY_SHIFT), _button(JOY_BUTTON_LEFT_SHOULDER)])
 	_add("jump", [_key(KEY_SPACE), _button(JOY_BUTTON_A)])
 	_add("attack", [_mouse(MOUSE_BUTTON_LEFT), _button(JOY_BUTTON_X)])
+	_add("roll", [_mouse(MOUSE_BUTTON_RIGHT), _button(JOY_BUTTON_B)])
 	_add("menu", [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
 	_add("restart", [_key(KEY_R)])
 	# The mouse also turns the camera. `FollowCamera` reads it directly.
