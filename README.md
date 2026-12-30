@@ -5,8 +5,8 @@
 A shared base for 3D games, built as a layer on top of
 [Godot 4.8](https://godotengine.org/).
 
-It has just started. Today it holds a small 3D test scene and an automated
-test. The parts that games will share are not written yet.
+It has just started. Today it holds a third-person character, a camera that
+follows it, and a small 3D scene to try them in.
 
 ## Try it
 
@@ -15,5 +15,29 @@ With Godot 4.8 installed, from this folder:
 ```bash
 godot --headless --path . --import   # once, after cloning
 godot --path .                       # open the test scene
-godot --headless --path . --script res://tests/run.gd   # run the tests
+godot --headless --fixed-fps 60 --path . --script res://tests/run.gd   # run the tests
 ```
+
+| | Keyboard and mouse | Gamepad |
+|---|---|---|
+| Move | WASD | Left stick |
+| Look | Mouse | Right stick |
+| Run | Shift | Left shoulder button |
+| Jump | Space | Bottom button (A) |
+
+In the test scene, Escape frees the mouse and a click takes it back.
+
+## Use it in a game
+
+1. Copy `addons/selenyte/` into the game.
+2. Add `third_person_character.tscn` to a scene. Replace what is under its
+   `Model` node with the game's own model, facing -Z.
+3. Add a `Camera3D` with the script `follow_camera.gd`, and set its `target` to
+   the character.
+4. Set `Input.mouse_mode` to `MOUSE_MODE_CAPTURED` for the mouse to turn the
+   camera.
+5. Turn on Physics > Common > Physics Interpolation in the project settings.
+   Without it, movement is less smooth on screens faster than 60 Hz.
+
+To change a control, define its action in the game's input map. The names are
+in `default_input.gd`.

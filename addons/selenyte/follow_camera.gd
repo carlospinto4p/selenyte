@@ -1,0 +1,84 @@
+class_name FollowCamera
+extends Camera3D
+## A camera that orbits `target` and stays on its side of any wall.
+##
+## The mouse turns it while the mouse is captured, and the right stick always
+## does. The angle it has in the scene is the angle it starts at.
+
+@export var target: Node3D
+## The point it looks at, above the target's origin.
+@export_range(0.0, 5.0, 0.05, "or_greater", "suffix:m") var height := 1.5
+@export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m") var distance := 4.0
+@export_range(-89.0, 0.0, 1.0, "radians_as_degrees") var lowest_pitch := deg_to_rad(-70.0)
+@export_range(0.0, 89.0, 1.0, "radians_as_degrees") var highest_pitch := deg_to_rad(60.0)
+@export_group("Turning")
+## The angle for each pixel the mouse moves.
+@export_range(0.0, 1.0, 0.01, "radians_as_degrees") var mouse_speed := deg_to_rad(0.15)
+## The angle for each second the stick is fully tilted.
+@export_range(0.0, 720.0, 1.0, "radians_as_degrees") var stick_speed := deg_to_rad(180.0)
+@export_group("Walls")
+## What the camera does not go through.
+@export_flags_3d_physics var wall_mask := 1
+## The space it keeps from a wall. Keep it under the target's own radius, so
+## that the check never starts inside a wall the target leans on.
+@export_range(0.05, 1.0, 0.01, "suffix:m") var wall_margin := 0.3
+## How fast it moves back out after a wall. It moves in at once.
+@export_range(0.1, 20.0, 0.1) var return_speed := 5.0
+## Closer than this, the target is hidden, since it would fill the view.
+@export_range(0.0, 5.0, 0.05, "suffix:m") var hide_distance := 1.0
+
+var _yaw := 0.0
+var _pitch := 0.0
+var _distance := 0.0
+var _hides_target := false
+var _ball := SphereShape3D.new()
+var _probe := PhysicsShapeQueryParameters3D.new()
+
+
+func _ready() -> void:
+	DefaultInput.add_missing()
+	# It places itself on every drawn frame, so nothing else may move it.
+	top_level = true
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_yaw = global_rotation.y
+	_pitch = global_rotation.x
+	_distance = distance
+	_probe.shape = _ball
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		turn(motion.screen_relative * mouse_speed)
+
+
+func _process(delta: float) -> void:
+	turn(Input.get_vector("look_left", "look_right", "look_up", "look_down") * stick_speed * delta)
+	if not is_instance_valid(target):
+		return
+	var pivot := target.get_global_transform_interpolated().origin + Vector3.UP * height
+	var facing := Basis.from_euler(Vector3(_pitch, _yaw, 0.0))
+	_distance = lerpf(_distance, distance, 1.0 - exp(-return_speed * delta))
+	_distance = minf(_distance, _free_distance(pivot, facing.z))
+	global_transform = Transform3D(facing, pivot + facing.z * _distance)
+	# Only on a change, so that a game can also hide the target itself.
+	if _hides_target != (_distance < hide_distance):
+		_hides_target = not _hides_target
+		target.visible = not _hides_target
+
+
+## Turns by an angle in radians: right for positive x, down for positive y.
+func turn(angle: Vector2) -> void:
+	_yaw = wrapf(_yaw - angle.x, -PI, PI)
+	_pitch = clampf(_pitch - angle.y, lowest_pitch, highest_pitch)
+
+
+## How far the camera can go from `pivot` before it touches a wall.
+func _free_distance(pivot: Vector3, direction: Vector3) -> float:
+	_ball.radius = wall_margin
+	_probe.collision_mask = wall_mask
+	_probe.transform.origin = pivot
+	_probe.motion = direction * distance
+	if target is CollisionObject3D:
+		_probe.exclude = [(target as CollisionObject3D).get_rid()]
+	return distance * get_world_3d().direct_space_state.cast_motion(_probe)[0]
