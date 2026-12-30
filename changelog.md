@@ -1,6 +1,11 @@
 ## Changelog - selenyte
 
 
+### v0.1.1 - 30th December 2026
+
+- Added `README.md`: what Selenyte is and how to run it.
+
+
 ### v0.1.0 - 30th December 2026
 
 - Created the project on Godot 4.8, with the Forward+ renderer and Jolt

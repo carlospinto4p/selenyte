@@ -2,6 +2,11 @@
 
 ### 2026.12.30 (project start)
 
+- [ ] **Add the icon** once the owner has chosen one of the four candidates
+  shown on 2026-12-30: save it as `icon/icon.svg` and set it as
+  `config/icon` in `project.godot`.
+- [ ] **Choose a licence.** The repository is public and has none, so nobody
+  else may reuse the code yet.
 - [ ] **Choose the first 3D game to build on Selenyte.** It decides which
   shared parts are built first. The proposed parts, to be confirmed against
   that game: character movement, cameras, input, saving, settings, sound and
