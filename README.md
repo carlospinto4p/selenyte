@@ -31,7 +31,7 @@ addons/selenyte/testing/run_in_window.sh res://tests/window.gd   # mouse, pictur
 | Menu | Escape | Start |
 
 In the demo, collect the six crystals and reach the exit in 90 seconds, past
-three enemies and a door. The lamps save the game. R starts again.
+three enemies and a door. The flags save the game. R starts again.
 
 ## Make a game
 
@@ -104,8 +104,9 @@ nobody sees. It needs Linux and [cage](https://github.com/cage-kiosk/cage).
 3. Connect the character's `health.died` to what happens when the player loses.
    `revive()` gives a character all its health back.
 
-Characters hit only those of another `team`. An enemy walks straight at its target
-and does not find a way around walls.
+Characters hit only those of another `team`. With a `WalkMap` node in
+the level, an enemy finds a way around walls and through open doors. Without one
+it walks straight at its target.
 
 ## Build a level
 
@@ -117,7 +118,11 @@ right. They need no scene of their own.
 | `Door` | Opens while all its `switches` are on, or with `open()`. |
 | `FloorSwitch` | On when someone steps on it. `stays_on` keeps it on. |
 | `MovingPlatform` | Goes to `travel` and back, and carries who is on it. |
-| `Checkpoint` | A lamp that lights when the player comes near. |
+| `Checkpoint` | A flag that goes up when the player comes near. |
+| `WalkMap` | Works out where enemies can walk, from the solid things beside it. |
+
+`WalkMap` looks at the whole level again after a door moves. In the demo that takes
+2 ms, and more in a larger level.
 
 ## Save the game
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://demo/main.gd" id="main"]
 [ext_resource type="PackedScene" path="res://demo/crystal.tscn" id="crystal"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://addons/selenyte/world/door.gd" id="door"]
 [ext_resource type="Script" path="res://addons/selenyte/world/floor_switch.gd" id="switch"]
 [ext_resource type="Script" path="res://addons/selenyte/world/checkpoint.gd" id="checkpoint"]
+[ext_resource type="Script" path="res://addons/selenyte/world/walk_map.gd" id="walk_map"]
 [ext_resource type="PackedScene" path="res://addons/selenyte/combat/enemy.tscn" id="enemy"]
 [ext_resource type="AudioStream" path="res://demo/sounds/crystal.wav" id="sound_crystal"]
 [ext_resource type="AudioStream" path="res://demo/sounds/exit.wav" id="sound_exit"]
@@ -169,6 +170,15 @@ position = Vector3(25.5, 2.5, 0.6)
 use_collision = true
 size = Vector3(0.6, 3, 2.8)
 material = SubResource("stone")
+
+[node name="Wall" type="CSGBox3D" parent="Level"]
+position = Vector3(11.3, 2, -0.3)
+use_collision = true
+size = Vector3(3.4, 2, 0.5)
+material = SubResource("stone")
+
+[node name="WalkMap" type="NavigationRegion3D" parent="Level"]
+script = ExtResource("walk_map")
 
 [node name="Switch" type="Area3D" parent="Level"]
 position = Vector3(13.8, 1, 1)

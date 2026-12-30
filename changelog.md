@@ -1,6 +1,17 @@
 ## Changelog - selenyte
 
 
+### v0.13.0 - 31st December 2026
+
+- Enemies find a way around walls and through open doors, in a level with a
+  `WalkMap`. They no longer notice the player through a wall.
+- An enemy follows whom it has noticed up and down slopes, and does not hit at
+  someone far above or below it.
+- A checkpoint is now a flag that goes up, with sparks and the word "Saved". A
+  grey or blue lamp did not say what it was for.
+- The demo has a wall by its switch.
+
+
 ### v0.12.0 - 31st December 2026
 
 - Added `SaveGame`, which saves everything in a level that says what to remember,

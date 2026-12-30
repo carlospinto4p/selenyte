@@ -26,6 +26,8 @@ func _physics_process(delta: float) -> void:
 	var next := move_toward(amount, goal, delta / travel_time)
 	if is_open or not _is_blocked(next):
 		_move_to(next)
+		if amount == goal:
+			get_tree().call_group(WalkMap.GROUP, "update")
 
 
 func open() -> void:
@@ -43,6 +45,7 @@ func save_state() -> Dictionary:
 func load_state(state: Dictionary) -> void:
 	is_open = state.open
 	_move_to(1.0 if is_open else 0.0)
+	get_tree().call_group(WalkMap.GROUP, "update")
 
 
 func _set_open(value: bool) -> void:

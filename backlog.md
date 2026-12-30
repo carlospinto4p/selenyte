@@ -2,9 +2,6 @@
 
 ### 2026.12.30 (project start)
 
-- [ ] **Enemies that find a way around walls.** Proposed on 2026-12-31 and left for
-  later by the owner. Today `Enemy` walks in a straight line, so a wall stops it.
-  Godot has navigation meshes for this (`NavigationRegion3D`, `NavigationAgent3D`).
 - [ ] **Ready-to-play downloads** of a game for Windows and Linux, so that someone
   without Godot can play it. Proposed on 2026-12-31 and left for later by the
   owner.

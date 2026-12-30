@@ -1,14 +1,17 @@
 @tool
 class_name Checkpoint
 extends Area3D
-## A lamp that lights when a player comes near. The game saves on `reached`, and
-## puts the player back here after a fall. Only the last one is lit.
+## A flag that goes up when a player comes near. The game saves on `reached`, and
+## puts the player back here after a fall. Only the last one is up.
 
 signal reached
 
 const CHECKPOINTS := &"checkpoints"
+## The height of the flag when it is down and up.
+const LOW := 0.5
+const HIGH := 2.25
 
-## Characters of this team light it.
+## Characters of this team raise it.
 @export var team := &"players"
 @export_range(0.5, 10.0, 0.1, "suffix:m") var radius := 1.6:
 	set(value):
@@ -16,11 +19,16 @@ const CHECKPOINTS := &"checkpoints"
 		_shape.radius = value
 @export var color := Color(0.4, 0.9, 1.0)
 
-var is_lit := false
+## What it says for a moment when it goes up.
+@export var text := "Saved"
+
+var is_up := false
 
 var _shape := SphereShape3D.new()
 var _paint := StandardMaterial3D.new()
 var _sound := AudioStreamPlayer3D.new()
+var _flag := MeshInstance3D.new()
+var _words := Label3D.new()
 
 
 func _init() -> void:
@@ -30,17 +38,27 @@ func _init() -> void:
 	collision.shape = _shape
 	_shape.radius = radius
 	add_child(collision, false, Node.INTERNAL_MODE_FRONT)
-	_paint.emission_enabled = true
 	var pole := CylinderMesh.new()
 	pole.top_radius = 0.05
 	pole.bottom_radius = 0.09
-	pole.height = 1.5
-	_add_part(pole, 0.75)
-	var lamp := SphereMesh.new()
-	lamp.radius = 0.2
-	lamp.height = 0.4
-	lamp.material = _paint
-	_add_part(lamp, 1.65)
+	pole.height = 2.6
+	var stand := MeshInstance3D.new()
+	stand.mesh = pole
+	stand.position.y = 1.3
+	add_child(stand, false, Node.INTERNAL_MODE_FRONT)
+	var cloth := PrismMesh.new()
+	cloth.size = Vector3(0.6, 0.9, 0.04)
+	cloth.material = _paint
+	_flag.mesh = cloth
+	_flag.rotation.z = -PI / 2.0
+	_flag.position = Vector3(0.5, LOW, 0.0)
+	add_child(_flag, false, Node.INTERNAL_MODE_FRONT)
+	_words.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_words.font_size = 64
+	_words.outline_size = 16
+	_words.position.y = 3.0
+	_words.hide()
+	add_child(_words, false, Node.INTERNAL_MODE_FRONT)
 
 
 func _ready() -> void:
@@ -48,45 +66,50 @@ func _ready() -> void:
 	add_child(_sound, false, Node.INTERNAL_MODE_FRONT)
 	add_to_group(SaveGame.GROUP)
 	add_to_group(CHECKPOINTS)
-	_set_lit(false)
+	_set_up(false)
 	if not Engine.is_editor_hint():
 		body_entered.connect(_on_body_entered)
 
 
-## The lit one in the scene of `node`, or null.
+## The one that is up in the scene of `node`, or null.
 static func last(node: Node) -> Checkpoint:
 	for checkpoint: Checkpoint in node.get_tree().get_nodes_in_group(CHECKPOINTS):
-		if checkpoint.is_lit:
+		if checkpoint.is_up:
 			return checkpoint
 	return null
 
 
 func save_state() -> Dictionary:
-	return { "lit": is_lit }
+	return { "up": is_up }
 
 
 func load_state(state: Dictionary) -> void:
-	_set_lit(state.lit)
+	_set_up(state.up)
+	_flag.position.y = _flag_height()
 
 
 func _on_body_entered(body: Node3D) -> void:
 	var character := body as ThirdPersonCharacter
-	if is_lit or character == null or character.team != team or character.health.is_dead():
+	if is_up or character == null or character.team != team or character.health.is_dead():
 		return
 	for checkpoint: Checkpoint in get_tree().get_nodes_in_group(CHECKPOINTS):
-		checkpoint._set_lit(checkpoint == self)
+		checkpoint._set_up(checkpoint == self)
 	_sound.play()
+	Burst.at(get_parent(), global_position + Vector3.UP * HIGH, color, 24)
+	_words.text = text
+	_words.show()
+	get_tree().create_timer(1.5, false).timeout.connect(_words.hide)
 	reached.emit()
 
 
-func _set_lit(value: bool) -> void:
-	is_lit = value
-	_paint.albedo_color = color if is_lit else Color(0.3, 0.3, 0.35)
-	_paint.emission = color * (1.5 if is_lit else 0.0)
+func _process(delta: float) -> void:
+	_flag.position.y = move_toward(_flag.position.y, _flag_height(), 4.0 * delta)
 
 
-func _add_part(mesh: Mesh, height: float) -> void:
-	var part := MeshInstance3D.new()
-	part.mesh = mesh
-	part.position.y = height
-	add_child(part, false, Node.INTERNAL_MODE_FRONT)
+func _set_up(value: bool) -> void:
+	is_up = value
+	_paint.albedo_color = color if is_up else Color(0.3, 0.3, 0.35)
+
+
+func _flag_height() -> float:
+	return HIGH if is_up else LOW

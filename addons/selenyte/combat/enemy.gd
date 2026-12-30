@@ -2,8 +2,13 @@ class_name Enemy
 extends ThirdPersonCharacter
 ## A character that goes after the nearest one of another team, and hits it.
 ##
-## It walks in a straight line, does not step off an edge, and goes back to its
-## place when it loses sight of its target.
+## It does not notice anyone behind a wall, but follows whom it has noticed. With a
+## `WalkMap` in the level it finds a way around walls, and without one it walks in a
+## straight line. It does not step off an edge, and goes back to its place when its
+## target is far away.
+
+## How often it looks for the way again, in seconds.
+const PATH_TIME := 0.25
 
 ## How far away, and how much higher or lower, it notices someone.
 @export_range(0.0, 50.0, 0.5, "or_greater", "suffix:m") var sight := 7.0
@@ -18,6 +23,8 @@ extends ThirdPersonCharacter
 static var _paints := { }
 
 var _home: Transform3D
+var _path := PackedVector3Array()
+var _path_age := INF
 var _target: ThirdPersonCharacter
 var _way := Vector3.ZERO
 var _lying := 0.0
@@ -42,6 +49,7 @@ func _physics_process(delta: float) -> void:
 			set_physics_process(false)
 			return
 	else:
+		_path_age += delta
 		_think()
 	super(delta)
 
@@ -52,6 +60,7 @@ func revive() -> void:
 	global_transform = _home
 	velocity = Vector3.ZERO
 	_target = null
+	_path_age = INF
 	_lying = 0.0
 	show()
 	set_physics_process(true)
@@ -81,25 +90,56 @@ func _think() -> void:
 		return
 	var goal := _target.global_position if _target else _home.origin
 	var way := goal - global_position
+	var height := absf(way.y)
 	way.y = 0.0
-	if _target and way.length() < attack_distance:
+	if _target and way.length() < attack_distance and height < 1.2:
 		face(way)
 		attack.start()
-	elif way.length() > 0.3 and _has_ground(way.normalized()):
-		_way = way.normalized()
+	elif way.length() > 0.3:
+		way = _next_place(goal) - global_position
+		way.y = 0.0
+		if way.length() > 0.1 and _has_ground(way.normalized()):
+			_way = way.normalized()
 
 
-## The one it already follows is lost only at half as far again.
+## Where to walk now to get to `goal`, or as near as it can.
+func _next_place(goal: Vector3) -> Vector3:
+	if _path_age > PATH_TIME:
+		_path_age = 0.0
+		var map := get_world_3d().navigation_map
+		_path = NavigationServer3D.map_get_path(map, global_position, goal, true)
+	while _path.size() > 1 and _is_at(_path[0]):
+		_path.remove_at(0)
+	return _path[0] if _path else goal
+
+
+func _is_at(place: Vector3) -> bool:
+	return Vector2(place.x - global_position.x, place.z - global_position.z).length() < 0.3
+
+
+## The one it already follows is lost only at half as far again, at any height.
 func _find_target() -> ThirdPersonCharacter:
 	var nearest: ThirdPersonCharacter = null
 	var best := INF
 	for other in opponents():
 		var way := other.global_position - global_position
-		var limit := sight * (1.5 if other == _target else 1.0)
-		if way.length() < minf(limit, best) and absf(way.y) < sight_height:
+		if way.length() >= minf(sight * (1.5 if other == _target else 1.0), best):
+			continue
+		if other == _target or (absf(way.y) < sight_height and _sees(other)):
 			nearest = other
 			best = way.length()
 	return nearest
+
+
+func _sees(other: ThirdPersonCharacter) -> bool:
+	var eyes := Vector3.UP * 1.6
+	var ray := PhysicsRayQueryParameters3D.create(
+		global_position + eyes,
+		other.global_position + eyes,
+		1,
+		[get_rid(), other.get_rid()],
+	)
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 func _has_ground(way: Vector3) -> bool:

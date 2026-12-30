@@ -72,7 +72,7 @@ func test_a_door_does_not_close_on_anyone() -> void:
 	await close_scene(_main)
 
 
-func test_only_the_last_checkpoint_is_lit() -> void:
+func test_only_the_last_checkpoint_is_up() -> void:
 	await _open()
 	var first := _add_checkpoint(Vector3(3.0, 0.0, 5.0))
 	var second := _add_checkpoint(Vector3(-3.0, 0.0, 5.0))
@@ -86,7 +86,7 @@ func test_only_the_last_checkpoint_is_lit() -> void:
 	enemy.position = second.position
 	_main.add_child(enemy)
 	await ticks(5)
-	check(Checkpoint.last(_main) == null, "an enemy lights nothing")
+	check(Checkpoint.last(_main) == null, "an enemy raises no flag")
 	_put_player(first.position)
 	await ticks(5)
 	check(Checkpoint.last(_main) == first and count[0] == 1, "the player does")
@@ -97,7 +97,7 @@ func test_only_the_last_checkpoint_is_lit() -> void:
 	check(count[0] == 1, "once")
 	_put_player(second.position + Vector3.BACK)
 	await ticks(5)
-	check(second.is_lit and not first.is_lit, "the next one takes over")
+	check(second.is_up and not first.is_up, "the next one takes over")
 	await close_scene(_main)
 
 
@@ -131,7 +131,7 @@ func test_everything_comes_back_from_the_file() -> void:
 	SaveGame.restore(_main, first_moment)
 	await ticks(2)
 	check(not switch.is_on and not door.is_open and door.amount == 0.0, "the door is shut")
-	check(not checkpoint.is_lit and _player.health.current == 5, "the first moment is back")
+	check(not checkpoint.is_up and _player.health.current == 5, "the first moment is back")
 	check(enemies[0].visible and enemies[0].health.current == 3, "with its enemies")
 
 	SaveGame.restore(_main, SaveGame.read())
@@ -140,7 +140,7 @@ func test_everything_comes_back_from_the_file() -> void:
 	check(_player.global_position.distance_to(place) < 0.05, "the player too")
 	check(_player.health.current == 3, "with its health")
 	check(switch.is_on and door.is_open and door.amount == 1.0, "the door is open")
-	check(checkpoint.is_lit, "the checkpoint is lit")
+	check(checkpoint.is_up, "the flag is up")
 	check(enemies[0].health.is_dead() and not enemies[0].visible, "the dead are gone")
 	check(enemies[1].health.current == 2, "the hurt are hurt")
 	await close_scene(_main)

@@ -32,6 +32,7 @@ func test_can_be_won() -> void:
 	await _run_to(game, Vector3(10.0, 1.0, -4.5), true)
 	await _fight(game, "End")
 	check(SaveGame.exists(), "a checkpoint saves the game")
+	await _run_to(game, Vector3(14.0, 1.0, -2.5))
 	await _run_to(game, Vector3(13.8, 1.0, 1.0))
 	check(game.get_node("Level/Door").is_open, "the switch opens the door")
 	await _picture("switch")
@@ -125,6 +126,8 @@ func test_goes_on_from_a_checkpoint() -> void:
 	await ticks(5)
 	var time: float = game.time_left
 	check(character.health.current == 5, "a checkpoint gives the health back")
+	await ticks(30)
+	await _picture("saved")
 	character.position = Vector3(0.0, 0.0, 9.0)
 	await ticks(120)
 	check(character.position.distance_to(Vector3(1.5, 2.7, -15.0)) < 0.2, "a fall ends there")
