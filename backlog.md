@@ -4,8 +4,6 @@
 
 - [ ] **Later shared parts,** each built when a game needs it: saving,
   settings, sound and menus.
-- [ ] **Import 3D models from Blender by script,** as glTF files. Blender has
-  to be installed first.
 - [ ] **Make a starter game** that a new game is created from, using a fixed
   version of Selenyte. Decide how a game gets that version.
 - [ ] **Review a move from Godot to Bevy.** Asked for by the owner on

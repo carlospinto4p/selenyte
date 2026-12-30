@@ -3,7 +3,9 @@ extends CharacterBody3D
 ## A character that walks, runs, jumps and climbs slopes.
 ##
 ## It moves relative to the active camera and turns to face where it goes. Its
-## front is -Z. The steepest slope it climbs is `floor_max_angle`.
+## front is -Z, and its `Model` node is turned around, because a model that faces
+## Blender's front view arrives facing +Z. The steepest slope it climbs is
+## `floor_max_angle`.
 
 @export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m/s") var walk_speed := 3.0
 @export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m/s") var run_speed := 6.0

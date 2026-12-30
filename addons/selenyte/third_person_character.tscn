@@ -31,11 +31,12 @@ position = Vector3(0, 0.9, 0)
 shape = SubResource("shape")
 
 [node name="Model" type="Node3D" parent="."]
+rotation_degrees = Vector3(0, 180, 0)
 
 [node name="Body" type="MeshInstance3D" parent="Model"]
 position = Vector3(0, 0.9, 0)
 mesh = SubResource("body_mesh")
 
 [node name="Face" type="MeshInstance3D" parent="Model"]
-position = Vector3(0, 1.45, -0.32)
+position = Vector3(0, 1.45, 0.32)
 mesh = SubResource("face_mesh")

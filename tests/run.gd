@@ -201,3 +201,36 @@ func test_notices_a_failure() -> void:
 	check("FAIL: sample check" in output[0], "it names the failed check")
 	check("FAILED: 2" in output[0], "it counts the check and the script error: " + output[0])
 	check("sample end" in output[0], "the tests after an error still run")
+
+
+func test_model_from_blender() -> void:
+	var model := await open_scene("res://tests/samples/model.glb") as Node3D
+	var body: MeshInstance3D = model.find_child("Body")
+	var arms: MeshInstance3D = model.find_child("Arms")
+	var nose: MeshInstance3D = model.find_child("Nose")
+	var size := (body.global_transform * body.get_aabb()).size
+	check(size.is_equal_approx(Vector3(0.6, 2.0, 0.4)), "it is 2 m tall, not %s" % size)
+	check(absf((body.global_transform * body.get_aabb()).position.y) < 0.001, "it stands on 0")
+	check(is_equal_approx(arms.get_aabb().size.x, 1.0), "the mirrored arm is there")
+	check(nose.get_aabb().get_center().z > 0.2, "it faces +Z")
+	var paint := nose.mesh.surface_get_material(0) as BaseMaterial3D
+	check(paint.albedo_color.is_equal_approx(Color.RED), "the nose is red")
+	var player: AnimationPlayer = model.find_child("AnimationPlayer")
+	check(player != null and player.has_animation("Nod"), "its animation is there")
+	check(model.find_children("*", "Camera3D").is_empty(), "the camera is left out")
+	check(model.find_children("*", "Light3D").is_empty(), "the light is left out")
+	await close_scene(model)
+
+
+func test_model_faces_where_the_character_walks() -> void:
+	var main := await open_scene("res://demo/main.tscn")
+	var character: ThirdPersonCharacter = main.get_node("Character")
+	var model := (load("res://tests/samples/model.glb") as PackedScene).instantiate()
+	character.get_node("Model").add_child(model)
+	press_key(KEY_D, true)
+	await ticks(30)
+	press_key(KEY_D, false)
+	var nose: MeshInstance3D = model.find_child("Nose")
+	var ahead := nose.to_global(nose.get_aabb().get_center()) - character.global_position
+	check(ahead.x > 0.2, "the nose points to where it walks, not %s" % ahead)
+	await close_scene(main)

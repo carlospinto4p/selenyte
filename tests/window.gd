@@ -35,4 +35,12 @@ func test_pictures_and_speed() -> void:
 	character.position = Vector3(3.0, 0.0, 11.0)
 	await ticks(60)
 	await save_picture("wall")
+	character.position = Vector3(3.0, 0.0, 4.0)
+	character.rotation.y = deg_to_rad(150.0)
+	var model := (load("res://tests/samples/model.glb") as PackedScene).instantiate()
+	for part in character.get_node("Model").get_children():
+		part.queue_free()
+	character.get_node("Model").add_child(model)
+	await ticks(120)
+	await save_picture("model")
 	await close_scene(main)

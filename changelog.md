@@ -1,6 +1,16 @@
 ## Changelog - selenyte
 
 
+### v0.5.0 - 30th December 2026
+
+- Added `addons/selenyte/models/blend_to_gltf.sh`, which turns a Blender file
+  into a glTF model and imports it into Godot.
+- The `Model` node of the third-person character is turned around, so a model
+  that faces Blender's front view faces where the character walks.
+- Added a sample model made by a script, `tests/samples/make_model.sh`, and tests
+  of its size, direction, colour, modifier and animation.
+
+
 ### v0.4.0 - 30th December 2026
 
 - Added `PlayTest`, in `addons/selenyte/testing/play_test.gd`: the base of a test

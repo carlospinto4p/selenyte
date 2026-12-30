@@ -32,13 +32,29 @@ In the test scene, Escape frees the mouse and a click takes it back.
 
 1. Copy `addons/selenyte/` into the game.
 2. Add `third_person_character.tscn` to a scene. Replace what is under its
-   `Model` node with the game's own model, facing -Z.
+   `Model` node with the game's own model.
 3. Add a `Camera3D` with the script `follow_camera.gd`, and set its `target` to
    the character.
 4. Set `Input.mouse_mode` to `MOUSE_MODE_CAPTURED` for the mouse to turn the
    camera.
 5. Turn on Physics > Common > Physics Interpolation in the project settings.
    Without it, movement is less smooth on screens faster than 60 Hz.
+
+## Use a model from Blender
+
+```bash
+addons/selenyte/models/blend_to_gltf.sh ~/models/hero.blend models/hero.glb
+```
+
+This exports the model as glTF and imports it into Godot. It needs
+[Blender](https://www.blender.org/).
+
+- Model in metres, standing on 0, with the front towards Blender's front view
+  (-Y). It then faces where the character walks.
+- Modifiers become real geometry, and animations keep their names.
+- Shape keys, cameras and lights are left out.
+- Keep the `.blend` outside the project, or in a folder with an empty file named
+  `.gdignore`.
 
 ## Test a game
 
