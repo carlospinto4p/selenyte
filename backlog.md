@@ -2,9 +2,6 @@
 
 ### 2026.12.30 (project start)
 
-- [ ] **[manual]** Play the test scene (`godot --path .`) with keyboard and
-  mouse, then with a real gamepad. The controls are in `README.md`. It passes
-  if the speeds, the jump and the camera feel right, and the picture is smooth.
 - [ ] **Later shared parts,** each built when a game needs it: saving,
   settings, sound and menus.
 - [ ] **Build the tools Claude needs to check a 3D game alone:** automated
