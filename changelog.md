@@ -1,6 +1,14 @@
 ## Changelog - selenyte
 
 
+### v0.7.0 - 30th December 2026
+
+- Added a small demo game in `demo/`: collect six crystals over platforms and a
+  ramp, then reach the exit in 60 seconds. `godot --path .` opens it.
+- Added `tests/demo.gd`, which plays it to the end with the keyboard.
+- The old test scene is now `tests/samples/playground.tscn`.
+
+
 ### v0.6.0 - 30th December 2026
 
 - Added `scripts/new_game.sh`, which makes a new game from `starter/`: a floor,

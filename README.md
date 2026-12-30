@@ -6,7 +6,7 @@ A shared base for 3D games, built as a layer on top of
 [Godot 4.8](https://godotengine.org/).
 
 It has just started. Today it holds a third-person character, a camera that
-follows it, and a small 3D scene to try them in.
+follows it, and a small game to try them in.
 
 ## Try it
 
@@ -14,8 +14,9 @@ With Godot 4.8 installed, from this folder:
 
 ```bash
 godot --headless --path . --import   # once, after cloning
-godot --path .                       # open the test scene
+godot --path .                       # play the demo
 godot --headless --fixed-fps 60 --path . --script res://tests/run.gd   # run the tests
+godot --headless --fixed-fps 60 --path . --script res://tests/demo.gd   # play the demo by itself
 addons/selenyte/testing/run_in_window.sh res://tests/window.gd   # mouse, pictures and speed
 ```
 
@@ -26,7 +27,9 @@ addons/selenyte/testing/run_in_window.sh res://tests/window.gd   # mouse, pictur
 | Run | Shift | Left shoulder button |
 | Jump | Space | Bottom button (A) |
 
-In the test scene, Escape frees the mouse and a click takes it back.
+In the demo, collect the six crystals and reach the exit in 60 seconds. R, or
+Start on a gamepad, starts again. Escape frees the mouse and a click takes it
+back.
 
 ## Make a game
 

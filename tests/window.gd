@@ -4,7 +4,7 @@ extends PlayTest
 
 
 func test_mouse_turns_the_camera_while_captured() -> void:
-	var main := await open_scene("res://demo/main.tscn")
+	var main := await open_scene("res://tests/samples/playground.tscn")
 	var camera: FollowCamera = main.get_node("Camera")
 	var start := camera.global_rotation
 	move_mouse(Vector2(200.0, 100.0))
@@ -24,11 +24,11 @@ func test_mouse_turns_the_camera_while_captured() -> void:
 
 
 func test_pictures_and_speed() -> void:
-	var main := await open_scene("res://demo/main.tscn")
+	var main := await open_scene("res://tests/samples/playground.tscn")
 	var character: ThirdPersonCharacter = main.get_node("Character")
 	await ticks(60)
 	await save_picture("start")
-	await measure_speed("the demo")
+	await measure_speed("the test scene")
 	character.position = Vector3(-7.0, 1.6, -5.0)
 	await ticks(60)
 	await save_picture("slope")

@@ -4,13 +4,7 @@ extends PlayTest
 
 
 func test_ball_lands_on_the_floor() -> void:
-	var path: String = ProjectSettings.get_setting("application/run/main_scene")
-	var scene := load(path) as PackedScene
-	check(scene != null, "the main scene loads")
-	if scene == null:
-		return
-	var main := scene.instantiate()
-	root.add_child(main)
+	var main := await open_scene("res://tests/samples/playground.tscn")
 	var ball: RigidBody3D = main.get_node("Ball")
 	var start := ball.position.y
 	for tick in 180:
@@ -18,11 +12,11 @@ func test_ball_lands_on_the_floor() -> void:
 	check(ball.position.y < start - 1.0, "the ball falls")
 	# The floor's top is at 0 and the ball's radius is 0.5.
 	check(absf(ball.position.y - 0.5) < 0.05, "the ball rests on the floor")
-	main.queue_free()
+	await close_scene(main)
 
 
 func test_keyboard_walks_and_runs() -> void:
-	var main := await open_scene("res://demo/main.tscn")
+	var main := await open_scene("res://tests/samples/playground.tscn")
 	var character: ThirdPersonCharacter = main.get_node("Character")
 	var start := character.position
 	press_key(KEY_W, true)
@@ -46,7 +40,7 @@ func test_keyboard_walks_and_runs() -> void:
 
 
 func test_walks_where_the_camera_looks() -> void:
-	var main := await open_scene("res://demo/main.tscn")
+	var main := await open_scene("res://tests/samples/playground.tscn")
 	var character: ThirdPersonCharacter = main.get_node("Character")
 	var camera: FollowCamera = main.get_node("Camera")
 	camera.turn(Vector2(PI / 2.0, 0.0))
@@ -60,7 +54,7 @@ func test_walks_where_the_camera_looks() -> void:
 
 
 func test_gamepad_walks_jumps_and_looks() -> void:
-	var main := await open_scene("res://demo/main.tscn")
+	var main := await open_scene("res://tests/samples/playground.tscn")
 	var character: ThirdPersonCharacter = main.get_node("Character")
 	var camera: FollowCamera = main.get_node("Camera")
 	move_stick(JOY_AXIS_LEFT_Y, -0.6)
@@ -85,7 +79,7 @@ func test_gamepad_walks_jumps_and_looks() -> void:
 
 
 func test_jump_reaches_its_height() -> void:
-	var main := await open_scene("res://demo/main.tscn")
+	var main := await open_scene("res://tests/samples/playground.tscn")
 	var character: ThirdPersonCharacter = main.get_node("Character")
 	var top := 0.0
 	press_key(KEY_SPACE, true)
@@ -99,7 +93,7 @@ func test_jump_reaches_its_height() -> void:
 
 
 func test_climbs_only_the_gentle_slope() -> void:
-	var main := await open_scene("res://demo/main.tscn")
+	var main := await open_scene("res://tests/samples/playground.tscn")
 	var character: ThirdPersonCharacter = main.get_node("Character")
 	character.position = Vector3(-7.0, 0.0, 0.0)
 	press_key(KEY_W, true)
@@ -129,7 +123,7 @@ func test_climbs_only_the_gentle_slope() -> void:
 
 
 func test_camera_stays_out_of_the_wall() -> void:
-	var main := await open_scene("res://demo/main.tscn")
+	var main := await open_scene("res://tests/samples/playground.tscn")
 	var character: ThirdPersonCharacter = main.get_node("Character")
 	var camera: FollowCamera = main.get_node("Camera")
 	check(absf(_camera_distance(camera) - camera.distance) < 0.05, "in the open, it is far")
@@ -154,7 +148,7 @@ func test_camera_stays_out_of_the_wall() -> void:
 
 
 func test_camera_stops_at_its_pitch_limits() -> void:
-	var main := await open_scene("res://demo/main.tscn")
+	var main := await open_scene("res://tests/samples/playground.tscn")
 	var camera: FollowCamera = main.get_node("Camera")
 	camera.turn(Vector2(0.0, 10.0))
 	await ticks(2)
@@ -223,7 +217,7 @@ func test_model_from_blender() -> void:
 
 
 func test_model_faces_where_the_character_walks() -> void:
-	var main := await open_scene("res://demo/main.tscn")
+	var main := await open_scene("res://tests/samples/playground.tscn")
 	var character: ThirdPersonCharacter = main.get_node("Character")
 	var model := (load("res://tests/samples/model.glb") as PackedScene).instantiate()
 	character.get_node("Model").add_child(model)
