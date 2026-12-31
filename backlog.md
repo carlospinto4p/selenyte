@@ -36,8 +36,6 @@ the rest comes from reading the code.
 
 #### Tests
 
-- [ ] **Decide whether `tests/all.sh` runs before each commit or push.** It takes about 12
-  seconds. Today only `.claude/rules/committing.md` asks for it. (MED, S)
 - [ ] **Two loops have no limit:** `tests/items.gd:97` and `tests/demo_player.gd:133`. If
   what they wait for breaks, the suite hangs. (LOW, S)
 - [ ] **A test run that is killed leaves its `test_save_*` and `test_settings_*` files**

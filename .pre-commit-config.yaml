@@ -1,6 +1,17 @@
 # See https://pre-commit.com for more information.
-# Install the hook with `uvx pre-commit@4.6.2 install`.
+# Install the hooks with `uvx pre-commit@4.6.2 install`.
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
 repos:
+  - repo: local
+    hooks:
+      - id: all-tests
+        name: All tests that need no window
+        entry: tests/all.sh
+        language: script
+        pass_filenames: false
+        exclude: '\.md$'
+        stages: [pre-push]
   - repo: local
     hooks:
       - id: check-changelog-headers

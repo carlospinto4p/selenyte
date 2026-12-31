@@ -1,6 +1,12 @@
 ## Changelog - selenyte
 
 
+### v0.28.2 - 31st December 2026
+
+- A push runs `tests/all.sh` first, and stops if a suite fails. One that changes only
+  markdown skips it. On each clone, `uvx pre-commit@4.6.2 install` turns it on.
+
+
 ### v0.28.1 - 31st December 2026
 
 - `tests/all.sh` runs the 11 suites that need no window, four at a time, in about 12

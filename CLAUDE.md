@@ -40,6 +40,7 @@ Godot editor.
 | Make a new game | `scripts/new_game.sh <new folder> "<name>"` |
 | Put a version of Selenyte into a game | `scripts/update_game.sh <game folder> [version] [--apply]` |
 | Test those two and `starter/` | `tests/starter.sh` |
+| Install the hooks that check each commit and test each push | `uvx pre-commit@4.6.2 install`, once after cloning |
 | Format and lint the scripts | `uvx pre-commit@4.6.2 run --all-files` |
 
 On a fresh clone, or after adding a file with a `class_name`, run
