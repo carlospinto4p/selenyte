@@ -19,17 +19,26 @@ static var at_once := false
 ## Whether it has looked at the level as it is now.
 var is_current := false
 
+var _asked := false
 var _busy := false
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	# The rest of the level is not ready yet.
-	update.call_deferred()
+	update()
 
 
+## It looks at the end of the frame, once for all who ask in it. Boxes that were just
+## added have no shape before that.
 func update() -> void:
 	is_current = false
+	if not _asked:
+		_asked = true
+		_look.call_deferred()
+
+
+func _look() -> void:
+	_asked = false
 	if _busy:
 		return
 	_busy = true
@@ -39,16 +48,24 @@ func update() -> void:
 	map.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	map.geometry_collision_mask = 1
 	var solids := NavigationMeshSourceGeometryData3D.new()
-	var platforms := get_parent().find_children("*", "MovingPlatform", true, false)
-	var layers := platforms.map(
-		func(platform: MovingPlatform) -> int:
-			return platform.collision_layer,
+	# Godot would read these back from the graphics card, which is slow, so their shapes
+	# are added below.
+	var boxes := get_parent().find_children("*", "CSGShape3D", true, false).filter(
+		func(box: CSGShape3D) -> bool:
+			return box.is_root_shape() and box.use_collision and box.collision_layer & 1,
 	)
-	for platform: MovingPlatform in platforms:
-		platform.collision_layer = 0
+	var hidden := get_parent().find_children("*", "MovingPlatform", true, false) + boxes
+	var layers := hidden.map(
+		func(node: Node3D) -> int:
+			return node.collision_layer,
+	)
+	for node in hidden:
+		node.collision_layer = 0
 	NavigationServer3D.parse_source_geometry_data(map, solids, get_parent())
-	for index in platforms.size():
-		platforms[index].collision_layer = layers[index]
+	for index in hidden.size():
+		hidden[index].collision_layer = layers[index]
+	for box: CSGShape3D in boxes:
+		solids.add_faces(box.bake_collision_shape().get_faces(), box.global_transform)
 	is_current = true
 	if at_once:
 		NavigationServer3D.bake_from_source_geometry_data(map, solids)

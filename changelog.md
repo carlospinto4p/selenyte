@@ -1,6 +1,13 @@
 ## Changelog - selenyte
 
 
+### v0.24.2 - 31st December 2026
+
+- `WalkMap` no longer makes Godot warn about slow meshes in a level with `CSGBox3D` nodes.
+  A look at the level takes under 1 ms of a frame in the demo, not 2 to 3.
+- `update()` of `WalkMap` looks at the end of the frame, once for all who asked in it.
+
+
 ### v0.24.1 - 31st December 2026
 
 - Landings are quieter, by 6 dB.

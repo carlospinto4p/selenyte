@@ -88,6 +88,51 @@ func test_stays_out_of_reach_of_a_gap() -> void:
 	await close_scene(_main)
 
 
+func test_goes_around_boxes_made_in_the_editor() -> void:
+	await _open()
+	for part: Array in [
+		[Vector3(0.0, 1.0, 2.0), Vector3(6.0, 2.0, 0.4)],
+		[Vector3(-3.0, 1.0, 0.5), Vector3(0.4, 2.0, 3.0)],
+		[Vector3(3.0, 1.0, 0.5), Vector3(0.4, 2.0, 3.0)],
+	]:
+		var box := CSGBox3D.new()
+		box.position = part[0]
+		box.size = part[1]
+		box.use_collision = true
+		_main.add_child(box)
+	# This one is not solid, so it is in nobody's way.
+	var picture := CSGBox3D.new()
+	picture.position = Vector3(4.5, 1.0, 1.0)
+	picture.size = Vector3(2.5, 2.0, 8.0)
+	_main.add_child(picture)
+	await ticks(2)
+	var warnings := WarningCounter.new()
+	OS.add_logger(warnings)
+	await _add_map()
+	OS.remove_logger(warnings)
+	check(warnings.count == 0, "the map is made without a warning")
+	_notice()
+	check(await _reaches_player(500), "and it gets around them")
+	await close_scene(_main)
+
+
+func test_looks_again_at_a_box_that_was_just_added() -> void:
+	await _open()
+	await _add_map()
+	var map: WalkMap = get_first_node_in_group(WalkMap.GROUP)
+	var before := map.navigation_mesh.get_polygon_count()
+	var box := CSGBox3D.new()
+	box.size = Vector3(6.0, 2.0, 0.4)
+	box.position = Vector3(0.0, 1.0, 2.0)
+	box.use_collision = true
+	_main.add_child(box)
+	map.update()
+	map.update()
+	await ticks(3)
+	check(map.navigation_mesh.get_polygon_count() > before, "the way now goes around it")
+	await close_scene(_main)
+
+
 func _open() -> void:
 	_main = await open_scene(SCENE)
 	_player = _main.get_node("Character")
@@ -137,3 +182,23 @@ func _add_wall(place: Vector3, size: Vector3) -> StaticBody3D:
 	wall.position = place
 	_main.add_child(wall)
 	return wall
+
+
+class WarningCounter:
+	extends Logger
+
+	var count := 0
+
+
+	func _log_error(
+		_function: String,
+		_file: String,
+		_line: int,
+		_code: String,
+		_rationale: String,
+		_editor_notify: bool,
+		error_type: int,
+		_backtraces: Array[ScriptBacktrace],
+	) -> void:
+		if error_type == ERROR_TYPE_WARNING:
+			count += 1

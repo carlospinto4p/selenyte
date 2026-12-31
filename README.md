@@ -184,7 +184,7 @@ right. They need no scene of their own.
 | `WalkMap` | Works out where enemies can walk, from the solid things beside it. |
 
 `WalkMap` looks at the whole level again after a door moves. In the demo that takes
-2 ms, and more in a larger level.
+under 1 ms of a frame, and more in a larger level.
 
 ## Save the game
 
