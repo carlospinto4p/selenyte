@@ -156,6 +156,12 @@ func save_picture(name: String) -> void:
 	print("Picture: " + path)
 
 
+## Saves a picture in a window, and does nothing without one, for a test that runs in both.
+func try_picture(name: String) -> void:
+	if DisplayServer.get_name() != "headless":
+		await save_picture(name)
+
+
 ## Prints how long a frame takes now, with one physics tick in each.
 func measure_speed(name: String, frames := 120) -> void:
 	var view := root.get_viewport_rid()

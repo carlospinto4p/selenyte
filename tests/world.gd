@@ -1,12 +1,6 @@
-extends PlayTest
+extends "res://tests/playground_test.gd"
 ## Doors, switches, platforms, checkpoints and saving:
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/world.gd
-
-const SCENE := "res://tests/samples/playground.tscn"
-const ENEMY := "res://addons/selenyte/combat/enemy.tscn"
-
-var _main: Node3D
-var _player: ThirdPersonCharacter
 
 
 func test_a_platform_carries_the_player() -> void:
@@ -300,21 +294,6 @@ func _with_a_change(bytes: PackedByteArray) -> PackedByteArray:
 	var changed := bytes.duplicate()
 	changed[-1] ^= 1
 	return changed
-
-
-func _open() -> void:
-	_main = await open_scene(SCENE)
-	_player = _main.get_node("Character")
-	# The ball falls in the middle.
-	_main.get_node("Ball").free()
-	_put_player(Vector3(0.0, 0.0, 5.0))
-	await ticks(5)
-
-
-func _put_player(place: Vector3) -> void:
-	_player.global_position = place
-	_player.velocity = Vector3.ZERO
-	_player.reset_physics_interpolation()
 
 
 func _add_switch(place: Vector3, stays_on: bool) -> FloorSwitch:

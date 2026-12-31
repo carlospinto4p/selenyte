@@ -29,18 +29,6 @@ the rest comes from reading the code.
 
 #### Refactoring and faults
 
-- [ ] **The tests repeat their setup.** `combat`, `items`, `magic`, `paths` and `world`
-  each open the playground and place the player; seven files have the same `_picture()`.
-  Make a base like `tests/demo_player.gd`, and move the picture part to `PlayTest`.
-  (MED, M)
-- [ ] **`character_effects.gd:36` asks whether the character is a `Boss`** to shake the
-  ground for all. Make it an `@export`, on in `boss.tscn`. (LOW, S)
-- [ ] **Putting a character in a place takes three steps, repeated by hand** in
-  `demo/main.gd:251`, `third_person_character.gd` and `combat/enemy.gd`. Without the
-  last, it slides across the level. Add one function to `ThirdPersonCharacter`. (LOW, S)
-- [ ] **The items screen works out damage and reach by itself,** apart from
-  `combat/attack.gd`, so a change there would make it show wrong numbers. Ask `Attack`
-  for them. (LOW, S)
 - [ ] **The physics layers have no names** in `project.godot` and `starter/project.godot`:
   1 is the world and the player, 2 is enemies. (LOW, S)
 - [ ] **`ThirdPersonCharacter` has no `animation` property,** as it has for `health`,

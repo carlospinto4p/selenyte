@@ -112,14 +112,12 @@ func aim_from(place: Vector3) -> Vector3:
 ## Puts it back in its place, alive.
 func revive() -> void:
 	super()
-	global_transform = _home
-	velocity = Vector3.ZERO
 	_target = null
 	_anger = 0.0
 	_path_age = INF
 	_lying = 0.0
 	_set_gone(false)
-	reset_physics_interpolation()
+	put_at(_home)
 
 
 func load_state(state: Dictionary) -> void:

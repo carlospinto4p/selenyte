@@ -1,6 +1,19 @@
 ## Changelog - selenyte
 
 
+### v0.27.2 - 31st December 2026
+
+- `put_at` of a character moves it to a place at once, standing still, with no slide across
+  the level.
+- `shakes_ground` in the `Effects` of a character shakes the camera of everyone when it lands
+  after an attack in the air. It is on in `boss.tscn`. A boss that a game made without that
+  scene has to turn it on.
+- The items screen asks `Attack` for the damage and the reach, with `damage_with`,
+  `dive_damage_with` and `reach_with`, so it shows what a blow does.
+- `try_picture` of `PlayTest` saves a picture in a window, and does nothing without one.
+- The tests in the test scene share one base, `tests/playground_test.gd`.
+
+
 ### v0.27.1 - 31st December 2026
 
 - Changing between easy and hard and back no longer heals a wounded enemy. It keeps its exact

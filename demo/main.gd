@@ -262,9 +262,7 @@ func _own_place() -> String:
 func _put_at_checkpoint() -> void:
 	var checkpoint := Checkpoint.last(self)
 	var place: Node3D = checkpoint if checkpoint else _level.get_node("Entrance")
-	_character.global_transform = place.global_transform
-	_character.velocity = Vector3.ZERO
-	_character.reset_physics_interpolation()
+	_character.put_at(place.global_transform)
 
 
 func _show_progress() -> void:

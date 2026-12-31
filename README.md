@@ -98,7 +98,8 @@ Write a script that extends `PlayTest`, with a method for each test whose name
 starts with `test_`. It can press keys and gamepad buttons, move the sticks and
 the mouse, save pictures and measure how long a frame takes. `tests/run.gd` and
 `tests/window.gd` are examples. `-- --only=<text>` at the end of the command runs only
-the tests with that text in their name.
+the tests with that text in their name. `try_picture` saves a picture only in a window,
+for a test that also runs without one.
 
 The mouse and the pictures need a window. `run_in_window.sh` opens one that
 nobody sees. It needs Linux and [cage](https://github.com/cage-kiosk/cage).
@@ -111,7 +112,8 @@ nobody sees. It needs Linux and [cage](https://github.com/cage-kiosk/cage).
 2. Put `combat/enemy.tscn` in the scene. How far it sees and its colour are in the
    enemy. Its health is in its `Health` node, and its blow in `Attack`.
 3. Connect the character's `health.died` to what happens when the player loses.
-   `revive()` gives a character all its health back.
+   `revive()` gives a character all its health back, and `put_at(place)` moves it to a
+   place at once.
 
 Characters hit only those of another `team`. With a `WalkMap` node in
 the level, an enemy finds a way around walls and through open doors. Without one

@@ -1,12 +1,7 @@
-extends PlayTest
+extends "res://tests/playground_test.gd"
 ## How enemies find their way:
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/paths.gd
 
-const SCENE := "res://tests/samples/playground.tscn"
-const ENEMY := "res://addons/selenyte/combat/enemy.tscn"
-
-var _main: Node3D
-var _player: ThirdPersonCharacter
 var _enemy: Enemy
 
 
@@ -58,8 +53,7 @@ func test_climbs_after_the_player_and_goes_home() -> void:
 	await _add_map()
 	# The gentle slope goes up from z -2.5 to -9.5 at x -7.
 	_enemy.global_position = Vector3(-7.0, 0.0, 1.0)
-	_player.global_position = Vector3(-7.0, 2.2, -6.5)
-	_player.reset_physics_interpolation()
+	_put_player(Vector3(-7.0, 2.2, -6.5))
 	_notice()
 	check(await _reaches_player(400), "it goes up the slope")
 	_player.global_position = Vector3(15.0, 0.0, 15.0)
@@ -78,8 +72,7 @@ func test_stays_out_of_reach_of_a_gap() -> void:
 	_main.add_child(platform)
 	await _add_map()
 	_enemy.global_position = Vector3(0.0, 0.0, 17.0)
-	_player.global_position = Vector3(0.0, 0.0, 24.0)
-	_player.reset_physics_interpolation()
+	_put_player(Vector3(0.0, 0.0, 24.0))
 	_notice()
 	await ticks(300)
 	check(_enemy.global_position.y > -0.1, "it does not fall")
@@ -134,11 +127,7 @@ func test_looks_again_at_a_box_that_was_just_added() -> void:
 
 
 func _open() -> void:
-	_main = await open_scene(SCENE)
-	_player = _main.get_node("Character")
-	_main.get_node("Ball").free()
-	_player.global_position = Vector3(0.0, 0.0, 5.0)
-	_player.reset_physics_interpolation()
+	await super()
 	_enemy = load(ENEMY).instantiate()
 	_enemy.position = Vector3(0.0, 0.0, -1.0)
 	_enemy.sight = 0.0

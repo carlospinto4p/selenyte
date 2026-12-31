@@ -64,7 +64,7 @@ func test_the_screen_gives_what_is_chosen() -> void:
 	await tap_key(KEY_ENTER)
 	check(_experience.choices == 2, "a click meant for the fight does not choose")
 	await ticks(35)
-	await _picture("upgrades")
+	await try_picture("upgrades")
 	for key: Key in [KEY_ESCAPE, KEY_TAB, KEY_R]:
 		await tap_key(key)
 	check(_screen.is_open() and not _game.get_node("Menu").visible, "nothing else opens")
@@ -77,7 +77,7 @@ func test_the_screen_gives_what_is_chosen() -> void:
 	await ticks(3)
 	check(_player.attack.strength == 1, "stronger blows")
 	check(not _screen.is_open() and not paused, "and the game goes on")
-	await _picture("after")
+	await try_picture("after")
 	await close_scene(_game)
 
 
@@ -157,8 +157,3 @@ func _open() -> void:
 	_player = _game.get_node("Character")
 	_experience = _player.experience
 	_screen = _game.get_node("Upgrades")
-
-
-func _picture(name: String) -> void:
-	if DisplayServer.get_name() != "headless":
-		await save_picture(name)

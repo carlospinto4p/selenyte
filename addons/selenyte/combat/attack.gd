@@ -45,8 +45,7 @@ enum Step {
 ## The damage of a blow now, with the weapon in its hand.
 var power: int:
 	get:
-		var weapon := _character.inventory.held if _character.inventory else null
-		return (weapon.damage if weapon else damage) + strength
+		return damage_with(_character.inventory.held if _character.inventory else null)
 
 var _step := Step.READY
 var _left := 0.0
@@ -69,7 +68,7 @@ func _physics_process(delta: float) -> void:
 		Step.WINDUP:
 			_swing()
 		Step.SWING:
-			_strike(_weapon.damage if _weapon else damage, _weapon.reach if _weapon else reach, arc)
+			_strike(damage_with(_weapon), reach_with(_weapon), arc)
 			_recover()
 		Step.RECOVERY:
 			_step = Step.READY
@@ -99,6 +98,20 @@ func cancel() -> void:
 		_recover()
 
 
+## The damage of a blow with a weapon, or with null for bare hands.
+func damage_with(weapon: Weapon) -> int:
+	return (weapon.damage if weapon else damage) + strength
+
+
+func reach_with(weapon: Weapon) -> float:
+	return weapon.reach if weapon else reach
+
+
+## The damage of an attack in the air. 0 without one.
+func dive_damage_with(weapon: Weapon) -> int:
+	return weapon.dive_damage + strength if weapon and weapon.dive_damage else 0
+
+
 func is_busy() -> bool:
 	return _step != Step.READY
 
@@ -118,7 +131,7 @@ func _swing() -> void:
 
 func _dive() -> void:
 	if _character.is_on_floor():
-		_strike(_weapon.dive_damage, _weapon.dive_reach, TAU)
+		_strike(dive_damage_with(_weapon), _weapon.dive_reach, TAU)
 		_recover()
 		dive_landed.emit()
 	elif _left > 0.0:
@@ -136,7 +149,7 @@ func _strike(amount: int, distance: float, width: float) -> void:
 	for target in _targets(distance, width):
 		var way := target.global_position - _character.global_position
 		way.y = 0.0
-		if target.be_hit(amount + strength, way.normalized() * push):
+		if target.be_hit(amount, way.normalized() * push):
 			hit.emit(target)
 
 

@@ -1,14 +1,9 @@
-extends PlayTest
+extends "res://tests/playground_test.gd"
 ## The fire spell, the boss and the difficulty:
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/magic.gd
 ## In a window, with `run_in_window.sh`, it also saves pictures.
 
-const SCENE := "res://tests/samples/playground.tscn"
-const ENEMY := "res://addons/selenyte/combat/enemy.tscn"
 const BOSS := "res://addons/selenyte/combat/boss.tscn"
-
-var _main: Node3D
-var _player: ThirdPersonCharacter
 
 
 func test_a_fireball_flies_and_hits() -> void:
@@ -21,7 +16,7 @@ func test_a_fireball_flies_and_hits() -> void:
 	await tap_key(KEY_E)
 	await ticks(12)
 	check(_balls().size() == 1, "one flies")
-	await _picture("fireball")
+	await try_picture("fireball")
 	check(enemy.health.current == 3, "it takes time to get there")
 	await ticks(45)
 	check(enemy.health.current == 1, "it hits who is straight ahead")
@@ -55,7 +50,7 @@ func test_it_starts_at_the_hand() -> void:
 			waited += 1
 		var ball: Fireball = _balls()[0]
 		var start := ball.global_position
-		await _picture("fireball_starts_" + who)
+		await try_picture("fireball_starts_" + who)
 		var palm := skeleton.global_transform * skeleton.get_bone_global_pose(hand).origin
 		var far := start.distance_to(palm)
 		check(far < 0.45 or who == "still", "%s: it starts at the hand: %.2f m" % [who, far])
@@ -172,7 +167,7 @@ func test_the_boss_leaps_where_the_ring_is() -> void:
 	check(boss.is_fighting() and boss._ring.visible, "a ring warns")
 	var ring := boss._ring.global_position
 	check(ring.distance_to(_player.global_position) < 0.3, "where the player is")
-	await _picture("ring")
+	await try_picture("ring")
 	_player.global_position = Vector3(6.0, 0.0, 5.0)
 	var highest := 0.0
 	var dived := false
@@ -181,11 +176,11 @@ func test_the_boss_leaps_where_the_ring_is() -> void:
 		if boss.global_position.y > highest + 0.01:
 			highest = boss.global_position.y
 			if highest > 2.0 and highest < 2.1:
-				await _picture("leap")
+				await try_picture("leap")
 		dived = dived or boss.attack.is_diving()
 		if dived and boss.is_on_floor():
 			break
-	await _picture("slam")
+	await try_picture("slam")
 	check(highest > 2.0 and dived, "it jumps %.1f m and dives" % highest)
 	var missed := boss.global_position.distance_to(Vector3(ring.x, 0.0, ring.z))
 	check(missed < 0.8, "and lands in the ring, not %.1f m from it" % missed)
@@ -217,11 +212,27 @@ func test_the_boss_is_not_thrown_back_and_gets_angry() -> void:
 		if _balls().size() == 3:
 			break
 	check(_balls().size() == 3, "it throws three at once")
-	await _picture("angry")
+	await try_picture("angry")
 	var moment := SaveGame.capture(_main)
 	SaveGame.restore(_main, moment)
 	await ticks(2)
 	check(_balls().is_empty(), "a restart takes them away")
+	await close_scene(_main)
+
+
+func test_the_boss_shakes_the_ground_for_all() -> void:
+	await _open()
+	var camera: FollowCamera = _main.get_node("Camera")
+	var enemy := _add_enemy(Vector3(0.0, 0.0, -5.0))
+	var boss := _add_boss(Vector3(0.0, 0.0, -15.0))
+	boss.set_physics_process(false)
+	await ticks(5)
+	enemy.attack.dive_landed.emit()
+	await ticks(2)
+	check(camera.h_offset == 0.0, "another enemy that lands does not shake the camera")
+	boss.attack.dive_landed.emit()
+	await ticks(2)
+	check(camera.h_offset != 0.0, "the boss does")
 	await close_scene(_main)
 
 
@@ -299,7 +310,7 @@ func test_a_saved_enemy_keeps_the_same_part_of_its_health() -> void:
 func test_the_menu_keeps_the_difficulty() -> void:
 	var game := await open_scene("res://demo/main.tscn")
 	check(game.get_node("Menu/%Easy").button_pressed and not Difficulty.is_hard, "easy at first")
-	await _picture("menu")
+	await try_picture("menu")
 	game.get_node("Menu/%Hard").grab_focus()
 	await tap_key(KEY_ENTER)
 	check(Difficulty.is_hard and not game.get_node("Menu/%Easy").button_pressed, "hard is chosen")
@@ -329,7 +340,7 @@ func test_the_page_shows_the_stats() -> void:
 		"hearts, damage, magic and speed: %s" % [_stats(game)],
 	)
 	check(game.get_node("Items/%Level").get_child(1).text == "7 / 30", "and the experience")
-	await _picture("stats")
+	await try_picture("stats")
 	await tap_key(KEY_ENTER)
 	check(_stats(game)[1] == "1", "without the sword it is less")
 	await close_scene(game)
@@ -343,17 +354,13 @@ func _stats(game: Node) -> Array:
 
 
 func _open() -> void:
-	_main = await open_scene(SCENE)
-	_player = _main.get_node("Character")
-	_main.get_node("Ball").free()
-	_player.global_position = Vector3(0.0, 0.0, 5.0)
-	_player.reset_physics_interpolation()
+	await super()
 	var magic := Magic.new()
 	magic.name = "Magic"
 	magic.spell = load("res://addons/selenyte/magic/fire.tres")
 	_player.add_child(magic)
 	_player.magic = magic
-	await ticks(5)
+	await ticks(1)
 
 
 func _add_enemy(place: Vector3) -> Enemy:
@@ -378,8 +385,3 @@ func _balls() -> Array[Node]:
 		func(ball: Fireball) -> bool:
 			return ball._left > 0.0 and not ball.is_queued_for_deletion(),
 	)
-
-
-func _picture(name: String) -> void:
-	if DisplayServer.get_name() != "headless":
-		await save_picture(name)

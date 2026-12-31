@@ -19,7 +19,7 @@ func test_feet_do_not_slide() -> void:
 		var slide := await _slide(character, 60)
 		print("%s: a foot on the ground slides at %.2f m/s" % [gait[0], slide])
 		check(slide < gait[2], "the feet hold the ground in a %s, not %.2f" % [gait[0], slide])
-		await _picture(gait[0])
+		await try_picture(gait[0])
 		press_key(KEY_W, false)
 		press_key(KEY_SHIFT, false)
 		await ticks(30)
@@ -51,13 +51,13 @@ func test_stands_jumps_and_lands() -> void:
 	var hand := _bone(character, "DEF-hand.L").y
 	check(hand < 1.0, "it stands with its hands down, not at %.2f" % hand)
 	var hips := _bone(character, "DEF-hips").y
-	await _picture("stand")
+	await try_picture("stand")
 	press_key(KEY_SPACE, true)
 	await ticks(25)
 	press_key(KEY_SPACE, false)
 	var knees := _bone(character, "DEF-foot.L").y - _bone(character, "DEF-foot.R").y
 	check(absf(knees) > 0.15, "it lifts a leg in the air, by %.2f" % knees)
-	await _picture("jump")
+	await try_picture("jump")
 	var lowest := hips
 	var pictured := false
 	for tick in 60:
@@ -66,7 +66,7 @@ func test_stands_jumps_and_lands() -> void:
 			lowest = minf(lowest, _bone(character, "DEF-hips").y)
 			if lowest < hips - 0.1 and not pictured:
 				pictured = true
-				await _picture("land")
+				await try_picture("land")
 	check(lowest < hips - 0.1, "it bends when it lands, by %.2f" % (hips - lowest))
 	await ticks(60)
 	check(absf(_bone(character, "DEF-hips").y - hips) < 0.03, "and stands up again")
@@ -126,11 +126,6 @@ func _bone(character: ThirdPersonCharacter, name: String) -> Vector3:
 	return (
 		skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(name))
 	).origin
-
-
-func _picture(name: String) -> void:
-	if DisplayServer.get_name() != "headless":
-		await save_picture(name)
 
 
 func test_run_does_nothing_in_the_air() -> void:

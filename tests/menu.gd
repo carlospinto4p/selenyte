@@ -13,7 +13,7 @@ func test_pauses_and_resumes() -> void:
 	var restart: Button = menu.get_node("%Restart")
 	check(paused and menu.visible, "the game waits behind its menu")
 	check(not restart.visible, "with nothing to restart yet")
-	await _picture("menu")
+	await try_picture("menu")
 	var camera: FollowCamera = game.get_node("Camera")
 	check(camera.global_position.z > character.position.z + 3.0, "the camera is behind")
 	if DisplayServer.get_name() == "headless":
@@ -32,7 +32,7 @@ func test_pauses_and_resumes() -> void:
 	var time: float = game.time_left
 	await ticks(30)
 	check(character.position == place and game.time_left == time, "and everything stops")
-	await _picture("paused")
+	await try_picture("paused")
 	await tap_key(KEY_ESCAPE)
 	await ticks(10)
 	press_key(KEY_W, false)
@@ -94,7 +94,7 @@ func test_the_controls_have_a_page() -> void:
 	var width: int = ProjectSettings.get_setting("display/window/size/viewport_width")
 	var height: int = ProjectSettings.get_setting("display/window/size/viewport_height")
 	check(parts.size.x <= width and parts.size.y <= height, "it fits the screen: %s" % parts.size)
-	await _picture("controls")
+	await try_picture("controls")
 	await tap_key(KEY_ENTER)
 	check(choices.visible and not page.visible, "Back goes back")
 	check(menu.get_node("%ShowControls").has_focus(), "to where the player was")
@@ -243,8 +243,3 @@ func _click_on(button: Button) -> void:
 func _check_mouse(mode: Input.MouseMode) -> void:
 	if DisplayServer.get_name() != "headless":
 		check(Input.mouse_mode == mode, "the mouse mode is %d, not %d" % [mode, Input.mouse_mode])
-
-
-func _picture(name: String) -> void:
-	if DisplayServer.get_name() != "headless":
-		await save_picture(name)

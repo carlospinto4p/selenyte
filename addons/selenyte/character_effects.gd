@@ -1,13 +1,16 @@
 class_name CharacterEffects
 extends Node
 ## The sparks, the dust and the shaking of the camera for the character it is a
-## child of. Only the camera that follows this character shakes.
+## child of. Only the camera that follows this character shakes, unless it `shakes_ground`.
 
 @export var sparks := Color(1.0, 0.85, 0.4)
 @export var dust := Color(0.85, 0.82, 0.78)
 ## How much the camera shakes, 0 to 1, when it hits someone and when it is hit.
 @export_range(0.0, 1.0, 0.05) var hit_shake := 0.3
 @export_range(0.0, 1.0, 0.05) var hurt_shake := 0.6
+## Whether its landing after an attack in the air shakes the camera of everyone, such as
+## for a boss.
+@export var shakes_ground := false
 
 @onready var _character: ThirdPersonCharacter = get_parent()
 
@@ -31,11 +34,7 @@ func _raise_dust() -> void:
 
 func _slam() -> void:
 	Burst.at(_character.get_parent(), _character.global_position, dust, 36, 6.0)
-	# A boss shakes the ground for everyone near it.
-	var camera := get_viewport().get_camera_3d() as FollowCamera
-	if _character is Boss and camera:
-		camera.shake(hurt_shake)
-	_shake(hurt_shake)
+	_shake(hurt_shake, shakes_ground)
 
 
 func _shine() -> void:
@@ -48,7 +47,7 @@ func _get_hurt() -> void:
 	_shake(hurt_shake)
 
 
-func _shake(amount: float) -> void:
+func _shake(amount: float, for_all := false) -> void:
 	var camera := get_viewport().get_camera_3d() as FollowCamera
-	if camera and camera.target == _character:
+	if camera and (for_all or camera.target == _character):
 		camera.shake(amount)

@@ -152,6 +152,14 @@ func face(direction: Vector3) -> void:
 		rotation.y = atan2(-direction.x, -direction.z)
 
 
+## Puts it in a place at once, standing still.
+func put_at(place: Transform3D) -> void:
+	global_transform = place
+	velocity = Vector3.ZERO
+	# Or it would be seen sliding there from where it was.
+	reset_physics_interpolation()
+
+
 ## Loses health and is thrown back. Says whether the hit counted.
 func be_hit(damage: int, push: Vector3) -> bool:
 	if not health.take(damage):
@@ -196,15 +204,13 @@ func load_state(state: Dictionary) -> void:
 		experience.load_state(SaveGame.value(state, "experience", { }))
 	revive()
 	get_tree().call_group(Fireball.GROUP, "queue_free")
-	global_transform = SaveGame.value(state, "place", global_transform)
-	velocity = Vector3.ZERO
+	put_at(SaveGame.value(state, "place", global_transform))
 	# The same part of its health, since the difficulty can have changed how much it has.
 	var most := maxi(SaveGame.value(state, "most_health", health.maximum), 1)
 	var had: int = SaveGame.value(state, "health", most)
 	health.put(ceili(float(had) * health.maximum / most))
 	if health.is_dead():
 		_fall_down()
-	reset_physics_interpolation()
 
 
 ## Rolls where the player steers, or else ahead.

@@ -1,16 +1,12 @@
-extends PlayTest
+extends "res://tests/playground_test.gd"
 ## What a character carries, and how it fights with it:
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/items.gd
 ## In a window, with `run_in_window.sh`, it also saves pictures.
 
-const SCENE := "res://tests/samples/playground.tscn"
-const ENEMY := "res://addons/selenyte/combat/enemy.tscn"
 const SCREEN := "res://addons/selenyte/items/inventory_screen.tscn"
 
 var _sword: Weapon = load("res://addons/selenyte/items/sword.tres")
 var _potion: Item = load("res://addons/selenyte/items/potion.tres")
-var _main: Node3D
-var _player: ThirdPersonCharacter
 
 
 func test_a_pickup_is_taken_once() -> void:
@@ -71,13 +67,13 @@ func test_a_sword_does_more_damage() -> void:
 	_put_player(Vector3(0.0, 0.0, 5.0))
 	enemy.global_position = Vector3(0.0, 0.0, 3.2)
 	await ticks(30)
-	await _picture("stance")
+	await try_picture("stance")
 	press_mouse(MOUSE_BUTTON_LEFT, true)
 	await ticks(9)
-	await _picture("swing_early")
+	await try_picture("swing_early")
 	await ticks(4)
 	press_mouse(MOUSE_BUTTON_LEFT, false)
-	await _picture("swing_late")
+	await try_picture("swing_late")
 	await ticks(50)
 	check(enemy.health.current == 7, "a sword takes 2, not %d" % (9 - enemy.health.current))
 	_player.inventory.use(_sword)
@@ -265,7 +261,7 @@ func test_an_enemy_can_hold_a_sword() -> void:
 		if _player.health.current < 5:
 			break
 	check(_player.health.current == 3, "its sword takes 2, not %d" % (5 - _player.health.current))
-	await _picture("swordsman")
+	await try_picture("swordsman")
 	await close_scene(_main)
 
 
@@ -280,11 +276,11 @@ func test_the_screen_uses_items() -> void:
 	_player.health.take(4)
 	await ticks(3)
 	check(screen.get_node("%News").visible, "a new item is shown in the corner")
-	await _picture("news")
+	await try_picture("news")
 	await tap_key(KEY_TAB)
 	check(screen.is_open() and paused, "Tab opens it, and the game waits")
 	check(not screen.get_node("%News").visible, "the corner is empty again")
-	await _picture("screen")
+	await try_picture("screen")
 	await tap_key(KEY_ENTER)
 	check(_player.inventory.held == null, "Enter puts the sword away")
 	await tap_key(KEY_RIGHT)
@@ -331,7 +327,7 @@ func test_the_screen_compares_weapons() -> void:
 	screen.open()
 	check(_about(screen) == ["3", "4", "2"], "the one in the hand: %s" % [_about(screen)])
 	await tap_key(KEY_RIGHT)
-	await _picture("compares")
+	await try_picture("compares")
 	var seen := _about(screen)
 	check(seen == ["3 → 5", "4", "2 → 1.8"], "another one next to it: %s" % [seen])
 	await tap_key(KEY_ENTER)
@@ -370,7 +366,7 @@ func test_the_menu_opens_the_screen() -> void:
 	await ticks(2)
 	var parts: Control = menu.get_node("Middle/Parts")
 	check(parts.size.y < 600.0, "all of it fits, with room for more: %d" % parts.size.y)
-	await _picture("menu_items")
+	await try_picture("menu_items")
 	button.pressed.emit()
 	await ticks(5)
 	check(screen.is_open() and not menu.visible and paused, "and shows them")
@@ -409,19 +405,8 @@ func test_the_screen_and_the_menu_take_turns() -> void:
 
 
 func _open() -> void:
-	_main = await open_scene(SCENE)
-	_player = _main.get_node("Character")
+	await super()
 	_player.can_attack = true
-	_main.get_node("Ball").free()
-	_put_player(Vector3(0.0, 0.0, 5.0))
-	await ticks(5)
-
-
-func _put_player(place: Vector3) -> void:
-	_player.global_position = place
-	_player.rotation.y = 0.0
-	_player.velocity = Vector3.ZERO
-	_player.reset_physics_interpolation()
 
 
 ## One that only stands there, with a lot of health.
@@ -451,14 +436,14 @@ func _jump_and_strike(pictures: bool) -> void:
 	press_mouse(MOUSE_BUTTON_LEFT, false)
 	await ticks(8)
 	if pictures:
-		await _picture("dive_air")
+		await try_picture("dive_air")
 	for tick in 60:
 		await ticks(1)
 		if _player.is_on_floor():
 			break
 	await ticks(4)
 	if pictures:
-		await _picture("dive_land")
+		await try_picture("dive_land")
 	await ticks(60)
 
 
@@ -528,8 +513,3 @@ func _hand() -> Node:
 
 func _hand_of(character: ThirdPersonCharacter) -> Node:
 	return character.get_node("Model").find_children("*", "BoneAttachment3D", true, false)[0]
-
-
-func _picture(name: String) -> void:
-	if DisplayServer.get_name() != "headless":
-		await save_picture(name)

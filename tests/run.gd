@@ -98,6 +98,34 @@ func test_jump_reaches_its_height() -> void:
 	await close_scene(main)
 
 
+func test_put_at_a_place_it_is_there_at_once() -> void:
+	var main := await open_scene("res://tests/samples/playground.tscn")
+	var character: ThirdPersonCharacter = main.get_node("Character")
+	press_key(KEY_W, true)
+	await ticks(30)
+	press_key(KEY_W, false)
+	var place := Transform3D(Basis(Vector3.UP, 1.0), Vector3(3.0, 0.0, 9.0))
+	# Two frames for each tick, as on a fast screen: one of them is between two ticks.
+	var rate := Engine.physics_ticks_per_second
+	Engine.physics_ticks_per_second = 30
+	await ticks(5)
+	await physics_frame
+	character.put_at(place)
+	check(character.velocity == Vector3.ZERO, "it stands still")
+	await process_frame
+	for frame in 4:
+		await process_frame
+		var seen := character.get_global_transform_interpolated().origin
+		check(
+			seen.distance_to(place.origin) < 0.05,
+			"it is seen there, not on its way at %s" % seen,
+		)
+	Engine.physics_ticks_per_second = rate
+	await ticks(5)
+	check(character.position.distance_to(place.origin) < 0.01, "and it stays")
+	await close_scene(main)
+
+
 func test_climbs_only_the_gentle_slope() -> void:
 	var main := await open_scene("res://tests/samples/playground.tscn")
 	var character: ThirdPersonCharacter = main.get_node("Character")

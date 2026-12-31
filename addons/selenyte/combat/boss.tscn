@@ -41,6 +41,9 @@ held = ExtResource("sword")
 walk_stride = 2.35
 run_stride = 8.74
 
+[node name="Effects" parent="."]
+shakes_ground = true
+
 [node name="Magic" type="Node" parent="."]
 script = ExtResource("magic")
 spell = ExtResource("fire")

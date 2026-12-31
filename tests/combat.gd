@@ -1,13 +1,7 @@
-extends PlayTest
+extends "res://tests/playground_test.gd"
 ## The fights:
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/combat.gd
 ## In a window, with `run_in_window.sh`, it also saves pictures.
-
-const SCENE := "res://tests/samples/playground.tscn"
-const ENEMY := "res://addons/selenyte/combat/enemy.tscn"
-
-var _main: Node3D
-var _player: ThirdPersonCharacter
 
 
 func test_a_blow_hits_only_in_front_and_near() -> void:
@@ -117,7 +111,7 @@ func test_an_enemy_falls_and_comes_back() -> void:
 	var skeleton: Skeleton3D = enemy.find_children("*", "Skeleton3D", true, false)[0]
 	var head := skeleton.get_bone_global_pose(skeleton.find_bone("DEF-head")).origin.y
 	check(head < 0.4, "it lies on the ground, not at %.2f" % head)
-	await _picture("fallen")
+	await try_picture("fallen")
 	await ticks(120)
 	check(not enemy.visible, "then it is gone")
 	var animation: Node = enemy.get_node("Animation")
@@ -149,14 +143,14 @@ func test_an_enemy_comes_warns_and_hits() -> void:
 		if warned[0] and not pictured:
 			pictured = true
 			await ticks(8)
-			await _picture("warning")
+			await try_picture("warning")
 		if _player.health.current < 5:
 			break
 	check(warned[0], "it warns before the blow")
 	check(_player.health.current == 4, "then it hits")
 	check(_player.get_node("Sounds/Hit").playing, "with a sound")
 	await ticks(3)
-	await _picture("hit")
+	await try_picture("hit")
 	check(not _player.be_hit(1, Vector3.ZERO), "a second hit at once does not count")
 	await close_scene(_main)
 
@@ -182,7 +176,7 @@ func test_an_enemy_pulls_its_arm_back_before_a_blow() -> void:
 		await ticks(20)
 		var back := _place_of(enemy, bone)
 		check(_player.health.current == before, "%s: the blow is still to come" % hand)
-		await _picture("arm_back_" + hand)
+		await try_picture("arm_back_" + hand)
 		await ticks(4)
 		var moved := _place_of(enemy, bone).distance_to(back)
 		check(moved < 0.02, "%s: the arm waits there, and moves %.2f m" % [hand, moved])
@@ -194,7 +188,7 @@ func test_an_enemy_pulls_its_arm_back_before_a_blow() -> void:
 		var front := _place_of(enemy, bone)
 		check(_player.health.current < before, "%s: then it hits" % hand)
 		check(front.z < back.z - 0.35, "%s: with the arm in front, at %.2f" % [hand, front.z])
-		await _picture("arm_front_" + hand)
+		await try_picture("arm_front_" + hand)
 		enemy.free()
 	await close_scene(_main)
 
@@ -277,7 +271,7 @@ func test_a_roll_avoids_a_blow() -> void:
 	check(not _player.be_hit(1, Vector3.ZERO), "and nothing hits it meanwhile")
 	await _punch()
 	check(not enemy.attack.is_busy() and not _player.attack.is_busy(), "nor does it punch")
-	await _picture("roll")
+	await try_picture("roll")
 	await ticks(40)
 	var way := _player.global_position - start
 	check(way.x > 3.5 and way.x < 5.5, "it rolls 4 to 5 m to the right, not %.1f" % way.x)
@@ -300,7 +294,7 @@ func test_hits_are_felt() -> void:
 		other.free()
 	check(camera.h_offset != 0.0, "and shakes the picture")
 	check(camera.global_basis.is_equal_approx(forward), "but does not turn the camera")
-	await _picture("sparks")
+	await try_picture("sparks")
 	await ticks(60)
 	check(_bursts() == 0 and camera.h_offset == 0.0, "for a moment")
 	enemy.be_hit(1, Vector3.ZERO)
@@ -331,12 +325,8 @@ func _roll(wait: int) -> void:
 
 
 func _open() -> void:
-	_main = await open_scene(SCENE)
-	_player = _main.get_node("Character")
+	await super()
 	_player.can_attack = true
-	_player.global_position = Vector3(0.0, 0.0, 5.0)
-	_player.reset_physics_interpolation()
-	await ticks(5)
 
 
 ## An enemy at a place from the player. It does nothing unless it is `awake`.
@@ -355,11 +345,6 @@ func _punch() -> void:
 	await ticks(2)
 	press_mouse(MOUSE_BUTTON_LEFT, false)
 	await ticks(12)
-
-
-func _picture(name: String) -> void:
-	if DisplayServer.get_name() != "headless":
-		await save_picture(name)
 
 
 func test_nobody_stands_on_a_head() -> void:

@@ -144,17 +144,9 @@ func _show_about(item: Item) -> void:
 		return
 	var attack := (inventory.get_parent() as ThirdPersonCharacter).attack
 	var held := inventory.held
-	var more := attack.strength
-	_compare(DAMAGE, (held.damage if held else attack.damage) + more, weapon.damage + more)
-	_compare(DIVE, _dive_damage(held), _dive_damage(weapon))
-	_compare(REACH, held.reach if held else attack.reach, weapon.reach)
-
-
-func _dive_damage(weapon: Weapon) -> int:
-	if weapon == null or weapon.dive_damage == 0:
-		return 0
-	var attack := (inventory.get_parent() as ThirdPersonCharacter).attack
-	return weapon.dive_damage + attack.strength
+	_compare(DAMAGE, attack.damage_with(held), attack.damage_with(weapon))
+	_compare(DIVE, attack.dive_damage_with(held), attack.dive_damage_with(weapon))
+	_compare(REACH, attack.reach_with(held), attack.reach_with(weapon))
 
 
 func _compare(picture: Texture2D, now: float, then: float) -> void:

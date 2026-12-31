@@ -81,12 +81,12 @@ func _fight(game: Node, name: String) -> void:
 			break
 	press_key(KEY_W, false)
 	press_mouse(MOUSE_BUTTON_LEFT, false)
-	await _picture("fight_" + name.to_lower())
+	await try_picture("fight_" + name.to_lower())
 	check(enemy.health.is_dead(), "the enemy %s is defeated" % name)
 	await ticks(20)
 	if character.experience.choices:
 		await ticks(90)
-		await _picture("upgrade_" + name.to_lower())
+		await try_picture("upgrade_" + name.to_lower())
 		await tap_key(KEY_ENTER)
 		await ticks(3)
 		check(character.experience.choices == 0 and not paused, "an upgrade is chosen")
@@ -119,7 +119,7 @@ func _fight_boss(game: Node) -> void:
 			seen = true
 			await ticks(1)
 			check(game.get_node("Screen/Boss").visible, "its health is shown")
-			await _picture("boss")
+			await try_picture("boss")
 		if boss.health.is_dead() or game.state != game.State.PLAYING:
 			break
 	for key: Key in [KEY_W, KEY_E]:
@@ -129,7 +129,7 @@ func _fight_boss(game: Node) -> void:
 	print("The boss: %.0f s, %d left" % [start - game.time_left, boss.health.current])
 	check(boss.health.is_dead(), "the boss is defeated")
 	await ticks(20)
-	await _picture("boss_falls")
+	await try_picture("boss_falls")
 	while character.experience.choices:
 		await ticks(90)
 		await tap_key(KEY_ENTER)
@@ -141,8 +141,3 @@ func _at_an_edge(character: ThirdPersonCharacter, way: Vector3) -> bool:
 	var ray := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 1.0)
 	ray.exclude = [character.get_rid()]
 	return character.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
-
-
-func _picture(name: String) -> void:
-	if DisplayServer.get_name() != "headless":
-		await save_picture(name)
