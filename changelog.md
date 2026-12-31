@@ -1,6 +1,12 @@
 ## Changelog - selenyte
 
 
+### v0.16.2 - 31st December 2026
+
+- The player's magic flies straight where the camera looks. It no longer turns to
+  enemies. The boss still aims at the player.
+
+
 ### v0.16.1 - 31st December 2026
 
 - Magic is now on E instead of Q.

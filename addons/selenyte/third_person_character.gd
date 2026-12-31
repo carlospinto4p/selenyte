@@ -129,8 +129,9 @@ func middle() -> Vector3:
 	return global_position + Vector3.UP * ($Shape as Node3D).position.y
 
 
-## Where it looks, on the ground plane: for the player, where the camera does.
-func looking_direction() -> Vector3:
+## Where it aims a spell that starts at a place: the player, level with the ground
+## and where the camera looks.
+func aim_from(_place: Vector3) -> Vector3:
 	var camera := get_viewport().get_camera_3d()
 	var way := -camera.global_basis.z if camera else -global_basis.z
 	return Vector3(way.x, 0.0, way.z).normalized()

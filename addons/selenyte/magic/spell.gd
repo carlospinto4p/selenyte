@@ -9,7 +9,7 @@ extends Resource
 ## The charges it uses.
 @export_range(0, 100, 1, "or_greater") var cost := 1
 @export_range(1.0, 50.0, 0.5, "or_greater", "suffix:m/s") var speed := 14.0
-## How far it flies, and how far away it finds a target by itself.
+## How far it flies.
 @export_range(1.0, 100.0, 0.5, "or_greater", "suffix:m") var distance := 16.0
 ## Everyone this near to where it bursts is hit.
 @export_range(0.1, 10.0, 0.1, "suffix:m") var blast := 1.4

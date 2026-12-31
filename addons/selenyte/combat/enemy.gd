@@ -99,9 +99,8 @@ func be_hit(damage: int, push: Vector3) -> bool:
 	return true
 
 
-func looking_direction() -> Vector3:
-	var way := _target.global_position - global_position if _target else -global_basis.z
-	return Vector3(way.x, 0.0, way.z).normalized()
+func aim_from(place: Vector3) -> Vector3:
+	return (_target.middle() - place).normalized() if _target else -global_basis.z
 
 
 ## Puts it back in its place, alive.

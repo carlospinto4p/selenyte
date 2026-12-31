@@ -2,13 +2,10 @@ class_name Magic
 extends Node
 ## Lets the character it is a child of throw a spell. Name it `Magic`.
 ##
-## It has a few charges, which come back with time. The player aims with the camera,
-## and the spell turns to an enemy that is close to that direction.
+## It has a few charges, which come back with time. It flies straight where the
+## character aims: the player with the camera, an enemy at its target.
 
 signal cast_started
-
-## How far from where the player looks an enemy can be, to be aimed at.
-const AIM := deg_to_rad(25.0)
 
 @export var spell: Spell
 @export_range(1, 100, 1, "or_greater") var maximum := 3
@@ -51,7 +48,7 @@ func cast(count := 1) -> bool:
 	charges -= spell.cost
 	_count = count
 	_left = spell.contact + spell.recovery
-	_character.face(_aim())
+	_character.face(_character.aim_from(_from()))
 	cast_started.emit()
 	return true
 
@@ -71,7 +68,7 @@ func refill() -> void:
 
 
 func _throw() -> void:
-	var way := _aim()
+	var way := _character.aim_from(_from())
 	for index in _count:
 		var turn := (index - (_count - 1) / 2.0) * deg_to_rad(18.0)
 		var ball: Fireball = spell.projectile.instantiate()
@@ -81,25 +78,3 @@ func _throw() -> void:
 
 func _from() -> Vector3:
 	return _character.middle() + Vector3.UP * 0.35
-
-
-## To the enemy closest to where the character looks, or else straight ahead.
-func _aim() -> Vector3:
-	var ahead := _character.looking_direction()
-	var best := AIM
-	var way := ahead
-	for target in _character.opponents():
-		var there := target.middle() - _from()
-		var angle := Vector3(there.x, 0.0, there.z).angle_to(ahead)
-		if there.length() < spell.distance and angle < best and _is_free(target.middle()):
-			best = angle
-			way = there.normalized()
-	return way
-
-
-func _is_free(place: Vector3) -> bool:
-	var ray := PhysicsRayQueryParameters3D.create(_from(), place, 1)
-	ray.exclude = [_character.get_rid()]
-	for target in _character.opponents():
-		ray.exclude += [target.get_rid()]
-	return _character.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()

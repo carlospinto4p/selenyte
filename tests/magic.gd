@@ -13,8 +13,8 @@ var _player: ThirdPersonCharacter
 
 func test_a_fireball_flies_and_hits() -> void:
 	await _open()
-	var enemy := _add_enemy(Vector3(1.5, 0.0, -5.0))
-	var near := _add_enemy(Vector3(2.4, 0.0, -5.0))
+	var enemy := _add_enemy(Vector3(0.0, 0.0, -5.0))
+	var near := _add_enemy(Vector3(1.0, 0.0, -5.0))
 	var behind := _add_enemy(Vector3(0.0, 0.0, 13.0))
 	enemy.sight = 1.0
 	_player.rotation.y = PI
@@ -24,13 +24,28 @@ func test_a_fireball_flies_and_hits() -> void:
 	await _picture("fireball")
 	check(enemy.health.current == 3, "it takes time to get there")
 	await ticks(45)
-	check(enemy.health.current == 1, "it turns to an enemy near the middle of the view")
+	check(enemy.health.current == 1, "it hits who is straight ahead")
 	check(near.health.current == 1, "and hits who is next to it")
 	check(behind.health.current == 3, "but not who is behind")
 	check(_player.magic.charges < 2.5, "it uses a charge")
 	check(enemy.is_fighting(), "who is hit from afar comes")
 	await ticks(60)
 	check(_balls().is_empty(), "nothing is left of it")
+	await close_scene(_main)
+
+
+func test_the_player_has_to_aim() -> void:
+	await _open()
+	var enemy := _add_enemy(Vector3(2.5, 0.0, -5.0))
+	await tap_key(KEY_E)
+	await ticks(80)
+	check(enemy.health.current == 3, "it does not turn to who is beside its way")
+	var camera: FollowCamera = _main.get_node("Camera")
+	camera.turn(Vector2(angle_difference(atan2(-2.5, 10.0), camera.rotation.y), 0.0))
+	await ticks(2)
+	await tap_key(KEY_E)
+	await ticks(80)
+	check(enemy.health.current == 1, "it goes where the camera looks")
 	await close_scene(_main)
 
 
