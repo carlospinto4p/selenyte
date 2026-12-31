@@ -21,7 +21,7 @@ extends Camera3D
 @export_range(0.1, 50.0, 0.1) var reset_speed := 12.0
 @export_group("Zoom")
 ## How near and how far the player can bring it.
-@export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m") var nearest := 2.0
+@export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m") var nearest := 1.0
 @export_range(0.0, 50.0, 0.1, "or_greater", "suffix:m") var farthest := 8.0
 ## How far one step of the wheel moves it. 0 turns zoom off.
 @export_range(0.0, 5.0, 0.05, "suffix:m") var zoom_step := 0.5
@@ -38,7 +38,7 @@ extends Camera3D
 ## How fast it moves back out after a wall. It moves in at once.
 @export_range(0.1, 20.0, 0.1) var return_speed := 5.0
 ## Closer than this, the target is hidden, since it would fill the view.
-@export_range(0.0, 5.0, 0.05, "suffix:m") var hide_distance := 1.0
+@export_range(0.0, 5.0, 0.05, "suffix:m") var hide_distance := 0.7
 
 var _yaw := 0.0
 var _pitch := 0.0

@@ -1,7 +1,7 @@
 class_name GameMenu
 extends CanvasLayer
-## The menu of a game: it pauses the game, and shows the controls, the volume and, if
-## the game has it, a choice between easy and hard.
+## The menu of a game: it pauses the game, and has the volume, a page with the controls
+## and, if the game has it, a choice between easy and hard.
 ##
 ## Escape, or Start on a gamepad, opens and closes it. The mouse is free while it
 ## is open, and turns the camera while it is not. A game puts everything back in
@@ -42,13 +42,17 @@ var _continues := false
 @onready var _restart: Button = %Restart
 @onready var _new: Button = %New
 @onready var _volume: HSlider = %Volume
+@onready var _choices: Control = %Choices
+@onready var _show_controls: Button = %ShowControls
+@onready var _controls_page: Control = %ControlsPage
 @onready var _controls: GridContainer = %Controls
+@onready var _back: Button = %Back
 @onready var _click: AudioStreamPlayer = $Click
 
 
 func _ready() -> void:
 	DefaultInput.add_missing()
-	_show_controls()
+	_list_controls()
 	_volume.value = _saved_volume()
 	_set_volume(_volume.value)
 	_volume.value_changed.connect(_change_volume)
@@ -56,6 +60,8 @@ func _ready() -> void:
 	_play.pressed.connect(_choose_play)
 	_restart.pressed.connect(restart)
 	_new.pressed.connect(_choose_new)
+	_show_controls.pressed.connect(_turn_to_controls)
+	_back.pressed.connect(_turn_back)
 	(%Quit as Button).pressed.connect(
 		func() -> void:
 			get_tree().quit(),
@@ -74,6 +80,9 @@ func _exit_tree() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if can_restart and event.is_action_pressed("restart"):
 		restart()
+	elif _controls_page.is_visible_in_tree():
+		if event.is_action_pressed("menu") or event.is_action_pressed("ui_cancel"):
+			_turn_back()
 	elif visible and not _ended:
 		if event.is_action_pressed("menu") or event.is_action_pressed("ui_cancel"):
 			_choose_play()
@@ -124,11 +133,27 @@ func _choose_new() -> void:
 
 
 func _show(title: String, play: String) -> void:
+	_controls_page.hide()
+	_choices.show()
 	_title.text = title
 	_play.text = play
 	GamePause.start(get_tree())
 	show()
 	_play.grab_focus()
+
+
+func _turn_to_controls() -> void:
+	_click.play()
+	_choices.hide()
+	_controls_page.show()
+	_back.grab_focus()
+
+
+func _turn_back() -> void:
+	_click.play()
+	_controls_page.hide()
+	_choices.show()
+	_show_controls.grab_focus()
 
 
 func _choose_play() -> void:
@@ -190,7 +215,7 @@ func _set_volume(value: float) -> void:
 	AudioServer.set_bus_volume_linear(0, value)
 
 
-func _show_controls() -> void:
+func _list_controls() -> void:
 	_add_control("Move", ["move_forward", "move_left", "move_back", "move_right"])
 	# The camera reads the mouse directly, so no action has it.
 	var mouse := InputEventMouseMotion.new()
@@ -206,7 +231,7 @@ func _show_controls() -> void:
 		_add_control("Restart", ["restart"])
 
 
-## One row: its name, then its keys, then its gamepad inputs.
+## One of the two in a row: its name, then its keys, then its gamepad inputs.
 func _add_control(text: String, actions: Array[StringName], more: Array[InputEvent] = []) -> void:
 	var events := more.duplicate()
 	for action in actions:
@@ -215,6 +240,7 @@ func _add_control(text: String, actions: Array[StringName], more: Array[InputEve
 	label.text = text
 	var keys := HBoxContainer.new()
 	var pad := HBoxContainer.new()
+	pad.custom_minimum_size.x = 130.0 # Keeps the two apart.
 	var seen := { }
 	for event in events:
 		var picture := ControlPicture.of(event)

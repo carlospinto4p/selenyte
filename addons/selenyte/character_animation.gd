@@ -65,6 +65,8 @@ var _armed := 0.0
 var _fallen := 0.0
 var _rolled := 0.0
 var _rolling := 0.0
+# From the root of the animations. A game can put another figure there, with the same bones.
+var _skeleton_path := NodePath()
 var _flash := StandardMaterial3D.new()
 var _flash_left := 0.0
 
@@ -82,6 +84,7 @@ func _ready() -> void:
 			_player = null
 			return
 	_make_tree()
+	_find_skeleton()
 	_flash.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_flash.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_connect_combat.call_deferred()
@@ -120,6 +123,7 @@ func _process(delta: float) -> void:
 	_tree["parameters/flying/blend_amount"] = smoothstep(0.0, 1.0, _flying)
 	_animate_combat(delta)
 	_tree.advance(delta)
+	_aim_upper_body()
 
 
 func is_animating() -> bool:
@@ -260,6 +264,42 @@ func _cover_with(material: Material) -> void:
 		false,
 	):
 		mesh.material_overlay = material
+
+
+func _find_skeleton() -> void:
+	var model := _player.get_node(_player.root_node)
+	for skeleton: Skeleton3D in model.find_children("*", "Skeleton3D", true, false):
+		if skeleton.find_bone(upper_body) != -1:
+			_skeleton_path = model.get_path_to(skeleton)
+			return
+
+
+## A blow on the upper body alone was made for hips that lean and turn with it. The legs
+## go on with their own hips, so this puts the upper body where the blow has it.
+func _aim_upper_body() -> void:
+	var part := _acting * (1.0 - _whole) * (1.0 - _rolling) * (0.0 if _fallen else 1.0)
+	if _action == &"" or part == 0.0 or _skeleton_path.is_empty():
+		return
+	var skeleton: Skeleton3D = _player.get_node(_player.root_node).get_node(_skeleton_path)
+	var top := skeleton.find_bone(upper_body)
+	var above := skeleton.get_bone_parent(top)
+	if above == -1:
+		return
+	var animation := _player.get_animation(_action)
+	var time := minf(_action_time, animation.length - 0.01)
+	var aimed := Quaternion.IDENTITY
+	var bone := top
+	while bone != -1:
+		var path := NodePath("%s:%s" % [_skeleton_path, skeleton.get_bone_name(bone)])
+		var track := animation.find_track(path, Animation.TYPE_ROTATION_3D)
+		if track == -1:
+			aimed = skeleton.get_bone_rest(bone).basis.get_rotation_quaternion() * aimed
+		else:
+			aimed = animation.rotation_track_interpolate(track, time) * aimed
+		bone = skeleton.get_bone_parent(bone)
+	var hips := skeleton.get_bone_global_pose(above).basis.get_rotation_quaternion()
+	var now := skeleton.get_bone_pose_rotation(top)
+	skeleton.set_bone_pose_rotation(top, now.slerp(hips.inverse() * aimed, part))
 
 
 ## How much of the run to mix into the walk, 0 to 1, so that a cycle covers its

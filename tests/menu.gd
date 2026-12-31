@@ -53,6 +53,34 @@ func test_pauses_and_resumes() -> void:
 	check(not paused, "a closed game leaves nothing paused")
 
 
+func test_the_controls_have_a_page() -> void:
+	var game := await open_scene(DEMO)
+	var menu: GameMenu = game.get_node("Menu")
+	var choices: Control = menu.get_node("%Choices")
+	var page: Control = menu.get_node("%ControlsPage")
+	check(choices.visible and not page.visible, "the menu starts with its choices")
+	menu.get_node("%ShowControls").grab_focus()
+	await tap_key(KEY_ENTER)
+	check(page.visible and not choices.visible, "Controls shows them")
+	await ticks(1)
+	var parts: Control = menu.get_node("Middle/Parts")
+	var width: int = ProjectSettings.get_setting("display/window/size/viewport_width")
+	var height: int = ProjectSettings.get_setting("display/window/size/viewport_height")
+	check(parts.size.x <= width and parts.size.y <= height, "it fits the screen: %s" % parts.size)
+	await _picture("controls")
+	await tap_key(KEY_ENTER)
+	check(choices.visible and not page.visible, "Back goes back")
+	check(menu.get_node("%ShowControls").has_focus(), "to where the player was")
+	await tap_key(KEY_ENTER)
+	await tap_key(KEY_ESCAPE)
+	check(choices.visible and menu.visible and paused, "and so does Escape, without playing")
+	await tap_key(KEY_ENTER)
+	await tap_key(KEY_R)
+	await tap_key(KEY_ESCAPE)
+	check(menu.visible and choices.visible, "the next time, the choices are there again")
+	await close_scene(game)
+
+
 func test_keeps_the_volume() -> void:
 	var game := await open_scene(DEMO)
 	var volume: HSlider = game.get_node("Menu/%Volume")

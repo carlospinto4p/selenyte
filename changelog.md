@@ -1,6 +1,14 @@
 ## Changelog - selenyte
 
 
+### v0.21.0 - 31st December 2026
+
+- The controls have a page of their own in the menu.
+- The camera zooms closer: to 1 m, not 2 m.
+- Punches, spells and sword blows on the move go where they were made to go. They leaned
+  with the hips, so a punch went 19 degrees too low, and more for some figures.
+
+
 ### v0.20.0 - 31st December 2026
 
 - C, or a press of the right stick, resets the camera: behind the character, with the

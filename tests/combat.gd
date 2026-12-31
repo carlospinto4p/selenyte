@@ -23,6 +23,37 @@ func test_a_blow_hits_only_in_front_and_near() -> void:
 	await close_scene(_main)
 
 
+func test_a_blow_points_where_it_was_made_to() -> void:
+	await _open()
+	var figure: Node = load("res://addons/selenyte/character/mannequin.glb").instantiate()
+	root.add_child(figure)
+	var made: Skeleton3D = figure.get_node("Rig/Skeleton3D")
+	var player: AnimationPlayer = figure.get_node("AnimationPlayer")
+	var animation: CharacterAnimation = _player.get_node("Animation")
+	var skeleton: Skeleton3D = _player.get_node("Model/Mannequin/Rig/Skeleton3D")
+	var chest := skeleton.find_bone("DEF-spine.003")
+	for runs: bool in [false, true]:
+		press_key(KEY_W, runs)
+		press_key(KEY_SHIFT, runs)
+		await ticks(30)
+		press_mouse(MOUSE_BUTTON_LEFT, true)
+		await ticks(1)
+		press_mouse(MOUSE_BUTTON_LEFT, false)
+		await ticks(7)
+		player.play(animation._action)
+		player.seek(animation._action_time, true)
+		var wanted := made.get_bone_global_pose(chest).basis.get_rotation_quaternion()
+		var now := skeleton.get_bone_global_pose(chest).basis.get_rotation_quaternion()
+		var off := rad_to_deg(now.angle_to(wanted))
+		var how := "running" if runs else "standing"
+		check(off < 4.0, "%s, the chest is %.0f degrees off" % [how, off])
+		await ticks(40)
+	press_key(KEY_W, false)
+	press_key(KEY_SHIFT, false)
+	figure.free()
+	await close_scene(_main)
+
+
 func test_a_punch_needs_permission_and_time() -> void:
 	await _open()
 	var enemy := await _add_enemy(Vector3(0.0, 0.0, -1.2))

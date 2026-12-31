@@ -28,7 +28,7 @@ anchor_bottom = 1.0
 theme = ExtResource("theme")
 
 [node name="Parts" type="VBoxContainer" parent="Middle"]
-theme_override_constants/separation = 28
+theme_override_constants/separation = 48
 
 [node name="Title" type="Label" parent="Middle/Parts"]
 unique_name_in_owner = true
@@ -36,9 +36,11 @@ label_settings = SubResource("title")
 horizontal_alignment = 1
 
 [node name="Sides" type="HBoxContainer" parent="Middle/Parts"]
+alignment = 1
 theme_override_constants/separation = 96
 
 [node name="Choices" type="VBoxContainer" parent="Middle/Parts/Sides"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 0)
 theme_override_constants/separation = 14
 
@@ -53,6 +55,10 @@ text = "Restart"
 [node name="New" type="Button" parent="Middle/Parts/Sides/Choices"]
 unique_name_in_owner = true
 text = "New game"
+
+[node name="ShowControls" type="Button" parent="Middle/Parts/Sides/Choices"]
+unique_name_in_owner = true
+text = "Controls"
 
 [node name="Quit" type="Button" parent="Middle/Parts/Sides/Choices"]
 unique_name_in_owner = true
@@ -90,8 +96,19 @@ max_value = 1.0
 step = 0.1
 value = 0.8
 
-[node name="Controls" type="GridContainer" parent="Middle/Parts/Sides"]
+[node name="ControlsPage" type="VBoxContainer" parent="Middle/Parts/Sides"]
 unique_name_in_owner = true
-columns = 3
+visible = false
+theme_override_constants/separation = 40
+
+[node name="Controls" type="GridContainer" parent="Middle/Parts/Sides/ControlsPage"]
+unique_name_in_owner = true
+columns = 6
 theme_override_constants/h_separation = 32
-theme_override_constants/v_separation = 7
+theme_override_constants/v_separation = 14
+
+[node name="Back" type="Button" parent="Middle/Parts/Sides/ControlsPage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 0)
+size_flags_horizontal = 4
+text = "Back"
