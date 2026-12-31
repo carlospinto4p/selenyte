@@ -116,8 +116,8 @@ it walks straight at its target.
 ## Add items
 
 1. Add `items/inventory_screen.tscn` after the menu, and set its `inventory` to the
-   character's `Inventory` node. Set the menu's `items_screen` to it for an Items button. Add `"Items": &"items"` to the menu's
-   `more_controls`.
+   character's `Inventory` node. Set the menu's `items_screen` to it for an Items
+   button, and add `"Items": &"items"` to the menu's `more_controls`.
 2. Put a `Pickup` node in the level and set its `item`. `items/sword.tres` and
    `items/potion.tres` come with Selenyte.
 

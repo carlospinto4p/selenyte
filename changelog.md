@@ -1,6 +1,11 @@
 ## Changelog - selenyte
 
 
+### v0.23.1 - 31st December 2026
+
+- The menu is less high, so that it still fits with the Items button.
+
+
 ### v0.23.0 - 31st December 2026
 
 - The items screen shows what the chosen item does: its damage, its attack in the air, its
