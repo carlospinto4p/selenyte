@@ -62,7 +62,10 @@ static func read() -> Dictionary:
 		push_warning("The saved game is damaged, so it is not used: " + path)
 		return { }
 	var data: Variant = bytes_to_var(bytes)
-	return data[1] if data is Array and data[0] == version else { }
+	if not data is Array or data.size() != 2 or not data[0] is int or not data[1] is Dictionary:
+		push_warning("The saved game is not one of this game, so it is not used: " + path)
+		return { }
+	return data[1] if data[0] == version else { }
 
 
 static func erase() -> void:

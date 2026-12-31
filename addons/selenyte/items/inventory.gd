@@ -71,14 +71,23 @@ func save_state() -> Dictionary:
 	return { "items": counts, "held": held.resource_path if held else "" }
 
 
-## An item whose file is no longer in the game is left out.
+## An item whose file is not in the game, or no longer, is left out. Loading a file can run a
+## script in it, so a changed saved game must not name one from elsewhere.
 func load_state(state: Dictionary) -> void:
 	items.clear()
 	held = null
 	for path: String in state.items:
-		var item := load(path) as Item if ResourceLoader.exists(path) else null
+		var item := load(path) as Item if _is_ours(path) and ResourceLoader.exists(path) else null
 		if item:
 			items[item] = state.items[path]
 			if path == state.held:
 				held = item as Weapon
 	changed.emit()
+
+
+## `res://..` leads out of the game, and `simplify_path` leaves it as it is.
+static func _is_ours(path: String) -> bool:
+	return (
+		path.begins_with("res://") and not path.begins_with("res://..")
+		and path == path.simplify_path()
+	)

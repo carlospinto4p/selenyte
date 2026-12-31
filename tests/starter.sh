@@ -36,6 +36,7 @@ first=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' "$base/project.godot")
 check "the name is filled in" grep -q 'config/name="Sample & Game"' "$game/project.godot"
 check "no name is left to fill in" fails grep -rq --exclude-dir=.godot GAME_NAME "$game"
 check "the version is recorded" grep -qx "$first" "$game/addons/selenyte/version.txt"
+check "the licence goes with it" cmp "$here/LICENSE" "$game/addons/selenyte/LICENSE"
 check "a folder that exists is refused" fails "$base/scripts/new_game.sh" "$game" Other
 check "the game passes its tests" timeout 60 godot --headless --fixed-fps 60 --path "$game" \
   --script res://tests/run.gd

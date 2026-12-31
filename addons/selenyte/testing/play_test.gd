@@ -13,6 +13,8 @@ const PICTURES_ARGUMENT := "--pictures="
 var _failures := 0
 var _errors := ErrorCounter.new()
 var _pauses := true
+# Godot forgets a scene that nobody uses, and would load it again for each test.
+var _scenes: Dictionary[String, PackedScene] = { }
 
 
 func _initialize() -> void:
@@ -52,7 +54,9 @@ func check(condition: bool, message: String) -> void:
 
 
 func open_scene(path: String) -> Node:
-	var scene := (load(path) as PackedScene).instantiate()
+	if path not in _scenes:
+		_scenes[path] = load(path)
+	var scene := _scenes[path].instantiate()
 	root.add_child(scene)
 	await ticks(10)
 	return scene

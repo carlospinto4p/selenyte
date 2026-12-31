@@ -1,6 +1,18 @@
 ## Changelog - selenyte
 
 
+### v0.25.1 - 31st December 2026
+
+- A saved game loads only items that are files of the game. A changed one could name any
+  file on the computer, and run a script in it.
+- A saved game that holds something else than a saved game is refused, with a warning, and
+  no longer stops the script.
+- Defeated enemies that are gone are no longer animated.
+- The licence is in `addons/selenyte/` too, so each game that copies the folder has it.
+- `open_scene` of `PlayTest` keeps the scenes it has loaded, so the tests of a game load them
+  once.
+
+
 ### v0.25.0 - 31st December 2026
 
 - The demo has a second sword, a red one, in front of the last door. It does 3 damage and

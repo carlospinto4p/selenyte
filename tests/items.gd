@@ -42,6 +42,26 @@ func test_a_pickup_is_taken_once() -> void:
 	await close_scene(_main)
 
 
+## A file can carry a script, which runs when it is loaded.
+func test_a_saved_game_loads_only_files_of_the_game() -> void:
+	await _open()
+	var foreign := "user://test_item_%d.tres" % OS.get_process_id()
+	ResourceSaver.save(Item.new(), foreign)
+	var sword := _sword.resource_path
+	# The same file, as a way out of the folder of the game.
+	var up := "../".repeat(ProjectSettings.globalize_path("res://").count("/"))
+	var out := "res://" + up + ProjectSettings.globalize_path(foreign).trim_prefix("/")
+	var around := "res://demo/../" + sword.trim_prefix("res://")
+	var state := { "items": { foreign: 1, out: 1, around: 1, sword: 2 }, "held": sword }
+	_player.inventory.load_state(state)
+	for path: String in [foreign, out]:
+		check(not ResourceLoader.has_cached(path), "%s is not even loaded" % path)
+	check(_player.inventory.items.keys() == [_sword], "only the sword is there")
+	check(_player.inventory.held == _sword, "and in the hand")
+	DirAccess.remove_absolute(foreign)
+	await close_scene(_main)
+
+
 func test_a_sword_does_more_damage() -> void:
 	await _open()
 	var enemy := _add_enemy(Vector3(0.0, 0.0, 3.7))

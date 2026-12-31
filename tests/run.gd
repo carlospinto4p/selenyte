@@ -3,6 +3,12 @@ extends PlayTest
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/run.gd
 
 
+func test_a_scene_is_loaded_once() -> void:
+	var path := "res://tests/samples/playground.tscn"
+	await close_scene(await open_scene(path))
+	check(ResourceLoader.has_cached(path), "it is kept for the next test")
+
+
 func test_ball_lands_on_the_floor() -> void:
 	var main := await open_scene("res://tests/samples/playground.tscn")
 	var ball: RigidBody3D = main.get_node("Ball")

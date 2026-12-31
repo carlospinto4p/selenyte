@@ -59,8 +59,7 @@ func _physics_process(delta: float) -> void:
 	if health.is_dead():
 		_lying += delta
 		if _lying >= lie_time:
-			hide()
-			set_physics_process(false)
+			_set_gone(true)
 			return
 	else:
 		_path_age += delta
@@ -112,16 +111,21 @@ func revive() -> void:
 	_anger = 0.0
 	_path_age = INF
 	_lying = 0.0
-	show()
-	set_physics_process(true)
+	_set_gone(false)
 	reset_physics_interpolation()
 
 
 func load_state(state: Dictionary) -> void:
 	super(state)
 	if health.is_dead():
-		hide()
-		set_physics_process(false)
+		_set_gone(true)
+
+
+## One that is gone neither moves nor is animated, until it is revived.
+func _set_gone(gone: bool) -> void:
+	visible = not gone
+	set_physics_process(not gone)
+	$Animation.set_process(not gone)
 
 
 func _painted(material: BaseMaterial3D) -> BaseMaterial3D:

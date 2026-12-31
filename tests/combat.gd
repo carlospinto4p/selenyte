@@ -120,6 +120,13 @@ func test_an_enemy_falls_and_comes_back() -> void:
 	await _picture("fallen")
 	await ticks(120)
 	check(not enemy.visible, "then it is gone")
+	var animation: Node = enemy.get_node("Animation")
+	check(not animation.is_processing(), "and nothing moves its limbs")
+	var state := enemy.save_state()
+	enemy.revive()
+	check(animation.is_processing(), "until it comes back")
+	enemy.load_state(state)
+	check(not enemy.visible and not animation.is_processing(), "a saved game has it gone too")
 	enemy.revive()
 	await ticks(20)
 	head = skeleton.get_bone_global_pose(skeleton.find_bone("DEF-head")).origin.y

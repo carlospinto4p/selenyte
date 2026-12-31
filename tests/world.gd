@@ -197,6 +197,14 @@ func test_a_damaged_file_is_not_used() -> void:
 		file.store_buffer(damaged)
 		file.close()
 		check(not SaveGame.exists(), "a file of %d bytes is refused" % damaged.size())
+	# Whole files, with something else in them.
+	for other: Variant in [[], [1], [1, 2], ["1", { "a": 1 }], [1, { "a": 1 }, 3], { "a": 1 }, 5]:
+		var inside := var_to_bytes(other)
+		var file := FileAccess.open(SaveGame.path, FileAccess.WRITE)
+		file.store_buffer(SaveGame._checksum(inside))
+		file.store_buffer(inside)
+		file.close()
+		check(SaveGame.read().is_empty(), "a file with %s is refused" % [other])
 	var place := SaveGame.path
 	SaveGame.path = "user://no_such_folder/save.dat"
 	check(not SaveGame.write({ "a": 1 }), "it says when it cannot write")

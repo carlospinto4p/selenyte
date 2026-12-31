@@ -35,11 +35,6 @@ the rest comes from reading the code.
   file in the player's folder. Keep the two settings as JSON or with `bytes_to_var`,
   and check that they are a number and a bool. Do not read old files with `ConfigFile`
   to bring them over. (MED, S)
-- [ ] **A changed saved game can load any file as an item.** `load_state` in
-  `addons/selenyte/items/inventory.gd` calls `load()` on the path in the save, and a
-  script in that file runs before the check that it is an `Item`. Seen. Accept only
-  `res://` paths that end in `.tres`, after `simplify_path()`, and add a test with a
-  `user://` path. (MED, S)
 - [ ] **`scripts/update_game.sh` can delete changes that git does not keep.** The check
   at line 57 passes when `git status` fails (the game is not a git repository) or when
   `addons/` is ignored, and `rm -rf` follows. Refuse in both cases, and test them in
@@ -48,7 +43,8 @@ the rest comes from reading the code.
   `load_state` in `progress/experience.gd` and in `demo/main.gd`: a level that does not
   exist leaves the demo without a level, a huge count of the health upgrade makes one
   heart for each, and a missing key restores half a game. Accidental damage is already
-  caught by the checksum. Check the shape, the level and the counts. (LOW, M)
+  caught by the checksum, and since v0.25.1 `read` checks that it is a version and a
+  Dictionary. Check what is in that: the level and the counts. (LOW, M)
 - [ ] **`scripts/update_game.sh:35` breaks on a path with `#` or `[`.** The path is
   pasted into `sed` and `|| true` hides the failure, so the list of what the game would
   lose is empty. Replace the text with bash, and let only exit code 1 of `diff` pass.
@@ -56,9 +52,6 @@ the rest comes from reading the code.
 - [ ] **`.gitignore` and `starter/.gitignore` do not ignore secret files:** `.env*`
   (except `.env.example`), `*.keystore`, `*.jks`, `*.pem`, `*.key`. None is committed.
   (LOW, S)
-- [ ] **The folder that games copy has no licence file.** Selenyte is MIT, which asks for
-  the notice in each copy, and `LICENSE` is only at the top. Add
-  `addons/selenyte/LICENSE`. (LOW, S)
 - [ ] **Comments in `scripts/changelog-add.sh` (6, 42, 46, 148) and
   `.pre-commit-scripts/check_changelog_headers.sh:23` name other projects and rules that
   are not in this repository.** Say the reason itself instead. The scripts look shared,
@@ -81,10 +74,6 @@ the rest comes from reading the code.
   pause Jolt warns of too many jobs, which was not seen. Try it in a window too. (HIGH, S)
 - [ ] **`tests/demo.gd` in a window may not fit in the 60 s of `run_in_window.sh`.** It
   took 26 to 36 s without one. Measure it after the item above. (LOW, S)
-- [ ] **Defeated enemies are hidden but still animated.** Stop their `Animation` node when
-  `addons/selenyte/combat/enemy.gd` hides them, also in `load_state`, and start it in
-  `revive()`. About 0.03 ms of each frame per enemy. Not for every hidden figure:
-  `FollowCamera` hides the player and still reads its head. (LOW, S)
 - [ ] **Each burst makes a new material, mesh and curve:** `addons/selenyte/burst.gd:20`.
   A game without the fireball may build the shader again each time. Share them between
   bursts. Whether it is visible was not measured. (LOW, S)
