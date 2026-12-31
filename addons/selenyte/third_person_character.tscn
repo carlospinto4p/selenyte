@@ -72,6 +72,7 @@ volume_db = -10.0
 
 [node name="Land" type="AudioStreamPlayer3D" parent="Sounds"]
 stream = ExtResource("land")
+volume_db = -6.0
 
 [node name="Swing" type="AudioStreamPlayer3D" parent="Sounds"]
 position = Vector3(0, 0.9, 0)

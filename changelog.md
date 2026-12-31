@@ -1,6 +1,11 @@
 ## Changelog - selenyte
 
 
+### v0.24.1 - 31st December 2026
+
+- Landings are quieter, by 6 dB.
+
+
 ### v0.24.0 - 31st December 2026
 
 - The player can save again at the flag that is up, with F or left on the D-pad: connect

@@ -142,6 +142,7 @@ func test_the_character_sounds() -> void:
 	check(await hears(step, 40), "a step sounds")
 	press_key(KEY_W, false)
 	await ticks(20)
+	step.stop() # Sounds take real time, and the test is faster: the last one may go on.
 	await tap_key(KEY_SPACE)
 	check(not character.is_on_floor(), "it jumps")
 	for sound: AudioStreamPlayer3D in sounds.get_children():
