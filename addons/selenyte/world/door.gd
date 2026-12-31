@@ -43,7 +43,7 @@ func save_state() -> Dictionary:
 
 
 func load_state(state: Dictionary) -> void:
-	is_open = state.open
+	is_open = SaveGame.value(state, "open", false)
 	_move_to(1.0 if is_open else 0.0)
 	get_tree().call_group(WalkMap.GROUP, "update")
 

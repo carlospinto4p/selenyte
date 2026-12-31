@@ -18,7 +18,7 @@ func save_state() -> Dictionary:
 
 
 func load_state(state: Dictionary) -> void:
-	_time = state.time
+	_time = SaveGame.value(state, "time", 0.0)
 	_follow_time()
 
 

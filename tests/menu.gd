@@ -97,6 +97,33 @@ func test_keeps_the_volume() -> void:
 	await close_scene(game)
 
 
+func test_a_foreign_settings_file_runs_nothing() -> void:
+	var script := "user://test_foreign_%d.gd" % OS.get_process_id()
+	_write(script, "extends RefCounted\nfunc _init() -> void:\n\tEngine.set_meta(&\"ran\", true)\n")
+	var object := 'Object(RefCounted,"script":Resource("%s"))' % script
+	_write(GameMenu.settings_path, "[sound]\n\nvolume=%s\n" % object)
+	var game := await open_scene(DEMO)
+	check(not Engine.has_meta(&"ran"), "a script in it does not run")
+	Engine.remove_meta(&"ran")
+	await close_scene(game)
+	DirAccess.remove_absolute(script)
+
+	_write(GameMenu.settings_path, '{ "volume": "loud", "hard": 7 }')
+	game = await open_scene(DEMO)
+	var volume: HSlider = game.get_node("Menu/%Volume")
+	check(is_equal_approx(volume.value, 0.8), "words are no volume")
+	check(not Difficulty.is_hard, "and a number is no difficulty")
+	volume.value = 0.3
+	game.get_node("Menu/%Hard").button_pressed = true
+	await close_scene(game)
+	game = await open_scene(DEMO)
+	check(is_equal_approx(game.get_node("Menu/%Volume").value, 0.3), "a new choice is kept")
+	check(Difficulty.is_hard, "and the other one too")
+	game.get_node("Menu/%Easy").button_pressed = true
+	game.get_node("Menu/%Volume").value = 0.8
+	await close_scene(game)
+
+
 func test_shows_the_controls_the_game_has() -> void:
 	var jump := InputMap.action_get_events("jump")
 	InputMap.action_erase_events("jump")
@@ -150,6 +177,12 @@ func test_the_character_sounds() -> void:
 	check(not sounds.get_node("Land").playing, "and it has not landed")
 	check(await hears(sounds.get_node("Land"), 65), "a landing sounds")
 	await close_scene(main)
+
+
+func _write(path: String, text: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
 
 
 func _names(row: Node) -> Array:

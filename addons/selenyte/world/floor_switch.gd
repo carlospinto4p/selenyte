@@ -69,7 +69,7 @@ func save_state() -> Dictionary:
 
 
 func load_state(state: Dictionary) -> void:
-	is_on = state.on
+	is_on = SaveGame.value(state, "on", false)
 	# Who was moved away is still reported on it for a moment.
 	_blind = 3
 	_show_state()

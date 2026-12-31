@@ -198,7 +198,17 @@ func test_a_damaged_file_is_not_used() -> void:
 		file.close()
 		check(not SaveGame.exists(), "a file of %d bytes is refused" % damaged.size())
 	# Whole files, with something else in them.
-	for other: Variant in [[], [1], [1, 2], ["1", { "a": 1 }], [1, { "a": 1 }, 3], { "a": 1 }, 5]:
+	for other: Variant in [
+		[],
+		[1],
+		[1, 2],
+		["1", { "a": { } }],
+		[1, { "a": { } }, 3],
+		[1, { "a": 1 }],
+		[1, { 5: { } }],
+		{ "a": 1 },
+		5,
+	]:
 		var inside := var_to_bytes(other)
 		var file := FileAccess.open(SaveGame.path, FileAccess.WRITE)
 		file.store_buffer(SaveGame._checksum(inside))
@@ -207,8 +217,35 @@ func test_a_damaged_file_is_not_used() -> void:
 		check(SaveGame.read().is_empty(), "a file with %s is refused" % [other])
 	var place := SaveGame.path
 	SaveGame.path = "user://no_such_folder/save.dat"
-	check(not SaveGame.write({ "a": 1 }), "it says when it cannot write")
+	check(not SaveGame.write({ "a": { } }), "it says when it cannot write")
 	SaveGame.path = place
+
+
+func test_what_is_missing_starts_again() -> void:
+	await _open()
+	var switch := _add_switch(Vector3(3.0, 0.0, 5.0), true)
+	var door := _add_door([switch])
+	var flag := _add_checkpoint(Vector3(-3.0, 0.0, 5.0))
+	var platform := MovingPlatform.new()
+	platform.position = Vector3(12.0, 1.0, 0.0)
+	_main.add_child(platform)
+	var pickup := Pickup.new()
+	pickup.item = load("res://addons/selenyte/items/potion.tres")
+	pickup.position = Vector3(-12.0, 0.0, 0.0)
+	_main.add_child(pickup)
+	await ticks(5)
+	for wrong: Dictionary in [{ }, { "open": 1, "on": "yes", "up": [], "time": "now", "taken": 1 }]:
+		for node: Node in [switch, door, flag, platform, pickup]:
+			node.load_state(wrong)
+		check(not switch.is_on and not door.is_open and not flag.is_up, "all is as at first")
+		check(platform.amount == 0.0 and pickup.visible, "the rest too")
+	_player.health.take(2)
+	var place := _player.global_position
+	for wrong: Dictionary in [{ }, { "place": 3, "health": "all", "experience": 1 }]:
+		_player.load_state(wrong)
+		check(_player.global_position.is_equal_approx(place), "the player stays")
+		check(_player.health.current == 5, "with all the health")
+	await close_scene(_main)
 
 
 func _with_a_change(bytes: PackedByteArray) -> PackedByteArray:

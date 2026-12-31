@@ -199,7 +199,9 @@ SaveGame.restore(self, SaveGame.read())  # on the menu's `continued`
   `new_game_chosen`. Call `SaveGame.erase()` on it, or on `restarted`, and before `show_end` when the game is won.
 - Characters and the nodes above are saved by themselves. For anything else, add
   the node to the group `saved` and give it `save_state()`, which returns a
-  Dictionary, and `load_state(state)`.
+  Dictionary, and `load_state(state)`. Read each value there with
+  `SaveGame.value(state, "open", false)`: it gives the last one when a file that someone
+  changed has none, or one of another type.
 - What a character carries is saved too, by the file of each item.
 - There is one saved game. A damaged file is not used. Raise `SaveGame.version` when
   the game has changed so much that older saved games no longer fit.

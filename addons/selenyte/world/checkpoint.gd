@@ -92,7 +92,7 @@ func save_state() -> Dictionary:
 
 
 func load_state(state: Dictionary) -> void:
-	_set_up(state.up)
+	_set_up(SaveGame.value(state, "up", false))
 	_flag.position.y = _flag_height()
 
 

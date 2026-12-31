@@ -29,36 +29,6 @@ the rest comes from reading the code.
 
 #### Security
 
-- [ ] **A changed settings file can run code when the game starts.** `_kept` and `_keep`
-  in `addons/selenyte/menu/game_menu.gd` use `ConfigFile`, which can create objects
-  with a script in them. Seen with a file made for it. It needs someone to put a foreign
-  file in the player's folder. Keep the two settings as JSON or with `bytes_to_var`,
-  and check that they are a number and a bool. Do not read old files with `ConfigFile`
-  to bring them over. (MED, S)
-- [ ] **`scripts/update_game.sh` can delete changes that git does not keep.** The check
-  at line 57 passes when `git status` fails (the game is not a git repository) or when
-  `addons/` is ignored, and `rm -rf` follows. Refuse in both cases, and test them in
-  `tests/starter.sh`. (MED, S)
-- [ ] **What is in a saved game is not checked.** `read` in `addons/selenyte/save_game.gd`,
-  `load_state` in `progress/experience.gd` and in `demo/main.gd`: a level that does not
-  exist leaves the demo without a level, a huge count of the health upgrade makes one
-  heart for each, and a missing key restores half a game. Accidental damage is already
-  caught by the checksum, and since v0.25.1 `read` checks that it is a version and a
-  Dictionary. Check what is in that: the level and the counts. (LOW, M)
-- [ ] **`scripts/update_game.sh:35` breaks on a path with `#` or `[`.** The path is
-  pasted into `sed` and `|| true` hides the failure, so the list of what the game would
-  lose is empty. Replace the text with bash, and let only exit code 1 of `diff` pass.
-  (LOW, S)
-- [ ] **`.gitignore` and `starter/.gitignore` do not ignore secret files:** `.env*`
-  (except `.env.example`), `*.keystore`, `*.jks`, `*.pem`, `*.key`. None is committed.
-  (LOW, S)
-- [ ] **Comments in `scripts/changelog-add.sh` (6, 42, 46, 148) and
-  `.pre-commit-scripts/check_changelog_headers.sh:23` name other projects and rules that
-  are not in this repository.** Say the reason itself instead. The scripts look shared,
-  so their source may need it too. (LOW, S)
-- [ ] **The formatter in `.pre-commit-config.yaml` is fixed to a tag, which its owner can
-  move,** and `uvx pre-commit` has no version. Optional:
-  `uvx pre-commit autoupdate --freeze`. (LOW, S)
 - [ ] **Say `--disable-autoexec` in `addons/selenyte/models/blend_to_gltf.sh`,** so that
   scripts inside a `.blend` never run. They should be off already; not checked. (LOW, S)
 - [ ] **Decide whether new commits should use a GitHub noreply address.** The repository
@@ -125,8 +95,6 @@ the rest comes from reading the code.
   the editor does nothing. (LOW, S)
 - [ ] **The height limit 1.2 is in both `combat/attack.gd` and `combat/enemy.gd`** and
   must be the same, or an enemy strikes at someone it cannot hit. (LOW, S)
-- [ ] **Failing to read or save the settings gives no warning,** and a damaged file is
-  replaced: `_keep` in `menu/game_menu.gd`. Do it with the first security item. (LOW, S)
 - [ ] **`Checkpoint.CHECKPOINTS` is called `GROUP` in the other classes.** It breaks games
   that use it, so only together with another such change. (LOW, S)
 - [ ] **The README is behind in two places:** the table of controls lacks Save, and

@@ -76,18 +76,20 @@ func save_state() -> Dictionary:
 func load_state(state: Dictionary) -> void:
 	items.clear()
 	held = null
-	for path: String in state.items:
-		var item := load(path) as Item if _is_ours(path) and ResourceLoader.exists(path) else null
+	var counts: Dictionary = SaveGame.value(state, "items", { })
+	for path: String in counts.keys().filter(_is_ours):
+		var amount: int = SaveGame.value(counts, path, 0)
+		var item := load(path) as Item if amount > 0 and ResourceLoader.exists(path) else null
 		if item:
-			items[item] = state.items[path]
-			if path == state.held:
+			items[item] = amount
+			if path == SaveGame.value(state, "held", ""):
 				held = item as Weapon
 	changed.emit()
 
 
 ## `res://..` leads out of the game, and `simplify_path` leaves it as it is.
-static func _is_ours(path: String) -> bool:
+static func _is_ours(path: Variant) -> bool:
 	return (
-		path.begins_with("res://") and not path.begins_with("res://..")
-		and path == path.simplify_path()
+		path is String and path.begins_with("res://")
+		and not path.begins_with("res://..") and path == path.simplify_path()
 	)

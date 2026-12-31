@@ -1,5 +1,5 @@
 # See https://pre-commit.com for more information.
-# Install the hook with `uvx pre-commit install`.
+# Install the hook with `uvx pre-commit@4.6.2 install`.
 repos:
   - repo: local
     hooks:
@@ -28,7 +28,8 @@ repos:
         types: [text]
   # The first commit on a machine builds the tool, in about a minute.
   - repo: https://github.com/GDQuest/GDScript-formatter
-    rev: 0.28.0
+    # The commit and not the tag, which its owner can move.
+    rev: 468ca8d21a1a8a5d7d49285a4dcd5361ce7bf6ab  # frozen: 0.28.0
     hooks:
       # Rewrites the file, and the commit stops so the result can be staged.
       - id: gdscript-formatter

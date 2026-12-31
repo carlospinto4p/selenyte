@@ -30,7 +30,7 @@ static func capture(root: Node) -> Dictionary:
 static func restore(root: Node, data: Dictionary) -> void:
 	for place: String in data:
 		var node := root.get_node_or_null(place)
-		if node and node.is_in_group(GROUP):
+		if node and node.is_in_group(GROUP) and data[place] is Dictionary:
 			node.load_state(data[place])
 
 
@@ -62,15 +62,32 @@ static func read() -> Dictionary:
 		push_warning("The saved game is damaged, so it is not used: " + path)
 		return { }
 	var data: Variant = bytes_to_var(bytes)
-	if not data is Array or data.size() != 2 or not data[0] is int or not data[1] is Dictionary:
+	if not data is Array or data.size() != 2 or not data[0] is int or not _is_whole(data[1]):
 		push_warning("The saved game is not one of this game, so it is not used: " + path)
 		return { }
 	return data[1] if data[0] == version else { }
 
 
+## What a state has under `key`, for `load_state`. It is `otherwise` if it is missing or of
+## another type, such as in a file that someone changed.
+static func value(state: Dictionary, key: String, otherwise: Variant) -> Variant:
+	var found: Variant = state.get(key)
+	return found if typeof(found) == typeof(otherwise) else otherwise
+
+
 static func erase() -> void:
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
+
+
+## Whether it has a state for each place, as `capture` makes it.
+static func _is_whole(data: Variant) -> bool:
+	if not data is Dictionary:
+		return false
+	for place: Variant in data:
+		if not place is String or not data[place] is Dictionary:
+			return false
+	return true
 
 
 static func _checksum(bytes: PackedByteArray) -> PackedByteArray:

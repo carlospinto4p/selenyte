@@ -21,7 +21,7 @@ func _initialize() -> void:
 	OS.add_logger(_errors)
 	WalkMap.at_once = true
 	# Its own file, so that a test neither reads nor changes the player's volume.
-	GameMenu.settings_path = "user://test_settings_%d.cfg" % OS.get_process_id()
+	GameMenu.settings_path = "user://test_settings_%d.json" % OS.get_process_id()
 	SaveGame.path = "user://test_save_%d.dat" % OS.get_process_id()
 	for method in get_method_list():
 		var test: String = method.name

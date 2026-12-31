@@ -13,3 +13,11 @@ build/
 
 # Python
 __pycache__/
+
+# Secrets
+.env*
+!.env.example
+*.keystore
+*.jks
+*.pem
+*.key

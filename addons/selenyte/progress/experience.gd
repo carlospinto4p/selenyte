@@ -8,6 +8,10 @@ extends Node
 signal changed
 signal levelled_up
 
+## The highest level, and the most of each upgrade, that a saved game brings back. A file
+## that someone changed could otherwise ask for so many hearts that the game stops.
+const MOST_SAVED := 1000
+
 ## What the player can choose from.
 @export var upgrades: Array[Upgrade]
 ## The points from level 1 to 2, and how many more each next level needs.
@@ -70,13 +74,14 @@ func save_state() -> Dictionary:
 
 ## An empty state is a character that has just started.
 func load_state(state: Dictionary) -> void:
-	level = state.get("level", 1)
-	points = state.get("points", 0)
-	choices = state.get("choices", 0)
+	level = clampi(SaveGame.value(state, "level", 1), 1, MOST_SAVED)
+	points = clampi(SaveGame.value(state, "points", 0), 0, step() - 1)
+	choices = clampi(SaveGame.value(state, "choices", 0), 0, MOST_SAVED)
 	_chosen.clear()
 	_counted.clear()
+	var chosen: Dictionary = SaveGame.value(state, "chosen", { })
 	for upgrade in upgrades:
-		var count: int = state.get("chosen", { }).get(upgrade.resource_path, 0)
+		var count := clampi(SaveGame.value(chosen, upgrade.resource_path, 0), 0, MOST_SAVED)
 		if count:
 			_chosen[upgrade] = count
 	_apply()

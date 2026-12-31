@@ -1,6 +1,23 @@
 ## Changelog - selenyte
 
 
+### v0.25.2 - 31st December 2026
+
+- The settings are in `settings.json`, not `settings.cfg`: a changed file of the old kind could
+  run a script when the game started. The volume and the difficulty go back to their first
+  values once. Settings that cannot be read or saved give a warning.
+- A changed saved game no longer restores half a game: what is missing or of another type gets
+  its first value, and levels and upgrades have a limit of 1000. In the demo, one from a level
+  that does not exist starts the first level. For the `load_state` of a game, there is
+  `SaveGame.value`.
+- `scripts/update_game.sh --apply` refuses a game that is not in git, and files in
+  `addons/selenyte/` that git ignores or does not show. It deleted them before.
+- `scripts/update_game.sh` lists what would be lost for a path with `#` or `[` too.
+- Git ignores files with secrets, such as `.env` and `*.keystore`, here and in new games.
+- The formatter is fixed to a commit, and `pre-commit` to a version.
+- The comments of the changelog scripts name only what is in this repository.
+
+
 ### v0.25.1 - 31st December 2026
 
 - A saved game loads only items that are files of the game. A changed one could name any

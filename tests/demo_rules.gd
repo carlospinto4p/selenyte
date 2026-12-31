@@ -158,6 +158,43 @@ func test_goes_on_in_the_second_level() -> void:
 	await close_scene(game)
 
 
+func test_a_level_that_does_not_exist() -> void:
+	var game := await _open_game()
+	game._start_level(1)
+	var saved := SaveGame.capture(game)
+	await close_scene(game)
+	for level: Variant in [99, -1, "two", null]:
+		var changed := saved.duplicate(true)
+		changed["."].level = level
+		SaveGame.write(changed)
+		game = await open_scene(DEMO)
+		await tap_key(KEY_ENTER)
+		await ticks(5)
+		check(game._index == 0 and game.crystals_left() == 6, "level %s: the first one" % level)
+		check(not paused and SaveGame.exists(), "it is played, and the file is kept")
+		await close_scene(game)
+	for start: Variant in [
+		{ "a": 1 },
+		{ ".": { "level": 99 } },
+		7,
+		{ ".": { "level": 1 }, "Character": 7 },
+	]:
+		var changed := saved.duplicate(true)
+		changed["."].start = start
+		changed["."].erase("time_left")
+		changed["."].erase("taken")
+		SaveGame.write(changed)
+		game = await open_scene(DEMO)
+		await tap_key(KEY_ENTER)
+		await ticks(5)
+		check(game._index == 1 and game.crystals_left() == 5, "the second level is there")
+		check(game.time_left == game.get_node("Level").time_limit, "with all its time")
+		await tap_key(KEY_R)
+		await ticks(5)
+		check(game._index == 1 and game.state == game.State.READY, "Restart works")
+		await close_scene(game)
+
+
 func test_a_new_game_from_any_level() -> void:
 	var game := await _open_game()
 	var character: ThirdPersonCharacter = game.get_node("Character")

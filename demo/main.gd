@@ -50,7 +50,8 @@ func _ready() -> void:
 	_menu.new_game_chosen.connect(start_new_game)
 	_menu.continued.connect(
 		func() -> void:
-			_go_back_to(SaveGame.read()),
+			var saved := SaveGame.read()
+			_go_back_to(saved if _fits(saved) else _first_moment),
 	)
 	_character.health.changed.connect(_show_progress)
 	_character.health.died.connect(_lose_the_fight)
@@ -105,9 +106,10 @@ func save_state() -> Dictionary:
 ## It comes before everything in the level, so the level is there for the rest.
 func load_state(data: Dictionary) -> void:
 	_open_level(data.level)
-	time_left = data.time_left
+	time_left = SaveGame.value(data, "time_left", _level.time_limit)
+	var taken: Array = SaveGame.value(data, "taken", [])
 	for crystal: Node3D in _crystals:
-		crystal.visible = String(crystal.name) not in data.taken
+		crystal.visible = String(crystal.name) not in taken
 
 
 func crystals_left() -> int:
@@ -239,10 +241,22 @@ func _save() -> void:
 func _go_back_to(moment: Dictionary) -> void:
 	SaveGame.restore(self, moment)
 	# At the start of a level, that moment is the start itself.
-	var start: Dictionary = moment[String(get_path_to(self))].start
-	_level_start = start if start else moment
+	var start: Dictionary = SaveGame.value(moment[_own_place()], "start", { })
+	_level_start = start if _fits(start) else moment
 	state = State.READY
 	_show_progress()
+
+
+## Whether a moment is in a level that the game has. A file that someone changed may not be.
+func _fits(moment: Dictionary) -> bool:
+	var own: Dictionary = SaveGame.value(moment, _own_place(), { })
+	var level: int = SaveGame.value(own, "level", -1)
+	return level >= 0 and level < levels.size()
+
+
+## Where a moment has the state of this node.
+func _own_place() -> String:
+	return String(get_path_to(self))
 
 
 func _put_at_checkpoint() -> void:

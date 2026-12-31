@@ -56,7 +56,7 @@ func save_state() -> Dictionary:
 
 
 func load_state(state: Dictionary) -> void:
-	_set_taken(state.taken)
+	_set_taken(SaveGame.value(state, "taken", false))
 
 
 func _on_body_entered(body: Node3D) -> void:

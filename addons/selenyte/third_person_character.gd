@@ -189,12 +189,12 @@ func save_state() -> Dictionary:
 func load_state(state: Dictionary) -> void:
 	# First, since it can raise the most health it can have.
 	if experience:
-		experience.load_state(state.get("experience", { }))
+		experience.load_state(SaveGame.value(state, "experience", { }))
 	revive()
 	get_tree().call_group(Fireball.GROUP, "queue_free")
-	global_transform = state.place
+	global_transform = SaveGame.value(state, "place", global_transform)
 	velocity = Vector3.ZERO
-	health.put(state.health)
+	health.put(SaveGame.value(state, "health", health.maximum))
 	if health.is_dead():
 		_fall_down()
 	reset_physics_interpolation()

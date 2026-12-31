@@ -122,6 +122,22 @@ func test_upgrades_are_saved() -> void:
 	await close_scene(_game)
 
 
+func test_a_changed_file_gives_no_endless_upgrades() -> void:
+	await _open()
+	var huge := 1 << 40
+	var most := Experience.MOST_SAVED
+	var chosen := { FOLDER + "health.tres": huge, FOLDER + "speed.tres": "fast" }
+	_experience.load_state({ "level": huge, "points": huge, "choices": huge, "chosen": chosen })
+	check(_player.health.maximum == 5 + most, "%d hearts" % _player.health.maximum)
+	check(is_equal_approx(_player.run_speed, 6.0), "a word is no count")
+	check(_experience.level == most and _experience.choices == most, "levels have a limit too")
+	check(_experience.points < _experience.step(), "and points")
+	_experience.load_state({ "level": -4, "points": -4, "choices": -4, "chosen": [] })
+	check(_experience.level == 1 and _experience.points == 0, "nothing is below the start")
+	check(_experience.choices == 0 and _player.health.maximum == 5, "of anything")
+	await close_scene(_game)
+
+
 func test_a_choice_left_open_comes_back() -> void:
 	await _open()
 	_experience.gain(20)

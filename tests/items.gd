@@ -207,6 +207,19 @@ func test_a_potion_heals_once() -> void:
 	await close_scene(_main)
 
 
+func test_a_changed_file_gives_no_wrong_counts() -> void:
+	await _open()
+	var inventory := _player.inventory
+	var sword := _sword.resource_path
+	inventory.load_state({ "items": { sword: "many", _potion.resource_path: -3 }, "held": sword })
+	check(inventory.items.is_empty() and inventory.held == null, "a count is a number above 0")
+	inventory.load_state({ "items": { sword: 1, 5: 1 }, "held": sword })
+	check(inventory.held == _sword, "the rest still comes back")
+	inventory.load_state({ })
+	check(inventory.items.is_empty(), "nothing is an empty inventory")
+	await close_scene(_main)
+
+
 func test_an_enemy_can_hold_a_sword() -> void:
 	await _open()
 	var enemy: Enemy = load("res://demo/swordsman.tscn").instantiate()

@@ -32,7 +32,13 @@ echo "$version" >"$new/version.txt"
 
 # compare <folder> <its label> <folder> <its label>
 compare() {
-  diff -rq "$1" "$3" | sed -e "s#$1#<$2>#g" -e "s#$3#<$4>#g" -e 's/^/  /' || true
+  local found status=0
+  found=$(diff -rq "$1" "$3") || status=$?
+  [ "$status" -le 1 ] || return "$status" # 1 is a difference, and more is a failure.
+  [ -n "$found" ] || return 0
+  found=${found//"$1"/"<$2>"}
+  found=${found//"$3"/"<$4>"}
+  printf '  %s\n' "${found//$'\n'/$'\n  '}"
 }
 
 if [ -d "$target" ]; then
@@ -54,9 +60,15 @@ if [ "$apply" = no ]; then
   exit 0
 fi
 # Git keeps what is committed, so an update can always be undone.
-if [ -d "$target" ] && [ -n "$(git -C "$game" status --porcelain -- addons/selenyte)" ]; then
-  echo "Commit or undo the changes in $target first." >&2
-  exit 1
+if [ -d "$target" ]; then
+  unsaved=$(git -C "$game" status --porcelain --untracked-files=all --ignored -- addons/selenyte) || {
+    echo "Git does not keep $game, so the update could not be undone." >&2
+    exit 1
+  }
+  if [ -n "$unsaved" ]; then
+    printf 'Commit or undo these first. With !!, git ignores them:\n%s\n' "$unsaved" >&2
+    exit 1
+  fi
 fi
 rm -rf -- "$target"
 mkdir -p "$game/addons"

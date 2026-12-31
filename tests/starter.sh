@@ -58,6 +58,26 @@ check "the preview names what the game changed" \
 check "the preview changes nothing" grep -qx "$first" "$game/addons/selenyte/version.txt"
 check "uncommitted changes stop the update" fails "$update" "$game" --apply
 check "and are still there" grep -q "# mine" "$game/addons/selenyte/follow_camera.gd"
+git -C "$game" checkout --quiet -- addons/selenyte/follow_camera.gd
+git -C "$game" config status.showUntrackedFiles no
+echo "mine" >"$game/addons/selenyte/mine.txt"
+check "a new file stops it, also when git does not show it" fails "$update" "$game" --apply
+check "and is still there" grep -q mine "$game/addons/selenyte/mine.txt"
+echo "mine.txt" >"$game/.git/info/exclude"
+check "an ignored file stops it" fails "$update" "$game" --apply
+check "and is still there too" grep -q mine "$game/addons/selenyte/mine.txt"
+rm -f "$game/addons/selenyte/mine.txt"
+echo "# mine" >>"$game/addons/selenyte/follow_camera.gd"
+
+# The path has what `sed` or a pattern would read as something else.
+odd="$work/games/odd #1 [a] & b"
+mkdir -p "$odd"
+cp -r "$game/project.godot" "$game/addons" "$odd"
+"$update" "$odd" | tr -d "'" >"$work/preview_odd" || true # diff quotes such a path.
+check "an odd path has the same preview" diff \
+  <(grep -v '^Selenyte in' "$work/preview") <(grep -v '^Selenyte in' "$work/preview_odd")
+check "a game outside git is not updated" fails "$update" "$odd" --apply
+check "and keeps its changes" grep -q "# mine" "$odd/addons/selenyte/follow_camera.gd"
 save "$game" two
 "$update" "$game" --apply >/dev/null
 check "the update brings the new file" grep -q "# new" "$game/addons/selenyte/default_input.gd"
