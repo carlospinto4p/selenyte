@@ -39,6 +39,50 @@ func test_a_defeated_enemy_counts_once() -> void:
 	await close_scene(_game)
 
 
+func test_an_enemy_counts_again_after_a_restart() -> void:
+	await _open()
+	var first_moment := SaveGame.capture(_game)
+	var enemy: Enemy = _game.get_node("Level/Enemies/Start")
+	for time: String in ["first", "second"]:
+		enemy.be_hit(9, Vector3.ZERO)
+		_player.attack.hit.emit(enemy)
+		check(_experience.points == 10, "the %s time: %d" % [time, _experience.points])
+		SaveGame.restore(_game, first_moment)
+		check(_experience.points == 0 and not enemy.health.is_dead(), "then all starts again")
+	await close_scene(_game)
+
+
+func test_an_enemy_defeated_with_magic_counts() -> void:
+	await _open()
+	var enemy: Enemy = _game.get_node("Level/Enemies/Start")
+	enemy.sight = 0.0
+	enemy.walk_speed = 0.0
+	_player.rotation.y = 0.0
+	for cast in 3:
+		if enemy.health.is_dead():
+			break
+		check(_experience.points == 0, "nothing for a hit")
+		enemy.global_position = _player.global_position + Vector3.FORWARD * 4.0
+		await ticks(2)
+		check(_player.magic.cast(), "there is mana")
+		await ticks(60)
+	check(enemy.health.is_dead(), "it is defeated")
+	check(_experience.points == 10, "it gives 10, not %d" % _experience.points)
+	await close_scene(_game)
+
+
+func test_a_level_heals_only_on_easy() -> void:
+	await _open()
+	for hard: bool in [true, false]:
+		Difficulty.choose(self, hard)
+		_player.health.put(2)
+		_experience.gain(_experience.step())
+		_experience.choose(load(FOLDER + "speed.tres"))
+		var now := _player.health.current
+		check(now == (2 if hard else 5), "hard %s: %d hearts" % [hard, now])
+	await close_scene(_game)
+
+
 func test_each_level_needs_more() -> void:
 	await _open()
 	_experience.gain(19)

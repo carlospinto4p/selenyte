@@ -333,7 +333,26 @@ func test_runs_only_the_tests_with_a_name() -> void:
 	check(code == 1, "a name that no test has is a failure, not %d" % code)
 
 
+func test_a_suite_without_tests_fails() -> void:
+	var output: Array[String] = []
+	var code := _run_sample("empty", [], output)
+	check(code == 1 and "FAIL: there is a test" in output[0], "it says so: " + output[0])
+
+
+func test_all_suites_fail_if_one_does() -> void:
+	var script := ProjectSettings.globalize_path("res://tests/all.sh")
+	for sample: String in ["failing", "stops_early"]:
+		var output: Array[String] = []
+		var suite := "tests/samples/%s.gd" % sample
+		check(OS.execute(script, [suite], output, true) == 1, "%s fails: %s" % [sample, output[0]])
+		check("FAILED  " + suite in output[0], "and it is named")
+
+
 func _run_failing(options: Array[String], output: Array[String]) -> int:
+	return _run_sample("failing", options, output)
+
+
+func _run_sample(sample: String, options: Array[String], output: Array[String]) -> int:
 	var arguments: Array[String] = [
 		"--headless",
 		"--fixed-fps",
@@ -341,7 +360,7 @@ func _run_failing(options: Array[String], output: Array[String]) -> int:
 		"--path",
 		ProjectSettings.globalize_path("res://"),
 		"--script",
-		"res://tests/samples/failing.gd",
+		"res://tests/samples/%s.gd" % sample,
 		"--",
 	]
 	return OS.execute(OS.get_executable_path(), arguments + options, output, true)

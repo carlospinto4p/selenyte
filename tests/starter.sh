@@ -42,6 +42,8 @@ check "the game passes its tests" timeout 60 godot --headless --fixed-fps 60 --p
   --script res://tests/run.gd
 check "the game runs in a window" "$game/addons/selenyte/testing/run_in_window.sh" \
   res://tests/window.gd "${1:-$work/pictures}"
+check "a test that stops early in a window fails" fails \
+  "$here/addons/selenyte/testing/run_in_window.sh" res://tests/samples/stops_early.gd "$work/pictures"
 save "$game" one
 
 text=$(<"$base/project.godot")
@@ -54,7 +56,7 @@ update=$base/scripts/update_game.sh
 "$update" "$game" >"$work/preview"
 cat "$work/preview"
 check "the preview names what the game changed" \
-  grep -A9 -q '^Changed inside' "$work/preview"
+  grep -q 'follow_camera\.gd' <(sed -n '/^Changed inside/,$p' "$work/preview")
 check "the preview changes nothing" grep -qx "$first" "$game/addons/selenyte/version.txt"
 check "uncommitted changes stop the update" fails "$update" "$game" --apply
 check "and are still there" grep -q "# mine" "$game/addons/selenyte/follow_camera.gd"

@@ -367,6 +367,30 @@ func test_nobody_stands_on_a_head() -> void:
 	await close_scene(main)
 
 
+func test_an_enemy_that_falls_out_of_the_level_is_defeated() -> void:
+	await _open()
+	var boss: Boss = load("res://addons/selenyte/combat/boss.tscn").instantiate()
+	boss.sight = 0.0
+	boss.position = Vector3(5.0, 0.0, -10.0)
+	_main.add_child(boss)
+	for enemy: Enemy in [await _add_enemy(Vector3(0.0, 0.0, -5.0)), boss]:
+		var home := enemy.global_position
+		enemy.global_position.y = home.y - 19.0
+		await tick()
+		check(not enemy.health.is_dead(), "%s: not at 19 m" % enemy.name)
+		enemy.global_position.y = home.y - 21.0
+		await ticks(2)
+		check(enemy.health.is_dead() and not enemy.visible, "%s: gone at 21 m" % enemy.name)
+		var height := enemy.global_position.y
+		await ticks(10)
+		check(enemy.global_position.y == height, "%s: it falls no more" % enemy.name)
+		enemy.revive()
+		await ticks(10)
+		var back := enemy.global_position.distance_to(home) < 0.1
+		check(back and enemy.visible and not enemy.health.is_dead(), "%s: it is back" % enemy.name)
+	await close_scene(_main)
+
+
 func test_a_dive_on_a_head_hits() -> void:
 	await _open()
 	var enemy := await _add_enemy(Vector3(0.0, 0.0, -0.1))

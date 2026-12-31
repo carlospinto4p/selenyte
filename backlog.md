@@ -27,28 +27,17 @@
 Each item ends with its impact and effort. "Seen" means that it was run and happened;
 the rest comes from reading the code.
 
+#### Bugs
+
+- [ ] **An enemy hit before a restart gives experience if it then dies without a hit,**
+  such as by falling. Seen. `progress/experience.gd` stays connected to `died` of an enemy
+  that was hit, and `load_state` does not undo it. Remember who was hit, forget it in
+  `load_state`, and let `_count` ask for it. (LOW, S)
+
 #### Tests
 
-- [ ] **No command runs all the tests, and nothing runs them by itself.** "Run the tests"
-  in `CLAUDE.md`, which `.claude/rules/committing.md` points to, is only `tests/run.gd`:
-  no fights, saving, menu, items, magic or demo. Add one script for the 11 suites, with
-  a time limit for each, that fails if one does, and point both files to it. Then decide
-  whether it runs before each commit or push. (HIGH, S)
-- [ ] **`run_in_window.sh:33` accepts a test that stopped early.** With exit code 0, one
-  "Picture" line is enough. Ask for "All tests passed", and test it with a suite that
-  fails. (MED, S)
-- [ ] **What is no longer in the game is left out of a saved game, but no test says so:**
-  a node, a node outside the group `saved`, an item, and the held weapon. (MED, S)
-- [ ] **No test defeats the same enemy again after a restart,** which must give experience
-  again. (MED, S)
-- [ ] **No test checks the experience for an enemy defeated only with magic.** (MED, S)
-- [ ] **No test checks that a new level gives no health back on hard.** (MED, S)
-- [ ] **No test lets an enemy fall out of the level** (`combat/enemy.gd:56`). If that
-  broke, a boss that falls would keep the last exit shut. (MED, S)
-- [ ] **`tests/starter.sh:56` does not check which file the preview names.** `grep -q`
-  looks only at the heading. Look for `follow_camera.gd` after it. (MED, S)
-- [ ] **A suite without any `test_` method passes.** Seen. Make it fail in
-  `testing/play_test.gd`. (LOW, S)
+- [ ] **Decide whether `tests/all.sh` runs before each commit or push.** It takes about 12
+  seconds. Today only `.claude/rules/committing.md` asks for it. (MED, S)
 - [ ] **Two loops have no limit:** `tests/items.gd:97` and `tests/demo_player.gd:133`. If
   what they wait for breaks, the suite hangs. (LOW, S)
 - [ ] **A test run that is killed leaves its `test_save_*` and `test_settings_*` files**

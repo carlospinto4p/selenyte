@@ -34,7 +34,7 @@ func _initialize() -> void:
 			ran += 1
 			await call(test)
 			SaveGame.erase()
-	check(ran > 0 or only.is_empty(), "a test has %s in its name" % only)
+	check(ran > 0, "there is a test" + (" with %s in its name" % only if only else ""))
 	if FileAccess.file_exists(GameMenu.settings_path):
 		DirAccess.remove_absolute(GameMenu.settings_path)
 	OS.remove_logger(_errors)

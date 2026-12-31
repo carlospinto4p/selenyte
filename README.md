@@ -15,7 +15,7 @@ With Godot 4.8 installed, from this folder:
 ```bash
 godot --headless --path . --import   # once, after cloning
 godot --path .                       # play the demo
-godot --headless --fixed-fps 60 --path . --script res://tests/run.gd   # run the tests
+tests/all.sh   # run the tests
 godot --headless --fixed-fps 60 --path . --script res://tests/demo.gd   # play the demo by itself
 addons/selenyte/testing/run_in_window.sh res://tests/window.gd   # mouse, pictures and speed
 ```

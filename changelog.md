@@ -1,6 +1,18 @@
 ## Changelog - selenyte
 
 
+### v0.28.1 - 31st December 2026
+
+- `tests/all.sh` runs the 11 suites that need no window, four at a time, in about 12
+  seconds. It fails if one of them fails, stops early or takes more than 60 seconds.
+- Two changes can make the tests of a game fail that passed before. A `PlayTest` without any
+  `test_` method now fails, and `run_in_window.sh` fails if the test stopped before its end.
+- New tests: a saved game with a node, an item or a weapon that the game no longer has;
+  experience for the same enemy after a restart, and for one defeated only with magic; no
+  health from a new level on hard; and an enemy or a boss that falls out of the level.
+- `tests/starter.sh` checks that the preview of an update names the file that the game changed.
+
+
 ### v0.28.0 - 31st December 2026
 
 - Two changes can break a game. `Checkpoint.CHECKPOINTS` is now `Checkpoint.GROUP`, as in the

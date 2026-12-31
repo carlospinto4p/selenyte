@@ -263,6 +263,31 @@ func test_a_damaged_file_is_not_used() -> void:
 	SaveGame.path = place
 
 
+func test_what_is_no_longer_in_the_game_is_left_out() -> void:
+	await _open()
+	var gone := _add_switch(Vector3(3.0, 0.0, 5.0), true)
+	var plain := _add_switch(Vector3(-3.0, 0.0, 5.0), true)
+	var flag := _add_checkpoint(Vector3(0.0, 0.0, 8.0))
+	await ticks(5)
+	for place: Vector3 in [gone.position, plain.position, flag.position]:
+		_put_player(place)
+		await ticks(5)
+	check(gone.is_on and plain.is_on and flag.is_up, "all three are on")
+	SaveGame.write(SaveGame.capture(_main))
+	gone.free()
+	plain.load_state({ })
+	plain.remove_from_group(SaveGame.GROUP)
+	flag.load_state({ })
+	_put_player(Vector3(0.0, 0.0, 5.0))
+	var errors := _errors.count
+	SaveGame.restore(_main, SaveGame.read())
+	check(_errors.count == errors, "a node that is gone is no error")
+	check(not plain.is_on, "one that is no longer saved stays as it is")
+	check(flag.is_up, "and the rest comes back")
+	check(_player.global_position.distance_to(flag.position) < 0.1, "with the player")
+	await close_scene(_main)
+
+
 func test_what_is_missing_starts_again() -> void:
 	await _open()
 	var switch := _add_switch(Vector3(3.0, 0.0, 5.0), true)

@@ -249,6 +249,23 @@ func test_a_changed_file_gives_no_wrong_counts() -> void:
 	await close_scene(_main)
 
 
+func test_an_item_no_longer_in_the_game_is_left_out() -> void:
+	await _open()
+	var gone := "res://tests/samples/no_such_sword.tres"
+	var state := { "items": { gone: 1, _potion.resource_path: 2 }, "held": gone }
+	SaveGame.write({ String(_main.get_path_to(_player.inventory)): state })
+	_player.inventory.add(_sword)
+	var errors := _errors.count
+	SaveGame.restore(_main, SaveGame.read())
+	check(_errors.count == errors, "it is no error")
+	check(_player.inventory.items.keys() == [_potion], "only the potion is there")
+	check(_player.inventory.count(_potion) == 2, "both of them")
+	await ticks(3)
+	check(_player.inventory.held == null, "and the hand is empty")
+	check(_hand().get_child_count() == 0, "which shows")
+	await close_scene(_main)
+
+
 func test_an_enemy_can_hold_a_sword() -> void:
 	await _open()
 	var enemy: Enemy = load("res://demo/swordsman.tscn").instantiate()

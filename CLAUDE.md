@@ -19,7 +19,8 @@ Godot editor.
 | Play the demo | `godot --path .` |
 | Open the test scene | `godot --path . res://tests/samples/playground.tscn` |
 | Open the editor | `godot --path . --editor` |
-| Run the tests | `godot --headless --fixed-fps 60 --path . --script res://tests/run.gd` |
+| Run all the tests that need no window | `tests/all.sh` |
+| Run the general tests | `godot --headless --fixed-fps 60 --path . --script res://tests/run.gd` |
 | Test the demo by playing it | `godot --headless --fixed-fps 60 --path . --script res://tests/demo.gd` |
 | Test how the demo is lost and continued | `godot --headless --fixed-fps 60 --path . --script res://tests/demo_rules.gd` |
 | Test the menu and the sounds | `godot --headless --fixed-fps 60 --path . --script res://tests/menu.gd` |
@@ -73,6 +74,7 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | `starter/` | What a new game starts from. `GAME_NAME` is filled in. |
 | `scripts/make_sword_dive.gd` | Makes the attack in the air from poses of the figure. |
 | `scripts/make_sounds.py` | Makes every sound, in the addon and in `demo/`. |
+| `tests/all.sh` | Runs every suite in `tests/` that needs no window, four at a time. |
 | `tests/character.gd` | The feet, steps, jump and landing of the figure. |
 | `tests/combat.gd` | Blows, health and what an enemy does. |
 | `tests/world.gd` | Doors, switches, platforms, checkpoints and saving. |
@@ -82,7 +84,7 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | `tests/magic.gd` | The fireball, the boss, easy and hard, and the stats. |
 | `tests/menu.gd` | The menu and the sounds. In a window, the mouse too. |
 | `tests/playground_test.gd` | The base of five suites: it opens the test scene and places the player. |
-| `tests/run.gd` | The tests that need no window. |
-| `tests/samples/` | A scene, a model and a failing test that the tests use. |
+| `tests/run.gd` | The general tests: movement, camera, the test tools and the Blender model. |
+| `tests/samples/` | A scene, a model and three suites that must fail, which the tests use. |
 | `tests/window.gd` | The mouse test, pictures and speed of the test scene. |
 | `roadmap.md` | What to build, and in what order. |

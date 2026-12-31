@@ -41,7 +41,9 @@ XDG_RUNTIME_DIR=$runtime DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent \
   >"$runtime/log" 2>&1 || status=$?
 
 if [ "$status" -eq 0 ]; then
-  grep -E '^(Picture|Speed of|All tests)' "$runtime/log" || { cat "$runtime/log"; exit 1; }
+  # A test that stopped before its end can also exit with 0.
+  grep -qx 'All tests passed' "$runtime/log" || { cat "$runtime/log"; exit 1; }
+  grep -E '^(Picture|Speed of|All tests)' "$runtime/log"
 else
   cat "$runtime/log"
   [ "$status" -ne 124 ] || echo "Stopped: it took longer than ${TEST_TIMEOUT:-60} seconds."
