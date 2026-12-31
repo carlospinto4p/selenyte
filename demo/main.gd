@@ -3,7 +3,7 @@ extends Node3D
 ## before time runs out, past the enemies.
 ##
 ## The time starts with the first step. The game is saved at the start of each level
-## after the first, and at each checkpoint.
+## after the first, at each checkpoint, and there again when the player chooses to.
 
 enum State {
 	READY,
@@ -200,7 +200,8 @@ func _open_level(index: int) -> void:
 	_crystals = _level.get_node("Crystals").get_children()
 	_exit = _level.get_node("Exit")
 	for checkpoint: Checkpoint in get_tree().get_nodes_in_group(Checkpoint.CHECKPOINTS):
-		checkpoint.reached.connect(_save)
+		checkpoint.reached.connect(_save_with_all_health)
+		checkpoint.save_chosen.connect(_save)
 	_fill_row(_icons, _crystals.size(), 34.0)
 
 
@@ -225,9 +226,13 @@ func _reaches(thing: Node3D) -> bool:
 	return middle.distance_to(thing.global_position) < reach
 
 
-## A checkpoint also gives the health back.
-func _save() -> void:
+## Reaching a checkpoint also gives the health back. Saving there again does not.
+func _save_with_all_health() -> void:
 	_character.health.refill()
+	_save()
+
+
+func _save() -> void:
 	SaveGame.write(SaveGame.capture(self))
 
 

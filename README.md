@@ -180,7 +180,7 @@ right. They need no scene of their own.
 | `Door` | Opens while all its `switches` are on, or with `open()`. |
 | `FloorSwitch` | On when someone steps on it. `stays_on` keeps it on. |
 | `MovingPlatform` | Goes to `travel` and back, and carries who is on it. |
-| `Checkpoint` | A flag that goes up when the player comes near. |
+| `Checkpoint` | A flag that goes up when the player comes near, where they can save again. |
 | `WalkMap` | Works out where enemies can walk, from the solid things beside it. |
 
 `WalkMap` looks at the whole level again after a door moves. In the demo that takes
@@ -189,7 +189,7 @@ right. They need no scene of their own.
 ## Save the game
 
 ```gdscript
-SaveGame.write(SaveGame.capture(self))   # on a checkpoint's `reached`
+SaveGame.write(SaveGame.capture(self))   # on a checkpoint's `reached` and `save_chosen`
 SaveGame.restore(self, SaveGame.read())  # on the menu's `continued`
 ```
 

@@ -106,6 +106,27 @@ func test_goes_on_from_a_checkpoint() -> void:
 	await close_scene(game)
 
 
+func test_saves_again_at_a_checkpoint() -> void:
+	var game := await _open_game()
+	var character: ThirdPersonCharacter = game.get_node("Character")
+	await _run_to(game, Vector3(3.0, 0.0, -3.0))
+	character.position = Vector3(1.5, 2.8, -15.0)
+	await ticks(200)
+	character.health.take(2)
+	await ticks(5)
+	await _picture("save_again")
+	var time: float = game.time_left
+	await tap_key(KEY_F)
+	check(character.health.current == 3, "saving again gives no health back")
+	await ticks(60)
+	game.time_left = 0.1
+	await ticks(10)
+	await tap_key(KEY_ENTER)
+	check(absf(game.time_left - time) < 0.2, "Try again goes back to the second time")
+	check(character.health.current == 3, "with the health of then")
+	await close_scene(game)
+
+
 func test_goes_on_in_the_second_level() -> void:
 	var game := await _open_game()
 	var character: ThirdPersonCharacter = game.get_node("Character")

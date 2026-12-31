@@ -1,6 +1,15 @@
 ## Changelog - selenyte
 
 
+### v0.24.0 - 31st December 2026
+
+- The player can save again at the flag that is up, with F or left on the D-pad: connect
+  the new signal `save_chosen` of `Checkpoint`. The flag shows the key to whoever stands
+  there. In the demo, only reaching a flag gives the health back.
+- A weapon that is picked up goes to the hand, also when there is another one in it.
+- A jump has no sound any more, only its landing. The character has no `Sounds/Jump` node.
+
+
 ### v0.23.1 - 31st December 2026
 
 - The menu is less high, so that it still fits with the Items button.

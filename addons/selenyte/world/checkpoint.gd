@@ -3,8 +3,12 @@ class_name Checkpoint
 extends Area3D
 ## A flag that goes up when a player comes near. The game saves on `reached`, and
 ## puts the player back here after a fall. Only the last one is up.
+##
+## A game that also saves on `save_chosen` lets the player save again at the one that is
+## up: whoever stands there sees the key for it.
 
 signal reached
+signal save_chosen
 
 const CHECKPOINTS := &"checkpoints"
 ## The height of the flag when it is down and up.
@@ -21,6 +25,8 @@ const HIGH := 2.25
 
 ## What it says for a moment when it goes up.
 @export var text := "Saved"
+## What it says next to the key that saves again.
+@export var question := "Save"
 
 var is_up := false
 
@@ -29,6 +35,7 @@ var _paint := StandardMaterial3D.new()
 var _sound := AudioStreamPlayer3D.new()
 var _flag := MeshInstance3D.new()
 var _words := Label3D.new()
+var _prompt := HBoxContainer.new()
 
 
 func _init() -> void:
@@ -69,6 +76,7 @@ func _ready() -> void:
 	_set_up(false)
 	if not Engine.is_editor_hint():
 		body_entered.connect(_on_body_entered)
+		_make_prompt()
 
 
 ## The one that is up in the scene of `node`, or null.
@@ -90,20 +98,83 @@ func load_state(state: Dictionary) -> void:
 
 func _on_body_entered(body: Node3D) -> void:
 	var character := body as ThirdPersonCharacter
-	if is_up or character == null or character.team != team or character.health.is_dead():
+	if is_up or not _is_player(character):
 		return
 	for checkpoint: Checkpoint in get_tree().get_nodes_in_group(CHECKPOINTS):
 		checkpoint._set_up(checkpoint == self)
+	_say_saved()
+	reached.emit()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _prompt.visible and event.is_action_pressed("save"):
+		_prompt.hide()
+		_say_saved()
+		save_chosen.emit()
+
+
+func _physics_process(_delta: float) -> void:
+	if not Engine.is_editor_hint():
+		_prompt.visible = is_up and not _words.visible and _can_save_again()
+
+
+## In the air nobody can: the saved game would begin with a fall.
+func _can_save_again() -> bool:
+	if save_chosen.get_connections().is_empty():
+		return false
+	return get_overlapping_bodies().any(
+		func(body: Node3D) -> bool:
+			var character := body as ThirdPersonCharacter
+			return _is_player(character) and character.is_on_floor(),
+	)
+
+
+func _is_player(character: ThirdPersonCharacter) -> bool:
+	return character != null and character.team == team and not character.health.is_dead()
+
+
+func _say_saved() -> void:
 	_sound.play()
 	Burst.at(get_parent(), global_position + Vector3.UP * HIGH, color, 24)
 	_words.text = text
 	_words.show()
 	get_tree().create_timer(1.5, false).timeout.connect(_words.hide)
-	reached.emit()
 
 
 func _process(delta: float) -> void:
 	_flag.position.y = move_toward(_flag.position.y, _flag_height(), 4.0 * delta)
+	if _prompt.visible:
+		_place_prompt()
+
+
+func _make_prompt() -> void:
+	DefaultInput.add_missing()
+	var label := Label.new()
+	label.text = question
+	label.add_theme_font_size_override("font_size", 28)
+	label.add_theme_constant_override("outline_size", 8)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_prompt.add_theme_constant_override("separation", 12)
+	_prompt.add_child(label)
+	for event in InputMap.action_get_events("save"):
+		_prompt.add_child(ControlPicture.of(event))
+	_prompt.hide()
+	var layer := CanvasLayer.new()
+	layer.add_child(_prompt)
+	add_child(layer, false, Node.INTERNAL_MODE_FRONT)
+
+
+## Over the flag, and inside the window when the camera is too near to see its top.
+func _place_prompt() -> void:
+	var camera := get_viewport().get_camera_3d()
+	var top := global_position + Vector3.UP * 3.0
+	if camera == null or camera.is_position_behind(top):
+		_prompt.modulate.a = 0.0
+		return
+	_prompt.modulate.a = 1.0
+	var room := get_viewport().get_visible_rect().size - _prompt.size
+	var place := camera.unproject_position(top) - _prompt.size / 2.0
+	_prompt.position = place.clamp(Vector2.ZERO, room.max(Vector2.ZERO))
 
 
 func _set_up(value: bool) -> void:

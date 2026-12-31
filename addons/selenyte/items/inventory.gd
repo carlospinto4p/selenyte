@@ -28,10 +28,10 @@ func count(item: Item) -> int:
 	return items.get(item, 0)
 
 
-## Empty hands take a weapon at once.
+## A weapon goes to the hand at once.
 func add(item: Item, amount := 1) -> void:
 	items[item] = count(item) + amount
-	if item is Weapon and held == null:
+	if item is Weapon:
 		held = item
 	changed.emit()
 	added.emit(item)

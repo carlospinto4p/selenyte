@@ -207,7 +207,10 @@ func test_the_screen_compares_weapons() -> void:
 	_player.attack.strength = 1
 	_player.inventory.add(_sword)
 	_player.inventory.add(better)
+	check(_player.inventory.held == better, "a new weapon goes to the hand")
+	_player.inventory.use(_sword)
 	_player.inventory.add(_potion)
+	check(_player.inventory.held == _sword, "a potion does not")
 	screen.open()
 	check(_about(screen) == ["3", "4", "2"], "the one in the hand: %s" % [_about(screen)])
 	await tap_key(KEY_RIGHT)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://addons/selenyte/third_person_character.gd" id="script"]
 [ext_resource type="Script" path="res://addons/selenyte/character_sounds.gd" id="sounds"]
@@ -12,7 +12,6 @@
 [ext_resource type="AudioStream" path="res://addons/selenyte/sounds/down.wav" id="down"]
 [ext_resource type="PackedScene" path="res://addons/selenyte/character/mannequin.glb" id="mannequin"]
 [ext_resource type="AudioStream" path="res://addons/selenyte/sounds/step.wav" id="step"]
-[ext_resource type="AudioStream" path="res://addons/selenyte/sounds/jump.wav" id="jump"]
 [ext_resource type="AudioStream" path="res://addons/selenyte/sounds/land.wav" id="land"]
 [ext_resource type="AudioStream" path="res://addons/selenyte/sounds/slam.wav" id="slam"]
 [ext_resource type="AudioStream" path="res://addons/selenyte/sounds/heal.wav" id="heal"]
@@ -70,10 +69,6 @@ script = ExtResource("sounds")
 [node name="Step" type="AudioStreamPlayer3D" parent="Sounds"]
 stream = SubResource("steps")
 volume_db = -10.0
-
-[node name="Jump" type="AudioStreamPlayer3D" parent="Sounds"]
-position = Vector3(0, 0.9, 0)
-stream = ExtResource("jump")
 
 [node name="Land" type="AudioStreamPlayer3D" parent="Sounds"]
 stream = ExtResource("land")

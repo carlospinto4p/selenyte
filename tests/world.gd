@@ -101,6 +101,39 @@ func test_only_the_last_checkpoint_is_up() -> void:
 	await close_scene(_main)
 
 
+func test_the_player_saves_again_at_a_flag() -> void:
+	await _open()
+	var flag := _add_checkpoint(Vector3(3.0, 0.0, 5.0))
+	_put_player(flag.position)
+	await ticks(110)
+	check(not flag._prompt.visible, "no key is shown in a game that does not use it")
+	var count := [0]
+	flag.save_chosen.connect(
+		func() -> void:
+			count[0] += 1,
+	)
+	await ticks(2)
+	check(flag._prompt.visible, "the key is shown")
+	await tap_key(KEY_F)
+	check(count[0] == 1 and flag._words.visible, "it saves, and says so")
+	await tap_key(KEY_F)
+	check(count[0] == 1, "once, while it says so")
+	await ticks(110)
+	press_button(JOY_BUTTON_DPAD_LEFT, true)
+	await ticks(2)
+	press_button(JOY_BUTTON_DPAD_LEFT, false)
+	check(count[0] == 2, "and later again, with the gamepad")
+	await ticks(110)
+	_put_player(flag.position + Vector3.UP)
+	await ticks(3)
+	check(not flag._prompt.visible, "not in the air")
+	_put_player(Vector3(-3.0, 0.0, 5.0))
+	await ticks(10)
+	await tap_key(KEY_F)
+	check(not flag._prompt.visible and count[0] == 2, "not from afar")
+	await close_scene(_main)
+
+
 func test_everything_comes_back_from_the_file() -> void:
 	await _open()
 	var switch := _add_switch(Vector3(3.0, 0.0, 5.0), true)

@@ -125,6 +125,7 @@ more_controls = Dictionary[String, StringName]({
 "Attack": &"attack",
 "Roll": &"roll",
 "Magic": &"magic",
+"Save at a flag": &"save",
 "Items and stats": &"items"
 })
 
