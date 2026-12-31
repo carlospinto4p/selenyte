@@ -70,7 +70,9 @@ game changed inside `addons/selenyte/` is lost, and the first command lists it.
 4. Add `menu/game_menu.tscn`. It pauses the game, shows its controls and frees
    the mouse. Connect `restarted`, or turn off `can_restart`, and call `show_end`
    when the game is won or lost. `more_controls` adds the game's own controls to
-   the list.
+   the list. For a screen of the game itself, call `GamePause.start(get_tree())` when it
+   opens and `GamePause.stop(get_tree())` when it closes: the menu ignores its keys
+   meanwhile.
 5. Turn on Physics > Common > Physics Interpolation in the project settings.
    Without it, movement is less smooth on screens faster than 60 Hz.
 
@@ -121,7 +123,7 @@ a model of your own, `blow_hold` and `blow_turns` in the `Animation` node say ho
 
 ## Add items
 
-1. Add `items/inventory_screen.tscn` after the menu, and set its `inventory` to the
+1. Add `items/inventory_screen.tscn` to the scene, and set its `inventory` to the
    character's `Inventory` node. Set the menu's `items_screen` to it for an Items
    button, and add `"Items": &"items"` to the menu's `more_controls`.
 2. Put a `Pickup` node in the level and set its `item`. `items/sword.tres` and
@@ -139,7 +141,7 @@ An enemy fights with the weapon in the `held` of its `Inventory` node, such as
 1. Add a node named `Experience` with the script `progress/experience.gd` under the
    player's character, and fill its `upgrades`. `health.tres`, `strength.tres` and
    `speed.tres` come with Selenyte, in `progress/`.
-2. Add `progress/upgrade_screen.tscn` after the menu and set its `experience`. It
+2. Add `progress/upgrade_screen.tscn` to the scene and set its `experience`. It
    opens after each new level.
 3. For the star and the bar, add a `Control` with the script
    `progress/experience_bar.gd`, and set its `experience` too.

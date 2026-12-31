@@ -6,7 +6,6 @@ extends CanvasLayer
 ## chosen one does, next to what the weapon in the hand does now.
 ##
 ## A new item is shown in the corner for a moment, with the key that opens this.
-## Put it after the `GameMenu` in the scene, so that Escape closes this first.
 
 ## At least this many places, and as many in a row.
 const PLACES := 5
@@ -63,8 +62,6 @@ func _input(event: InputEvent) -> void:
 				close()
 				get_viewport().set_input_as_handled()
 				return
-		if event.is_action("restart"):
-			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("items") and not get_tree().paused:
 		var character: ThirdPersonCharacter = inventory.get_parent()
 		if not character.health.is_dead():

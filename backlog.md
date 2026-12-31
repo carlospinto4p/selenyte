@@ -29,20 +29,10 @@ the rest comes from reading the code.
 
 #### Refactoring and faults
 
-- [ ] **Changing between easy and hard and back heals a wounded enemy.** By the numbers in
-  `apply_difficulty` of `combat/enemy.gd`: 2 of 3 becomes 4 of 5, and then 3 of 3, because
-  each change rounds up. Found on 2026-12-31. (LOW, S)
-- [ ] **Each screen has to block the keys of the others.** `GameMenu` restarts or opens
-  even while another screen has paused the game, so `inventory_screen.gd` and
-  `upgrade_screen.gd` swallow its keys, and a game's own screen must copy that. Let
-  `GameMenu` ignore them while it is hidden and the game is paused. (MED, S)
 - [ ] **The tests repeat their setup.** `combat`, `items`, `magic`, `paths` and `world`
   each open the playground and place the player; seven files have the same `_picture()`.
   Make a base like `tests/demo_player.gd`, and move the picture part to `PlayTest`.
   (MED, M)
-- [ ] **The advice to put a screen after `GameMenu` is wrong:** `upgrade_screen.gd:5`,
-  `inventory_screen.gd:9` and the README. Those screens use `_input`, which comes before
-  the menu's `_unhandled_input` in any order. (LOW, S)
 - [ ] **`character_effects.gd:36` asks whether the character is a `Boss`** to shake the
   ground for all. Make it an `@export`, on in `boss.tscn`. (LOW, S)
 - [ ] **Putting a character in a place takes three steps, repeated by hand** in
@@ -51,9 +41,6 @@ the rest comes from reading the code.
 - [ ] **The items screen works out damage and reach by itself,** apart from
   `combat/attack.gd`, so a change there would make it show wrong numbers. Ask `Attack`
   for them. (LOW, S)
-- [ ] **A model without the hand bone or the fighting animations gives no warning:**
-  `items/held_weapon.gd` and `act()` in `character_animation.gd`. The weapon is just not
-  there. The README invites people to change the model. (LOW, S)
 - [ ] **The physics layers have no names** in `project.godot` and `starter/project.godot`:
   1 is the world and the player, 2 is enemies. (LOW, S)
 - [ ] **`ThirdPersonCharacter` has no `animation` property,** as it has for `health`,

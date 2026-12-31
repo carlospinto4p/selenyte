@@ -5,7 +5,8 @@ extends Node
 ##
 ## It uses the first `AnimationPlayer` under the character's `Model` node. For a
 ## model of your own, put the names of its animations here. A model without an
-## `AnimationPlayer` just does not move its limbs.
+## `AnimationPlayer` just does not move its limbs. One that lacks an animation for the
+## fights gives a warning when it is needed.
 
 ## A foot touches the ground.
 signal stepped
@@ -87,6 +88,8 @@ var _rolling := 0.0
 var _skeleton_path := NodePath()
 var _flash := StandardMaterial3D.new()
 var _flash_left := 0.0
+# The animations it has warned about.
+var _missing: Array[StringName] = []
 
 @onready var _character: ThirdPersonCharacter = get_parent()
 
@@ -151,7 +154,7 @@ func is_animating() -> bool:
 ## Plays an animation over the upper body, once. With `has_legs`, the legs take part
 ## while the character stands still.
 func act(animation: StringName, from := 0.0, speed := 1.0, has_legs := false) -> void:
-	if not is_animating() or not _player.has_animation(animation):
+	if not _has(animation):
 		return
 	for name: String in ["action", "whole_action"]:
 		(_parts.get_node(name) as AnimationNodeAnimation).animation = animation
@@ -162,6 +165,19 @@ func act(animation: StringName, from := 0.0, speed := 1.0, has_legs := false) ->
 	_action_speed = speed
 	_winds = false
 	_drawn = 0.0
+
+
+## Whether the model has an animation. Without it, it warns once. A model that does not
+## move at all needs none.
+func _has(animation: StringName) -> bool:
+	if not is_animating():
+		return false
+	if _player.has_animation(animation):
+		return true
+	if animation not in _missing:
+		_missing.append(animation)
+		push_warning("There is no animation %s, so it is not shown." % animation)
+	return false
 
 
 ## The middle of the head, seen from the character. Without such a bone, it is its origin.
@@ -225,9 +241,14 @@ func _connect_combat() -> void:
 	)
 	_character.rolled.connect(
 		func() -> void:
-			_rolled = 0.0,
+			_rolled = 0.0
+			_has(roll),
 	)
-	_character.health.died.connect(flash.bind(Color(1.0, 1.0, 1.0, 0.7), 0.12))
+	_character.health.died.connect(
+		func() -> void:
+			flash(Color(1.0, 1.0, 1.0, 0.7), 0.12)
+			_has(fall),
+	)
 
 
 func _start_blow(from: float) -> void:
@@ -317,7 +338,7 @@ func _take_weapon() -> void:
 		var library := AnimationLibrary.new()
 		library.add_animation(&"dive", _weapon.dive)
 		_player.add_animation_library(WEAPON, library)
-	if _player.has_animation(_weapon.stance):
+	if _has(_weapon.stance):
 		for name: String in ["guard", "grip"]:
 			(_parts.get_node(name) as AnimationNodeAnimation).animation = _weapon.stance
 

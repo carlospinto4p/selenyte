@@ -53,6 +53,33 @@ func test_pauses_and_resumes() -> void:
 	check(not paused, "a closed game leaves nothing paused")
 
 
+func test_waits_while_another_screen_is_open() -> void:
+	var game := await open_scene(DEMO)
+	var menu: GameMenu = game.get_node("Menu")
+	await tap_key(KEY_ENTER)
+	await ticks(3)
+	var restarts := [0]
+	menu.restarted.connect(
+		func() -> void:
+			restarts[0] += 1,
+	)
+	# As a screen of the game does, that knows nothing of the menu.
+	GamePause.start(self)
+	await tap_key(KEY_ESCAPE)
+	check(not menu.visible, "Escape does not open the menu over it")
+	menu.hide()
+	await tap_key(KEY_R)
+	check(restarts[0] == 0 and paused, "and R does not restart under it")
+	GamePause.stop(self)
+	await ticks(3)
+	await tap_key(KEY_ESCAPE)
+	check(menu.visible, "then Escape opens it again")
+	restarts[0] = 0
+	await tap_key(KEY_R)
+	check(restarts[0] == 1 and not menu.visible, "and R restarts, from the menu too")
+	await close_scene(game)
+
+
 func test_the_controls_have_a_page() -> void:
 	var game := await open_scene(DEMO)
 	var menu: GameMenu = game.get_node("Menu")

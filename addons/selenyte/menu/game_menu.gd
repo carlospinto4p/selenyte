@@ -6,6 +6,8 @@ extends CanvasLayer
 ## Escape, or Start on a gamepad, opens and closes it. The mouse is free while it
 ## is open, and turns the camera while it is not. A game puts everything back in
 ## place on `restarted`, and calls `show_end` when it is won or lost.
+##
+## While another screen has paused the game, it ignores its keys.
 
 signal restarted
 ## The player wants to start from the very beginning. Without `can_start_new`, New game
@@ -83,6 +85,8 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not visible and get_tree().paused:
+		return
 	if can_restart and event.is_action_pressed("restart"):
 		restart()
 	elif _controls_page.is_visible_in_tree():

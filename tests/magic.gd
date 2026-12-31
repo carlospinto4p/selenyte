@@ -245,6 +245,30 @@ func test_hard_changes_the_enemies() -> void:
 	await close_scene(_main)
 
 
+func test_changing_the_difficulty_and_back_heals_nobody() -> void:
+	await _open()
+	var enemy := _add_enemy(Vector3(0.0, 0.0, -5.0))
+	await ticks(2)
+	for hard: bool in [false, true]:
+		Difficulty.choose(self, hard)
+		for left in range(1, enemy.health.maximum + 1):
+			enemy.health.put(left)
+			for change in 3:
+				Difficulty.choose(self, not hard)
+				check(enemy.health.current > 0, "it does not die of it")
+				Difficulty.choose(self, hard)
+			var now := enemy.health.current
+			check(now == left, "hard %s: %d is still %d, not %d" % [hard, left, left, now])
+	# Now 5 of 5 on hard.
+	enemy.health.take(1)
+	Difficulty.choose(self, false)
+	enemy.revive()
+	Difficulty.choose(self, true)
+	check(enemy.health.current == 5, "who comes back is whole, not %d" % enemy.health.current)
+	Difficulty.choose(self, false)
+	await close_scene(_main)
+
+
 func test_a_saved_enemy_keeps_the_same_part_of_its_health() -> void:
 	await _open()
 	var whole := _add_enemy(Vector3(0.0, 0.0, -5.0))

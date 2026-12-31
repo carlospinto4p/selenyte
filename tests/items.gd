@@ -123,6 +123,39 @@ func test_the_fingers_close_around_the_handle() -> void:
 	await close_scene(_main)
 
 
+func test_a_model_that_lacks_something_warns() -> void:
+	await _open()
+	var other: ThirdPersonCharacter = (
+		load("res://addons/selenyte/third_person_character.tscn").instantiate()
+	)
+	other.team = &"others"
+	other.position = Vector3(5.0, 0.0, 5.0)
+	var animation: CharacterAnimation = other.get_node("Animation")
+	animation.hand = &"no_hand"
+	animation.blows = [&"No_Blow"]
+	animation.roll = &"No_Roll"
+	var before := _errors.warnings
+	_main.add_child(other)
+	await ticks(5)
+	check(_errors.warnings == before, "nothing is missing before it fights")
+	for blow in 2:
+		other.attack.start()
+		await ticks(40)
+	check(_errors.warnings == before + 1, "a missing blow warns, once")
+	other._roll(Vector3.FORWARD)
+	await ticks(5)
+	check(_errors.warnings == before + 2, "a missing roll too")
+	other.inventory.add(_sword)
+	await ticks(5)
+	check(_errors.warnings == before + 3, "and a weapon without a hand to hold it")
+	other.get_node("Model/Mannequin").free()
+	other._roll(Vector3.FORWARD)
+	other.health.take(other.health.current, true)
+	await ticks(5)
+	check(_errors.warnings == before + 3, "but a model that is gone needs nothing")
+	await close_scene(_main)
+
+
 func test_enemies_hold_their_swords_too() -> void:
 	await _open()
 	for path: String in ["res://demo/swordsman.tscn", "res://addons/selenyte/combat/boss.tscn"]:

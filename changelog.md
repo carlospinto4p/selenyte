@@ -1,6 +1,18 @@
 ## Changelog - selenyte
 
 
+### v0.27.1 - 31st December 2026
+
+- Changing between easy and hard and back no longer heals a wounded enemy. It keeps its exact
+  part of the health until someone hits it.
+- The menu ignores its keys while another screen has paused the game. A screen of a game needs
+  only `GamePause`, and no longer has to block Escape and R.
+- A model without the bone of the hand gives a warning when it should hold a weapon, and one
+  without an animation for the fights when it is needed, once for each.
+- The items and upgrade screens can be anywhere in the scene. The advice to put them after the
+  menu was wrong.
+
+
 ### v0.27.0 - 31st December 2026
 
 - An enemy pulls its arm back before a blow, and waits like that until it strikes. A sword

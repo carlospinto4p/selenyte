@@ -37,6 +37,8 @@ var _easy_health := 0
 var _easy_strength := 0
 var _easy_windup := 0.0
 var _easy_magic := 0
+# How much of its health it has, 0 to 1, before any rounding for the difficulty.
+var _health_part := 1.0
 
 
 func _ready() -> void:
@@ -46,6 +48,10 @@ func _ready() -> void:
 	_easy_strength = attack.strength
 	_easy_windup = attack.windup
 	_easy_magic = magic.strength if magic else 0
+	health.changed.connect(
+		func() -> void:
+			_health_part = float(health.current) / health.maximum,
+	)
 	apply_difficulty()
 	var mesh: MeshInstance3D = $Model.find_children("*", "MeshInstance3D", true, false).pop_front()
 	if mesh:
@@ -68,12 +74,13 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 
 
-## It keeps the same part of its health.
+## It keeps the same part of its health, also after several changes.
 func apply_difficulty() -> void:
 	var hard := Difficulty.is_hard
-	var part := float(health.current) / health.maximum
+	var part := _health_part
 	health.maximum = ceili(_easy_health * (Difficulty.HEALTH if hard else 1.0))
 	health.put(ceili(health.maximum * part))
+	_health_part = part # Not the rounded one, or each change would heal it a little.
 	attack.strength = _easy_strength + (Difficulty.DAMAGE if hard else 0)
 	if magic:
 		magic.strength = _easy_magic + (Difficulty.DAMAGE if hard else 0)

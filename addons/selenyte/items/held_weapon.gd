@@ -29,15 +29,19 @@ func _ready() -> void:
 			_hand = BoneAttachment3D.new()
 			skeleton.add_child(_hand)
 			_hand.bone_name = _animation.hand
-			_inventory.changed.connect(_show_held)
-			_show_held()
-			return
+			break
+	_inventory.changed.connect(_show_held)
+	_show_held()
 
 
 func _show_held() -> void:
 	if _shown == _inventory.held:
 		return
 	_shown = _inventory.held
+	if not _hand:
+		if _shown:
+			push_warning("The model has no bone %s, so its weapon is not shown." % _animation.hand)
+		return
 	for old in _hand.get_children():
 		old.free()
 	if _shown and _shown.model:

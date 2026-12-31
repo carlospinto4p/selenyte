@@ -1,9 +1,6 @@
 class_name UpgradeScreen
 extends CanvasLayer
 ## Lets the player choose an upgrade after a new level. The game waits meanwhile.
-##
-## Put it after the `GameMenu` in the scene, so that Escape does not open the menu
-## under it.
 
 ## From the new level to the screen, so that the last blow is seen.
 const WAIT := 0.8
@@ -46,12 +43,10 @@ func _process(delta: float) -> void:
 		_open()
 
 
+## Tab would move between the cards.
 func _input(event: InputEvent) -> void:
-	if not is_open():
-		return
-	for action: StringName in [&"menu", &"items", &"restart"]:
-		if event.is_action(action):
-			get_viewport().set_input_as_handled()
+	if is_open() and event.is_action("items"):
+		get_viewport().set_input_as_handled()
 
 
 func is_open() -> bool:
