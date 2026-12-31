@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://tests/samples/playground.gd" id="main"]
 [ext_resource type="PackedScene" path="res://addons/selenyte/third_person_character.tscn" id="character"]
@@ -23,10 +23,6 @@ size = Vector3(40, 1, 40)
 
 [sub_resource type="BoxShape3D" id="floor_shape"]
 size = Vector3(40, 1, 40)
-
-[sub_resource type="SphereMesh" id="ball_mesh"]
-
-[sub_resource type="SphereShape3D" id="ball_shape"]
 
 [sub_resource type="StandardMaterial3D" id="gentle_material"]
 albedo_color = Color(0.4, 0.7, 0.4, 1)
@@ -78,15 +74,6 @@ mesh = SubResource("floor_mesh")
 
 [node name="Shape" type="CollisionShape3D" parent="Floor"]
 shape = SubResource("floor_shape")
-
-[node name="Ball" type="RigidBody3D" parent="."]
-position = Vector3(0, 4, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="Ball"]
-mesh = SubResource("ball_mesh")
-
-[node name="Shape" type="CollisionShape3D" parent="Ball"]
-shape = SubResource("ball_shape")
 
 [node name="GentleSlope" type="StaticBody3D" parent="."]
 position = Vector3(-7, 1.567, -6)

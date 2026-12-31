@@ -172,7 +172,6 @@ func _bone(character: ThirdPersonCharacter, name: String) -> Vector3:
 func test_run_does_nothing_in_the_air() -> void:
 	var main := await open_scene("res://tests/samples/playground.tscn")
 	var character: ThirdPersonCharacter = main.get_node("Character")
-	main.get_node("Ball").free()
 	for runs: bool in [false, true]:
 		character.global_position = Vector3(0.0, 0.0, 9.0)
 		character.reset_physics_interpolation()

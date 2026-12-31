@@ -209,7 +209,6 @@ func test_the_character_sounds() -> void:
 	check(not character.is_on_floor(), "it jumps")
 	for sound: AudioStreamPlayer3D in sounds.get_children():
 		check(not sound.playing, "a jump is silent, without %s" % sound.name)
-	check(not sounds.get_node("Land").playing, "and it has not landed")
 	check(await hears(sounds.get_node("Land"), 65), "a landing sounds")
 	await close_scene(main)
 

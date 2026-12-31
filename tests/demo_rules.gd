@@ -11,6 +11,7 @@ func test_exit_needs_every_crystal() -> void:
 	game.get_node("Character").position = Vector3(29.0, 1.0, 1.0)
 	await _run_to(game, Vector3(29.0, 1.0, -2.0))
 	check(game.state == game.State.PLAYING, "the exit does nothing with crystals left")
+	check(game._index == 0, "and it is still the first level")
 	await close_scene(game)
 
 

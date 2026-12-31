@@ -88,6 +88,6 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | `tests/menu.gd` | The menu and the sounds. In a window, the mouse too. |
 | `tests/playground_test.gd` | The base of five suites: it opens the test scene and places the player. |
 | `tests/run.gd` | The general tests: movement, camera, the test tools and the Blender model. |
-| `tests/samples/` | A scene, a model and three suites that must fail, which the tests use. |
+| `tests/samples/` | A scene, a model and three suites that fail or skip on purpose, which the tests use. |
 | `tests/window.gd` | The mouse test, pictures and speed of the test scene. |
 | `roadmap.md` | What to build, and in what order. |

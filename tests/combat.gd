@@ -61,26 +61,6 @@ func test_a_warning_says_how_long_it_lasts() -> void:
 	await close_scene(_main)
 
 
-func test_an_enemy_keeps_its_color_before_a_blow() -> void:
-	await _open()
-	var enemy := await _add_enemy(Vector3(0.0, 0.0, -1.2))
-	var mesh: MeshInstance3D = enemy.get_node("Model").find_children(
-		"*",
-		"MeshInstance3D",
-		true,
-		false,
-	)[0]
-	var before := _player.health.current
-	enemy.face(Vector3.BACK)
-	enemy.attack.start()
-	await ticks(5)
-	check(_player.health.current == before, "it waits before the blow")
-	check(mesh.material_overlay == null, "in its own color")
-	await ticks(50)
-	check(_player.health.current < before, "then it hits")
-	await close_scene(_main)
-
-
 func test_a_punch_needs_permission_and_time() -> void:
 	await _open()
 	var enemy := await _add_enemy(Vector3(0.0, 0.0, -1.2))
@@ -187,6 +167,8 @@ func test_an_enemy_pulls_its_arm_back_before_a_blow() -> void:
 		await ticks(20)
 		var back := _place_of(enemy, bone)
 		check(_player.health.current == before, "%s: the blow is still to come" % hand)
+		for mesh in enemy.get_node("Model").find_children("*", "MeshInstance3D", true, false):
+			check(mesh.material_overlay == null, "%s: in its own color" % hand)
 		await try_picture("arm_back_" + hand)
 		await ticks(4)
 		var moved := _place_of(enemy, bone).distance_to(back)
@@ -364,7 +346,6 @@ func _punch() -> void:
 
 func test_nobody_stands_on_a_head() -> void:
 	var main := await open_scene("res://tests/samples/playground.tscn")
-	main.get_node("Ball").free()
 	var player: ThirdPersonCharacter = main.get_node("Character")
 	var enemy: Enemy = load("res://addons/selenyte/combat/enemy.tscn").instantiate()
 	enemy.sight = 0.0

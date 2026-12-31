@@ -9,18 +9,6 @@ func test_a_scene_is_loaded_once() -> void:
 	check(ResourceLoader.has_cached(path), "it is kept for the next test")
 
 
-func test_ball_lands_on_the_floor() -> void:
-	var main := await open_scene("res://tests/samples/playground.tscn")
-	var ball: RigidBody3D = main.get_node("Ball")
-	var start := ball.position.y
-	for tick in 180:
-		await physics_frame
-	check(ball.position.y < start - 1.0, "the ball falls")
-	# The floor's top is at 0 and the ball's radius is 0.5.
-	check(absf(ball.position.y - 0.5) < 0.05, "the ball rests on the floor")
-	await close_scene(main)
-
-
 func test_keyboard_walks_and_runs() -> void:
 	var main := await open_scene("res://tests/samples/playground.tscn")
 	var character: ThirdPersonCharacter = main.get_node("Character")
@@ -331,12 +319,7 @@ func test_runs_only_the_tests_with_a_name() -> void:
 	output.clear()
 	code = _run_failing(["--only=nothing_like_this"], output)
 	check(code == 1, "a name that no test has is a failure, not %d" % code)
-
-
-func test_a_suite_without_tests_fails() -> void:
-	var output: Array[String] = []
-	var code := _run_sample("empty", [], output)
-	check(code == 1 and "FAIL: there is a test" in output[0], "it says so: " + output[0])
+	check("FAIL: there is a test" in output[0], "it says so: " + output[0])
 
 
 func test_says_what_it_skips() -> void:

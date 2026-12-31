@@ -1,6 +1,16 @@
 ## Changelog - selenyte
 
 
+### v0.29.1 - 31st December 2026
+
+- The test of the demo's exit with crystals left passed also when the exit was always open.
+  It now checks that the first level is still there.
+- Two tests are gone, and one is now part of another: a ball that falls on the floor, which
+  tested only Godot; a suite without tests, which another test covers; and the color of an
+  enemy before its blow, now checked for each hand and for a sword.
+- The test scene no longer has a ball.
+
+
 ### v0.29.0 - 31st December 2026
 
 - A weapon in the hand moves when `HeldWeapon.grip` changes, so a game that changes the

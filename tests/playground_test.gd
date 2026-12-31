@@ -11,8 +11,6 @@ var _player: ThirdPersonCharacter
 func _open() -> void:
 	_main = await open_scene(SCENE)
 	_player = _main.get_node("Character")
-	# The ball falls in the middle.
-	_main.get_node("Ball").free()
 	_put_player(Vector3(0.0, 0.0, 5.0))
 	await ticks(5)
 
