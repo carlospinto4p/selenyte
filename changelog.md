@@ -1,6 +1,19 @@
 ## Changelog - selenyte
 
 
+### v0.14.0 - 31st December 2026
+
+- Added an inventory: `Pickup`, `Item`, `Weapon`, and a screen that Tab or Y opens. It
+  comes with a sword and a potion, and is kept in the saved game.
+- With a sword, a character stands and strikes differently and does twice the damage.
+  An attack in the air comes down on everyone around. Enemies can hold one too.
+- The demo has a second level, at night, with an enemy that has a sword. The level is
+  part of the saved game, and R starts the level again and not the whole game.
+- `SaveGame.version` lets a game refuse saved games that no longer fit. Games saved
+  before this version are not used.
+- Fixed: B on a gamepad closed the menu and also made the character roll.
+
+
 ### v0.13.0 - 31st December 2026
 
 - Enemies find a way around walls and through open doors, in a level with a

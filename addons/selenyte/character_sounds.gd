@@ -26,6 +26,9 @@ func _ready() -> void:
 	_animation.stepped.connect(_step.play)
 	_character.rolled.connect(($Roll as AudioStreamPlayer3D).play)
 	_character.attack.swung.connect(($Swing as AudioStreamPlayer3D).play)
+	_character.attack.dive_landed.connect(($Slam as AudioStreamPlayer3D).play)
+	if _character.inventory:
+		_character.inventory.used.connect(($Heal as AudioStreamPlayer3D).play.unbind(1))
 	_character.health.hurt.connect(($Hit as AudioStreamPlayer3D).play)
 	_character.health.died.connect(($Down as AudioStreamPlayer3D).play)
 

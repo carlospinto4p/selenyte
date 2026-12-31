@@ -1,0 +1,61 @@
+[gd_scene load_steps=9 format=3]
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.82, 0.88, 0.95, 1)
+metallic = 0.7
+roughness = 0.25
+emission_enabled = true
+emission = Color(0.25, 0.32, 0.42, 1)
+
+[sub_resource type="StandardMaterial3D" id="brass"]
+albedo_color = Color(0.9, 0.68, 0.25, 1)
+metallic = 0.6
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="leather"]
+albedo_color = Color(0.25, 0.14, 0.1, 1)
+
+[sub_resource type="BoxMesh" id="blade"]
+material = SubResource("steel")
+size = Vector3(0.018, 0.72, 0.065)
+
+[sub_resource type="PrismMesh" id="tip"]
+material = SubResource("steel")
+size = Vector3(0.065, 0.13, 0.018)
+
+[sub_resource type="BoxMesh" id="guard"]
+material = SubResource("brass")
+size = Vector3(0.04, 0.035, 0.24)
+
+[sub_resource type="CylinderMesh" id="handle"]
+material = SubResource("leather")
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.2
+
+[sub_resource type="SphereMesh" id="pommel"]
+material = SubResource("brass")
+radius = 0.032
+height = 0.064
+
+[node name="Sword" type="Node3D"]
+
+[node name="Blade" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.46, 0)
+mesh = SubResource("blade")
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.885, 0)
+rotation_degrees = Vector3(0, 90, 0)
+mesh = SubResource("tip")
+
+[node name="Guard" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("guard")
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+mesh = SubResource("handle")
+
+[node name="Pommel" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.11, 0)
+mesh = SubResource("pommel")

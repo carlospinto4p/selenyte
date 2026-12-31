@@ -129,6 +129,17 @@ save(
     mix((0, 0.8, noise(0.9, 2.5, 0.97)), (0, 0.5, tone(70, 95, 0.9, 2.5))),
 )
 save(SHARED + "checkpoint.wav", 0.4, notes((659, 988), 0.1, 0.7, 5))
+save(SHARED + "pickup.wav", 0.4, notes((587, 880, 1175), 0.06, 0.5, 8))
+save(SHARED + "heal.wav", 0.4, notes((440, 554, 659), 0.09, 0.8, 5))
+save(
+    SHARED + "slam.wav",
+    0.7,
+    mix(
+        (0, 1.0, tone(120, 35, 0.4, 10)),
+        (0, 0.6, noise(0.25, 16, 0.85)),
+        (0, 0.25, tone(1900, 1850, 0.5, 9, BELL)),
+    ),
+)
 save(SHARED + "click.wav", 0.3, tone(900, 700, 0.05, 70))
 
 DEMO = "demo/sounds/"

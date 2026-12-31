@@ -15,6 +15,8 @@ func test_can_be_won() -> void:
 	await _run_to(game, Vector3(-3.0, 0.0, 0.0))
 	await _run_to(game, Vector3(-10.5, 0.8, 0.0), true)
 	await _run_to(game, Vector3(-10.5, 1.7, -6.5), true)
+	var character: ThirdPersonCharacter = game.get_node("Character")
+	check(character.inventory.held != null, "the sword is in the hand")
 	await _picture("left")
 	await _run_to(game, Vector3(-4.0, 0.0, -4.0), true)
 	await _run_to(game, Vector3(0.0, 0.0, -5.0))
@@ -24,10 +26,10 @@ func test_can_be_won() -> void:
 	await _run_to(game, Vector3(1.0, 2.7, -17.5))
 	await _picture("top")
 	await _run_to(game, Vector3(8.5, 3.4, -17.5), true)
-	check(not game.get_node("Exit/Light").visible, "the exit is dark with a crystal left")
+	check(not game.get_node("Level/Exit/Light").visible, "the exit is dark with a crystal left")
 	await _run_to(game, Vector3(8.5, 4.2, -11.0), true)
 	check(game.crystals_left() == 0, "all are collected, not %d left" % game.crystals_left())
-	check(game.get_node("Exit/Light").visible, "the exit lights up")
+	check(game.get_node("Level/Exit/Light").visible, "the exit lights up")
 	await _picture("exit")
 	await _run_to(game, Vector3(10.0, 1.0, -4.5), true)
 	await _fight(game, "End")
@@ -45,11 +47,48 @@ func test_can_be_won() -> void:
 	await _run_to(game, Vector3(24.3, 1.0, -2.0))
 	await _picture("door")
 	await _run_to(game, Vector3(29.0, 1.0, -2.0))
+	check(game.get_node("Level/Crystals").get_child_count() == 5, "it leads to the second level")
+	print("Level 1: %.1f s and %d hearts left" % [game.time_left, character.health.current])
+	check(character.inventory.held != null, "the sword comes along")
+	check(SaveGame.exists(), "the start of the second level is saved")
+	await ticks(60)
+	await _picture("night")
+
+	await _run_to(game, Vector3(3.0, 0.0, -2.0))
+	await _run_to(game, Vector3(0.0, 0.0, -4.0))
+	await _run_to(game, Vector3(0.0, 0.0, -15.0))
+	await _picture("bridge")
+	await _run_to(game, Vector3(1.5, 0.0, -18.5))
+	await _fight(game, "Left")
+	await _fight(game, "Right")
+	await _fight(game, "Swordsman")
+	print("After the arena: %d hearts" % character.health.current)
+	await _run_to(game, Vector3(-5.5, 0.0, -30.5))
+	await _run_to(game, Vector3(-6.0, 0.0, -25.5))
+	await _run_to(game, Vector3(-13.0, 0.8, -26.0), true)
+	await _run_to(game, Vector3(-14.0, 0.8, -25.0))
+	await _picture("switch_left")
+	var door: Door = game.get_node("Level/Door")
+	check(not door.is_open, "one switch is not enough")
+	await _run_to(game, Vector3(-6.0, 0.0, -25.0), true)
+	await _run_to(game, Vector3(6.8, 0.0, -25.0))
+	platform = game.get_node("Level/Platform")
+	await _wait_for(platform, 0.0)
+	await _run_to(game, Vector3(9.6, 0.0, -25.0))
+	await _wait_for(platform, 1.0)
+	await _run_to(game, Vector3(14.3, 3.0, -26.0))
+	await _run_to(game, Vector3(15.0, 3.0, -25.0))
+	check(door.is_open, "both switches open the door")
+	check(game.crystals_left() == 0, "all are collected, not %d left" % game.crystals_left())
+	await _picture("switch_right")
+	await _run_to(game, Vector3(5.5, 0.0, -29.5), true)
+	await _run_to(game, Vector3(0.0, 0.0, -32.5))
+	await _picture("gate")
+	await _run_to(game, Vector3(0.0, 0.0, -39.0))
 	check(game.state == game.State.WON, "the exit wins the game")
 	check(game.get_node("Sounds/Win").playing, "with its sound")
 	check(game.get_node("Menu").visible, "the end is shown")
-	var hearts: int = game.get_node("Character").health.current
-	print("Won with %.1f s and %d hearts left" % [game.time_left, hearts])
+	print("Level 2: %.1f s and %d hearts left" % [game.time_left, character.health.current])
 	await _picture("won")
 
 	await tap_key(KEY_ESCAPE)
@@ -57,11 +96,12 @@ func test_can_be_won() -> void:
 	await tap_key(KEY_R)
 	await ticks(5)
 	check(game.state == game.State.READY, "R starts again")
-	check(game.crystals_left() == 6, "with every crystal back")
+	check(game.crystals_left() == 6, "in the first level, with every crystal back")
+	check(character.inventory.items.is_empty(), "and empty hands")
 	check(not SaveGame.exists(), "and nothing saved")
 	check(not game.get_node("Level/Door").is_open, "and the door shut")
-	check(game.time_left == game.time_limit, "and all the time")
-	for enemy: Enemy in game.get_node("Enemies").get_children():
+	check(game.time_left == game.get_node("Level").time_limit, "and all the time")
+	for enemy: Enemy in game.get_node("Level/Enemies").get_children():
 		check(enemy.visible and enemy.health.current == 3, "and every enemy")
 	check(not game.get_node("Menu").visible, "and no end on the screen")
 	press_key(KEY_W, true)
@@ -82,7 +122,7 @@ func test_exit_needs_every_crystal() -> void:
 func test_time_runs_out() -> void:
 	var game := await _open_game()
 	await ticks(60)
-	check(game.time_left == game.time_limit, "the time waits for the first step")
+	check(game.time_left == game.get_node("Level").time_limit, "the time waits for the first step")
 	await _run_to(game, Vector3(0.0, 0.0, 0.0))
 	game.time_left = 10.1
 	check(await hears(game.get_node("Sounds/Tick"), 10), "the last seconds tick")
@@ -156,6 +196,37 @@ func test_goes_on_from_a_checkpoint() -> void:
 	await close_scene(game)
 
 
+func test_goes_on_in_the_second_level() -> void:
+	var game := await _open_game()
+	var character: ThirdPersonCharacter = game.get_node("Character")
+	character.inventory.add(load("res://addons/selenyte/items/sword.tres"))
+	game._start_level(1)
+	SaveGame.write(game._level_start)
+	await ticks(5)
+	await _run_to(game, Vector3(3.0, 0.0, -2.0))
+	check(game.crystals_left() == 4, "a crystal is taken")
+	await tap_key(KEY_R)
+	await ticks(5)
+	check(game.crystals_left() == 5, "Restart starts this level again")
+	check(character.inventory.held != null, "with what the player brought")
+	character.position = Vector3(2.0, 0.1, -18.5)
+	await ticks(5)
+	await close_scene(game)
+
+	game = await open_scene(DEMO)
+	await tap_key(KEY_ENTER)
+	await ticks(5)
+	character = game.get_node("Character")
+	check(game.crystals_left() == 5 and game._index == 1, "Continue is in the second level")
+	check(character.position.distance_to(Vector3(2.0, 0.0, -18.5)) < 0.2, "at its checkpoint")
+	check(character.inventory.held != null, "with the sword")
+	await tap_key(KEY_R)
+	await ticks(5)
+	check(character.position.distance_to(Vector3(0.0, 0.0, 3.0)) < 0.1, "and Restart its start")
+	check(game._index == 1 and not game.get_node("Level/CheckpointArena").is_up, "with no flag up")
+	await close_scene(game)
+
+
 func test_losing_the_fight() -> void:
 	var game := await _open_game(true)
 	var character: ThirdPersonCharacter = game.get_node("Character")
@@ -180,7 +251,7 @@ func test_losing_the_fight() -> void:
 func _open_game(with_enemies := false) -> Node:
 	var game := await open_scene(DEMO)
 	if not with_enemies:
-		for enemy in game.get_node("Enemies").get_children():
+		for enemy in game.get_node("Level/Enemies").get_children():
 			enemy.free()
 	check(game.get_node("Menu").visible, "the demo starts with its menu")
 	await tap_key(KEY_ENTER)
@@ -193,9 +264,14 @@ func _open_game(with_enemies := false) -> Node:
 func _run_to(game: Node, place: Vector3, jump := false) -> void:
 	var character: ThirdPersonCharacter = game.get_node("Character")
 	var camera: FollowCamera = game.get_node("Camera")
+	var level: Node = game.get_node("Level")
 	press_key(KEY_SHIFT, true)
 	press_key(KEY_W, true)
 	for tick in 300:
+		if game.get_node("Level") != level: # Through the exit.
+			press_key(KEY_W, false)
+			press_key(KEY_SHIFT, false)
+			return
 		var way := place - character.position
 		way.y = 0.0
 		if way.length() < 0.4 and character.is_on_floor():
@@ -231,13 +307,13 @@ func _wait_for(platform: MovingPlatform, amount: float) -> void:
 func _fight(game: Node, name: String) -> void:
 	var character: ThirdPersonCharacter = game.get_node("Character")
 	var camera: FollowCamera = game.get_node("Camera")
-	var enemy: Enemy = game.get_node("Enemies/" + name)
+	var enemy: Enemy = game.get_node("Level/Enemies/" + name)
 	for tick in 600:
 		var way := enemy.global_position - character.global_position
 		way.y = 0.0
 		camera.turn(Vector2(angle_difference(atan2(-way.x, -way.z), camera.rotation.y), 0.0))
 		press_key(KEY_W, way.length() > 1.3)
-		press_mouse(MOUSE_BUTTON_LEFT, way.length() < 1.5 and tick % 4 < 2)
+		press_mouse(MOUSE_BUTTON_LEFT, way.length() < 1.7 and tick % 4 < 2)
 		await ticks(1)
 		if enemy.health.is_dead():
 			break

@@ -1,48 +1,8 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://addons/selenyte/menu/game_menu.gd" id="script"]
 [ext_resource type="AudioStream" path="res://addons/selenyte/sounds/click.wav" id="click"]
-
-[sub_resource type="StyleBoxFlat" id="button"]
-bg_color = Color(1, 1, 1, 0.1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-content_margin_left = 24.0
-content_margin_top = 10.0
-content_margin_right = 24.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxFlat" id="button_hover"]
-bg_color = Color(1, 1, 1, 0.22)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-content_margin_left = 24.0
-content_margin_top = 10.0
-content_margin_right = 24.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxFlat" id="focus"]
-draw_center = false
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 1, 1, 0.9)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="Theme" id="theme"]
-default_font_size = 24
-Button/styles/normal = SubResource("button")
-Button/styles/hover = SubResource("button_hover")
-Button/styles/pressed = SubResource("button_hover")
-Button/styles/focus = SubResource("focus")
+[ext_resource type="Theme" path="res://addons/selenyte/menu/theme.tres" id="theme"]
 
 [sub_resource type="LabelSettings" id="title"]
 font_size = 64
@@ -65,7 +25,7 @@ color = Color(0.05, 0.05, 0.12, 0.72)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = SubResource("theme")
+theme = ExtResource("theme")
 
 [node name="Parts" type="VBoxContainer" parent="Middle"]
 theme_override_constants/separation = 48

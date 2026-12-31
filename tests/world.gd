@@ -150,6 +150,9 @@ func test_a_damaged_file_is_not_used() -> void:
 	check(not SaveGame.exists() and SaveGame.read().is_empty(), "there is none at first")
 	SaveGame.write({ "a": { "b": Vector3.ONE } })
 	check(SaveGame.read() == { "a": { "b": Vector3.ONE } }, "what goes in comes out")
+	SaveGame.version = 2
+	check(not SaveGame.exists(), "a game that has changed too much does not use it")
+	SaveGame.version = 1
 	var bytes := FileAccess.get_file_as_bytes(SaveGame.path)
 	for damaged: PackedByteArray in [
 		bytes.slice(0, bytes.size() - 4),

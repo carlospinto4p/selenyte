@@ -1,79 +1,18 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://demo/main.gd" id="main"]
-[ext_resource type="PackedScene" path="res://demo/crystal.tscn" id="crystal"]
 [ext_resource type="PackedScene" path="res://addons/selenyte/third_person_character.tscn" id="character"]
 [ext_resource type="Script" path="res://addons/selenyte/follow_camera.gd" id="follow_camera"]
 [ext_resource type="PackedScene" path="res://addons/selenyte/menu/game_menu.tscn" id="menu"]
-[ext_resource type="Script" path="res://addons/selenyte/world/moving_platform.gd" id="platform"]
-[ext_resource type="Script" path="res://addons/selenyte/world/door.gd" id="door"]
-[ext_resource type="Script" path="res://addons/selenyte/world/floor_switch.gd" id="switch"]
-[ext_resource type="Script" path="res://addons/selenyte/world/checkpoint.gd" id="checkpoint"]
-[ext_resource type="Script" path="res://addons/selenyte/world/walk_map.gd" id="walk_map"]
-[ext_resource type="PackedScene" path="res://addons/selenyte/combat/enemy.tscn" id="enemy"]
 [ext_resource type="AudioStream" path="res://demo/sounds/crystal.wav" id="sound_crystal"]
 [ext_resource type="AudioStream" path="res://demo/sounds/exit.wav" id="sound_exit"]
 [ext_resource type="AudioStream" path="res://demo/sounds/win.wav" id="sound_win"]
 [ext_resource type="AudioStream" path="res://demo/sounds/lose.wav" id="sound_lose"]
 [ext_resource type="AudioStream" path="res://demo/sounds/fall.wav" id="sound_fall"]
 [ext_resource type="AudioStream" path="res://demo/sounds/tick.wav" id="sound_tick"]
-
-[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
-sky_top_color = Color(0.16, 0.2, 0.42, 1)
-sky_horizon_color = Color(0.85, 0.6, 0.6, 1)
-ground_bottom_color = Color(0.2, 0.2, 0.4, 1)
-ground_horizon_color = Color(0.85, 0.6, 0.6, 1)
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_material")
-
-[sub_resource type="Environment" id="environment"]
-background_mode = 2
-sky = SubResource("sky")
-tonemap_mode = 2
-glow_enabled = true
-
-[sub_resource type="StandardMaterial3D" id="grass"]
-albedo_color = Color(0.42, 0.6, 0.4, 1)
-
-[sub_resource type="StandardMaterial3D" id="stone"]
-albedo_color = Color(0.62, 0.56, 0.62, 1)
-
-[sub_resource type="StandardMaterial3D" id="wood"]
-albedo_color = Color(0.7, 0.42, 0.25, 1)
-
-[sub_resource type="StandardMaterial3D" id="ring_material"]
-albedo_color = Color(0.25, 0.25, 0.3, 1)
-metallic = 0.6
-roughness = 0.4
-
-[sub_resource type="TorusMesh" id="ring_mesh"]
-material = SubResource("ring_material")
-inner_radius = 1.1
-outer_radius = 1.4
-
-[sub_resource type="StandardMaterial3D" id="light_material"]
-transparency = 1
-shading_mode = 0
-cull_mode = 2
-albedo_color = Color(1, 0.85, 0.35, 0.55)
-
-[sub_resource type="CylinderMesh" id="disc_mesh"]
-material = SubResource("light_material")
-top_radius = 1.12
-bottom_radius = 1.12
-height = 0.04
-
-[sub_resource type="StandardMaterial3D" id="beam_material"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(1, 0.85, 0.35, 0.3)
-
-[sub_resource type="CylinderMesh" id="beam_mesh"]
-material = SubResource("beam_material")
-top_radius = 0.25
-bottom_radius = 0.25
-height = 40.0
+[ext_resource type="PackedScene" path="res://addons/selenyte/items/inventory_screen.tscn" id="screen"]
+[ext_resource type="PackedScene" path="res://demo/levels/first.tscn" id="first"]
+[ext_resource type="PackedScene" path="res://demo/levels/second.tscn" id="second"]
 
 [sub_resource type="LabelSettings" id="time_text"]
 font_size = 40
@@ -82,14 +21,7 @@ outline_color = Color(0, 0, 0, 0.6)
 
 [node name="Main" type="Node3D"]
 script = ExtResource("main")
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("environment")
-
-[node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-50, 30, 0)
-light_color = Color(1, 0.92, 0.8, 1)
-shadow_enabled = true
+levels = Array[PackedScene]([ExtResource("first"), ExtResource("second")])
 
 [node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
 rotation_degrees = Vector3(-15, 0, 0)
@@ -101,164 +33,6 @@ target = NodePath("../Character")
 position = Vector3(0, 0, 3)
 can_attack = true
 can_roll = true
-
-[node name="Level" type="Node3D" parent="."]
-
-[node name="Start" type="CSGBox3D" parent="Level"]
-position = Vector3(0, -0.5, 0)
-use_collision = true
-size = Vector3(12, 1, 12)
-material = SubResource("grass")
-
-[node name="Ramp" type="CSGBox3D" parent="Level"]
-position = Vector3(0, 0.898, -9.93)
-rotation_degrees = Vector3(20, 0, 0)
-use_collision = true
-size = Vector3(4, 1, 8)
-material = SubResource("stone")
-
-[node name="Top" type="CSGBox3D" parent="Level"]
-position = Vector3(0, 2.236, -17.5)
-use_collision = true
-size = Vector3(8, 1, 8)
-material = SubResource("grass")
-
-[node name="StepRight1" type="CSGBox3D" parent="Level"]
-position = Vector3(8.5, 2.9, -17.5)
-use_collision = true
-size = Vector3(4, 1, 4)
-material = SubResource("stone")
-
-[node name="StepRight2" type="CSGBox3D" parent="Level"]
-position = Vector3(8.5, 3.7, -11)
-use_collision = true
-size = Vector3(4, 1, 4)
-material = SubResource("stone")
-
-[node name="StepLeft1" type="CSGBox3D" parent="Level"]
-position = Vector3(-10.5, 0.3, 0)
-use_collision = true
-size = Vector3(4, 1, 4)
-material = SubResource("stone")
-
-[node name="StepLeft2" type="CSGBox3D" parent="Level"]
-position = Vector3(-10.5, 1.2, -6.5)
-use_collision = true
-size = Vector3(4, 1, 4)
-material = SubResource("stone")
-
-[node name="End" type="CSGBox3D" parent="Level"]
-position = Vector3(11, 0.5, -2)
-use_collision = true
-size = Vector3(8, 1, 8)
-material = SubResource("grass")
-
-[node name="Far" type="CSGBox3D" parent="Level"]
-position = Vector3(27, 0.5, -2)
-use_collision = true
-size = Vector3(8, 1, 8)
-material = SubResource("grass")
-
-[node name="WallLeft" type="CSGBox3D" parent="Level"]
-position = Vector3(25.5, 2.5, -4.6)
-use_collision = true
-size = Vector3(0.6, 3, 2.8)
-material = SubResource("stone")
-
-[node name="WallRight" type="CSGBox3D" parent="Level"]
-position = Vector3(25.5, 2.5, 0.6)
-use_collision = true
-size = Vector3(0.6, 3, 2.8)
-material = SubResource("stone")
-
-[node name="Wall" type="CSGBox3D" parent="Level"]
-position = Vector3(11.3, 2, -0.3)
-use_collision = true
-size = Vector3(3.4, 2, 0.5)
-material = SubResource("stone")
-
-[node name="WalkMap" type="NavigationRegion3D" parent="Level"]
-script = ExtResource("walk_map")
-
-[node name="Switch" type="Area3D" parent="Level"]
-position = Vector3(13.8, 1, 1)
-script = ExtResource("switch")
-
-[node name="Door" type="AnimatableBody3D" parent="Level" node_paths=PackedStringArray("switches")]
-position = Vector3(25.5, 2.5, -2)
-script = ExtResource("door")
-switches = [NodePath("../Switch")]
-size = Vector3(0.4, 3, 2.4)
-material = SubResource("wood")
-travel = Vector3(0, 2.9, 0)
-
-[node name="Platform" type="AnimatableBody3D" parent="Level"]
-position = Vector3(16.6, 0.75, -2)
-script = ExtResource("platform")
-material = SubResource("wood")
-travel = Vector3(4.8, 0, 0)
-travel_time = 2.5
-
-[node name="CheckpointTop" type="Area3D" parent="Level"]
-position = Vector3(1.5, 2.736, -15)
-script = ExtResource("checkpoint")
-
-[node name="CheckpointEnd" type="Area3D" parent="Level"]
-position = Vector3(9, 1, -4)
-script = ExtResource("checkpoint")
-
-[node name="Crystals" type="Node3D" parent="."]
-
-[node name="Start" parent="Crystals" instance=ExtResource("crystal")]
-position = Vector3(3, 1, -3)
-
-[node name="Left1" parent="Crystals" instance=ExtResource("crystal")]
-position = Vector3(-10.5, 1.8, 0)
-
-[node name="Left2" parent="Crystals" instance=ExtResource("crystal")]
-position = Vector3(-10.5, 2.7, -6.5)
-
-[node name="Top" parent="Crystals" instance=ExtResource("crystal")]
-position = Vector3(-2, 3.74, -19)
-
-[node name="Right1" parent="Crystals" instance=ExtResource("crystal")]
-position = Vector3(8.5, 4.4, -17.5)
-
-[node name="Right2" parent="Crystals" instance=ExtResource("crystal")]
-position = Vector3(8.5, 5.2, -11)
-
-[node name="Enemies" type="Node3D" parent="."]
-
-[node name="Start" parent="Enemies" instance=ExtResource("enemy")]
-position = Vector3(-4, 0, -4.5)
-rotation_degrees = Vector3(0, 180, 0)
-
-[node name="Top" parent="Enemies" instance=ExtResource("enemy")]
-position = Vector3(0, 2.736, -19)
-rotation_degrees = Vector3(0, 180, 0)
-
-[node name="End" parent="Enemies" instance=ExtResource("enemy")]
-position = Vector3(13, 1, -5)
-
-[node name="Exit" type="Node3D" parent="."]
-position = Vector3(29, 2.2, -2)
-rotation_degrees = Vector3(0, 90, 0)
-
-[node name="Ring" type="MeshInstance3D" parent="Exit"]
-rotation_degrees = Vector3(90, 0, 0)
-mesh = SubResource("ring_mesh")
-
-[node name="Light" type="Node3D" parent="Exit"]
-
-[node name="Disc" type="MeshInstance3D" parent="Exit/Light"]
-rotation_degrees = Vector3(90, 0, 0)
-cast_shadow = 0
-mesh = SubResource("disc_mesh")
-
-[node name="Beam" type="MeshInstance3D" parent="Exit/Light"]
-position = Vector3(0, 21.3, 0)
-cast_shadow = 0
-mesh = SubResource("beam_mesh")
 
 [node name="Screen" type="CanvasLayer" parent="."]
 
@@ -286,12 +60,24 @@ offset_bottom = 72.0
 label_settings = SubResource("time_text")
 horizontal_alignment = 2
 
+[node name="Shade" type="ColorRect" parent="Screen"]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
 [node name="Menu" parent="." instance=ExtResource("menu")]
 can_continue = true
 more_controls = Dictionary[String, StringName]({
 "Attack": &"attack",
-"Roll": &"roll"
+"Roll": &"roll",
+"Items": &"items"
 })
+
+[node name="Items" parent="." node_paths=PackedStringArray("inventory") instance=ExtResource("screen")]
+inventory = NodePath("../Character/Inventory")
 
 [node name="Sounds" type="Node" parent="."]
 process_mode = 3

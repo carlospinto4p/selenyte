@@ -26,9 +26,11 @@ Godot editor.
 | Test the fights | `godot --headless --fixed-fps 60 --path . --script res://tests/combat.gd` |
 | Test doors, platforms and saving | `godot --headless --fixed-fps 60 --path . --script res://tests/world.gd` |
 | Test how enemies find their way | `godot --headless --fixed-fps 60 --path . --script res://tests/paths.gd` |
+| Test items and weapons | `godot --headless --fixed-fps 60 --path . --script res://tests/items.gd` |
 | Run the tests that need a window | `addons/selenyte/testing/run_in_window.sh res://tests/window.gd` |
 | Turn a Blender file into a model | `addons/selenyte/models/blend_to_gltf.sh <model.blend> <folder/model.glb>` |
 | Make the sample model again, after a change to that | `tests/samples/make_model.sh`, then the tests |
+| Make the sword's attack in the air again | `godot --headless --path . --script res://scripts/make_sword_dive.gd` |
 | Make the sounds again, after a change to them | `uv run --no-project python scripts/make_sounds.py`, then `--import` |
 | Make a new game | `scripts/new_game.sh <new folder> "<name>"` |
 | Put a version of Selenyte into a game | `scripts/update_game.sh <game folder> [version] [--apply]` |
@@ -50,21 +52,24 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | `addons/selenyte/character_effects.gd`, `burst.gd` | Sparks, dust and the shaking camera. |
 | `addons/selenyte/combat/` | Health, blows and enemies. |
 | `addons/selenyte/world/` | Doors, floor switches, moving platforms, checkpoints and the map for enemies. |
+| `addons/selenyte/items/` | Items, the inventory and its screen, weapons, and the sword and the potion. |
 | `addons/selenyte/save_game.gd` | Saves a game and brings it back. |
 | `addons/selenyte/menu/` | The menu: pause, controls and volume. |
 | `addons/selenyte/character_sounds.gd` | Its steps, jumps and landings. |
 | `addons/selenyte/models/` | From Blender to Godot. |
 | `addons/selenyte/testing/play_test.gd` | The base of every test: input, pictures, speed. |
 | `addons/selenyte/testing/run_in_window.sh` | Runs a test in a window nobody sees. |
-| `demo/` | A small game: collect the crystals, pass the enemies, reach the exit in time. |
+| `demo/` | A small game: collect the crystals, pass the enemies, reach the exit in time. Its two levels are in `demo/levels/`. |
 | `tests/demo.gd` | Plays the demo from start to end. |
 | `icon/icon.svg` | The icon. |
 | `starter/` | What a new game starts from. `GAME_NAME` is filled in. |
+| `scripts/make_sword_dive.gd` | Makes the attack in the air from poses of the figure. |
 | `scripts/make_sounds.py` | Makes every sound, in the addon and in `demo/`. |
 | `tests/character.gd` | The feet, steps, jump and landing of the figure. |
 | `tests/combat.gd` | Blows, health and what an enemy does. |
 | `tests/world.gd` | Doors, switches, platforms, checkpoints and saving. |
 | `tests/paths.gd` | Enemies around walls, through doors and at edges. |
+| `tests/items.gd` | Pickups, the inventory, its screen, and fighting with a sword. |
 | `tests/menu.gd` | The menu and the sounds. In a window, the mouse too. |
 | `tests/run.gd` | The tests that need no window. |
 | `tests/samples/` | A scene, a model and a failing test that the tests use. |

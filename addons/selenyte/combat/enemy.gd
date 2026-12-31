@@ -86,7 +86,7 @@ func _painted(material: BaseMaterial3D) -> BaseMaterial3D:
 func _think() -> void:
 	_way = Vector3.ZERO
 	_target = _find_target()
-	if attack.is_busy():
+	if attack.is_busy() or not is_on_floor():
 		return
 	var goal := _target.global_position if _target else _home.origin
 	var way := goal - global_position

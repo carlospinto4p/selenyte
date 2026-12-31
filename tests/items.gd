@@ -1,0 +1,285 @@
+extends PlayTest
+## What a character carries, and how it fights with it:
+##   godot --headless --fixed-fps 60 --path . --script res://tests/items.gd
+## In a window, with `run_in_window.sh`, it also saves pictures.
+
+const SCENE := "res://tests/samples/playground.tscn"
+const ENEMY := "res://addons/selenyte/combat/enemy.tscn"
+const SCREEN := "res://addons/selenyte/items/inventory_screen.tscn"
+
+var _sword: Weapon = load("res://addons/selenyte/items/sword.tres")
+var _potion: Item = load("res://addons/selenyte/items/potion.tres")
+var _main: Node3D
+var _player: ThirdPersonCharacter
+
+
+func test_a_pickup_is_taken_once() -> void:
+	await _open()
+	var pickup := Pickup.new()
+	pickup.item = _sword
+	pickup.position = Vector3(3.0, 0.0, 5.0)
+	_main.add_child(pickup)
+	await ticks(3)
+	check(pickup.visible and _player.inventory.items.is_empty(), "it waits")
+	var first_moment := SaveGame.capture(_main)
+	_put_player(pickup.position)
+	await ticks(3)
+	check(not pickup.visible, "it is gone when the player is there")
+	check(_player.inventory.held == _sword, "and empty hands take the sword")
+	check(_hand().get_child_count() == 1, "which shows in the hand")
+	await ticks(20)
+	check(_player.inventory.count(_sword) == 1, "there is one of it")
+	SaveGame.write(SaveGame.capture(_main))
+
+	SaveGame.restore(_main, first_moment)
+	await ticks(5)
+	check(pickup.visible, "the first moment has it on the ground again")
+	check(_player.inventory.items.is_empty(), "and nothing carried")
+	check(_hand().get_child_count() == 0, "or in the hand")
+	SaveGame.restore(_main, SaveGame.read())
+	await ticks(5)
+	check(not pickup.visible and _player.inventory.held == _sword, "a file brings it back")
+	await close_scene(_main)
+
+
+func test_a_sword_does_more_damage() -> void:
+	await _open()
+	var enemy := _add_enemy(Vector3(0.0, 0.0, 3.7))
+	await _strike()
+	check(enemy.health.current == 9, "a fist takes 1, not %d" % (10 - enemy.health.current))
+	_player.inventory.add(_sword)
+	_put_player(Vector3(0.0, 0.0, 5.0))
+	enemy.global_position = Vector3(0.0, 0.0, 3.2)
+	await ticks(30)
+	await _picture("stance")
+	press_mouse(MOUSE_BUTTON_LEFT, true)
+	await ticks(9)
+	await _picture("swing_early")
+	await ticks(4)
+	press_mouse(MOUSE_BUTTON_LEFT, false)
+	await _picture("swing_late")
+	await ticks(50)
+	check(enemy.health.current == 7, "a sword takes 2, not %d" % (9 - enemy.health.current))
+	_player.inventory.use(_sword)
+	check(_player.inventory.held == null and _player.inventory.count(_sword) == 1, "put away")
+	await close_scene(_main)
+
+
+func test_an_attack_in_the_air_strikes_all_around() -> void:
+	await _open()
+	var enemies: Array[Enemy] = []
+	for place: Vector3 in [Vector3(1.5, 0.0, 5.0), Vector3(-1.5, 0.0, 5.0), Vector3(0.0, 0.0, 9.0)]:
+		enemies.append(_add_enemy(place))
+	await _jump_and_strike(false)
+	check(
+		enemies.all(
+			func(enemy: Enemy) -> bool:
+				return enemy.health.current == 10,
+		),
+		"not a fist",
+	)
+	_put_player(Vector3(0.0, 0.0, 5.0))
+	_player.inventory.add(_sword)
+	await ticks(20)
+	await _jump_and_strike(true)
+	check(enemies[0].health.current == 7 and enemies[1].health.current == 7, "both sides are hit")
+	check(enemies[2].health.current == 10, "but not far away")
+	check(not _player.attack.is_diving(), "and it is over")
+	press_key(KEY_W, true)
+	await ticks(60)
+	press_key(KEY_W, false)
+	check(_player.global_position.z < 3.5, "then the player walks on")
+	await close_scene(_main)
+
+
+func test_a_dive_is_no_higher_jump_and_can_be_stopped() -> void:
+	await _open()
+	_player.inventory.add(_sword)
+	var highest := [0.0, 0.0]
+	for dives in 2:
+		_put_player(Vector3(0.0, 0.0, 5.0))
+		await ticks(40)
+		press_key(KEY_SPACE, true)
+		for tick in 60:
+			await ticks(1)
+			press_mouse(MOUSE_BUTTON_LEFT, dives == 1 and tick > 5 and tick < 10)
+			highest[dives] = maxf(highest[dives], _player.global_position.y)
+		press_key(KEY_SPACE, false)
+	check(
+		highest[1] <= highest[0] + 0.01,
+		"%.2f m is no more than %.2f m" % [highest[1], highest[0]],
+	)
+
+	await ticks(40)
+	press_key(KEY_SPACE, true)
+	await ticks(12)
+	press_key(KEY_SPACE, false)
+	press_mouse(MOUSE_BUTTON_LEFT, true)
+	await ticks(3)
+	press_mouse(MOUSE_BUTTON_LEFT, false)
+	check(_player.attack.is_diving(), "it dives")
+	_player.be_hit(1, Vector3.ZERO)
+	check(not _player.attack.is_diving(), "until it is hit")
+	await close_scene(_main)
+
+
+func test_a_potion_heals_once() -> void:
+	await _open()
+	var inventory := _player.inventory
+	inventory.add(_potion, 2)
+	check(not inventory.use(_potion), "it is kept with all the health")
+	_player.health.take(3)
+	check(inventory.use(_potion) and _player.health.current == 4, "it gives 2 back")
+	check(_player.get_node("Sounds/Heal").playing, "with a sound")
+	check(inventory.use(_potion) and _player.health.current == 5, "but no more than all")
+	check(inventory.items.is_empty() and not inventory.use(_potion), "and then none is left")
+	await close_scene(_main)
+
+
+func test_an_enemy_can_hold_a_sword() -> void:
+	await _open()
+	var enemy: Enemy = load("res://demo/swordsman.tscn").instantiate()
+	enemy.position = Vector3(0.0, 0.0, 3.6)
+	enemy.rotation.y = PI
+	_main.add_child(enemy)
+	check(_player.inventory.held == null, "only that enemy has it")
+	for tick in 200:
+		await ticks(1)
+		if _player.health.current < 5:
+			break
+	check(_player.health.current == 3, "its sword takes 2, not %d" % (5 - _player.health.current))
+	await _picture("swordsman")
+	await close_scene(_main)
+
+
+func test_the_screen_uses_items() -> void:
+	await _open()
+	var screen: InventoryScreen = load(SCREEN).instantiate()
+	screen.inventory = _player.inventory
+	_main.add_child(screen)
+	_player.can_roll = true
+	_player.inventory.add(_sword)
+	_player.inventory.add(_potion, 2)
+	_player.health.take(4)
+	await ticks(3)
+	check(screen.get_node("%News").visible, "a new item is shown in the corner")
+	await _picture("news")
+	await tap_key(KEY_TAB)
+	check(screen.is_open() and paused, "Tab opens it, and the game waits")
+	check(not screen.get_node("%News").visible, "the corner is empty again")
+	await _picture("screen")
+	await tap_key(KEY_ENTER)
+	check(_player.inventory.held == null, "Enter puts the sword away")
+	await tap_key(KEY_RIGHT)
+	await tap_key(KEY_ENTER)
+	check(_player.health.current == 3, "the next one is the potion")
+	await tap_key(KEY_ENTER)
+	check(_player.health.current == 5, "it stays chosen while there is one more")
+	await tap_key(KEY_ENTER)
+	check(_player.inventory.held == _sword, "then the sword is chosen")
+	await tap_key(KEY_R)
+	check(screen.is_open(), "R does nothing here")
+	await tap_key(KEY_TAB)
+	await ticks(3)
+	check(not screen.is_open() and not paused, "Tab closes it")
+
+	press_button(JOY_BUTTON_Y, true)
+	await ticks(1)
+	press_button(JOY_BUTTON_Y, false)
+	check(screen.is_open(), "Y on the gamepad opens it")
+	press_button(JOY_BUTTON_B, true)
+	for tick in 5:
+		await ticks(1)
+		check(not _player.is_rolling(), "B closes it, and does not roll")
+	press_button(JOY_BUTTON_B, false)
+	check(not screen.is_open() and not paused, "it is closed")
+	await close_scene(_main)
+
+
+func test_the_screen_and_the_menu_take_turns() -> void:
+	var game := await open_scene("res://demo/main.tscn")
+	var menu: GameMenu = game.get_node("Menu")
+	var screen: InventoryScreen = game.get_node("Items")
+	await tap_key(KEY_TAB)
+	check(not screen.is_open(), "Tab does nothing in the menu")
+	await tap_key(KEY_ESCAPE)
+	await ticks(3)
+	await tap_key(KEY_TAB)
+	check(screen.is_open() and not menu.visible, "it opens in the game")
+	await tap_key(KEY_ESCAPE)
+	await ticks(3)
+	check(not screen.is_open() and not menu.visible and not paused, "Escape closes only it")
+	game.get_node("Character").can_roll = true
+	press_button(JOY_BUTTON_START, true)
+	await ticks(1)
+	press_button(JOY_BUTTON_START, false)
+	await ticks(1)
+	press_button(JOY_BUTTON_B, true)
+	for tick in 5:
+		await ticks(1)
+		check(not game.get_node("Character").is_rolling(), "B in the menu does not roll either")
+	press_button(JOY_BUTTON_B, false)
+	await close_scene(game)
+
+
+func _open() -> void:
+	_main = await open_scene(SCENE)
+	_player = _main.get_node("Character")
+	_player.can_attack = true
+	_main.get_node("Ball").free()
+	_put_player(Vector3(0.0, 0.0, 5.0))
+	await ticks(5)
+
+
+func _put_player(place: Vector3) -> void:
+	_player.global_position = place
+	_player.rotation.y = 0.0
+	_player.velocity = Vector3.ZERO
+	_player.reset_physics_interpolation()
+
+
+## One that only stands there, with a lot of health.
+func _add_enemy(place: Vector3) -> Enemy:
+	var enemy: Enemy = load(ENEMY).instantiate()
+	enemy.sight = 0.0
+	enemy.walk_speed = 0.0
+	enemy.get_node("Health").maximum = 10
+	enemy.position = place
+	_main.add_child(enemy)
+	return enemy
+
+
+func _strike() -> void:
+	press_mouse(MOUSE_BUTTON_LEFT, true)
+	await ticks(2)
+	press_mouse(MOUSE_BUTTON_LEFT, false)
+	await ticks(40)
+
+
+func _jump_and_strike(pictures: bool) -> void:
+	press_key(KEY_SPACE, true)
+	await ticks(14)
+	press_key(KEY_SPACE, false)
+	press_mouse(MOUSE_BUTTON_LEFT, true)
+	await ticks(2)
+	press_mouse(MOUSE_BUTTON_LEFT, false)
+	await ticks(8)
+	if pictures:
+		await _picture("dive_air")
+	for tick in 60:
+		await ticks(1)
+		if _player.is_on_floor():
+			break
+	await ticks(4)
+	if pictures:
+		await _picture("dive_land")
+	await ticks(60)
+
+
+func _hand() -> Node:
+	return _player.get_node("Model").find_children("*", "BoneAttachment3D", true, false)[0]
+
+
+func _picture(name: String) -> void:
+	if DisplayServer.get_name() != "headless":
+		await save_picture(name)

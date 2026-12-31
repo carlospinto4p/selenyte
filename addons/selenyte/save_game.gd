@@ -12,6 +12,9 @@ const GROUP := &"saved"
 
 ## `PlayTest` changes it, to leave the player's alone.
 static var path := "user://save.dat"
+## Raise it in a game whose older saved games no longer fit. They are then not used.
+## Set it before the menu is ready, such as in `_init` of the main scene.
+static var version := 1
 
 
 ## The state of `root` and everything in it.
@@ -37,7 +40,7 @@ static func exists() -> bool:
 
 ## Writes a new file first, so that the old one is safe until this one is whole.
 static func write(data: Dictionary) -> bool:
-	var bytes := var_to_bytes(data)
+	var bytes := var_to_bytes([version, data])
 	var file := FileAccess.open(path + ".new", FileAccess.WRITE)
 	if file == null:
 		push_warning("The game is not saved: " + error_string(FileAccess.get_open_error()))
@@ -49,7 +52,7 @@ static func write(data: Dictionary) -> bool:
 	return whole and DirAccess.rename_absolute(path + ".new", path) == OK
 
 
-## Empty if there is no saved game, or if its file is damaged.
+## Empty if there is no saved game, or if its file is damaged or of another version.
 static func read() -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return { }
@@ -59,7 +62,7 @@ static func read() -> Dictionary:
 		push_warning("The saved game is damaged, so it is not used: " + path)
 		return { }
 	var data: Variant = bytes_to_var(bytes)
-	return data if data is Dictionary else { }
+	return data[1] if data is Array and data[0] == version else { }
 
 
 static func erase() -> void:

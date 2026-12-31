@@ -6,7 +6,7 @@ A shared base for 3D games, built as a layer on top of
 [Godot 4.8](https://godotengine.org/).
 
 It has just started. Today it holds a third-person character, a camera that
-follows it, enemies to fight, sounds, a menu, and a small game to try them in.
+follows it, enemies to fight, items to carry, sounds, a menu, and a small game to try them in.
 
 ## Try it
 
@@ -28,10 +28,12 @@ addons/selenyte/testing/run_in_window.sh res://tests/window.gd   # mouse, pictur
 | Jump | Space | Bottom button (A) |
 | Attack, in the demo | Left mouse button | X |
 | Roll, in the demo | Right mouse button | B |
+| Items, in the demo | Tab | Y |
 | Menu | Escape | Start |
 
-In the demo, collect the six crystals and reach the exit in 90 seconds, past
-three enemies and a door. The flags save the game. R starts again.
+The demo has two levels. In each, collect the crystals and reach the exit in time,
+past the enemies and a door. The flags save the game. R starts the level again.
+With the sword, an attack in the air strikes everyone around where you land.
 
 ## Make a game
 
@@ -108,6 +110,21 @@ Characters hit only those of another `team`. With a `WalkMap` node in
 the level, an enemy finds a way around walls and through open doors. Without one
 it walks straight at its target.
 
+## Add items
+
+1. Add `items/inventory_screen.tscn` after the menu, and set its `inventory` to the
+   character's `Inventory` node. Add `"Items": &"items"` to the menu's
+   `more_controls`.
+2. Put a `Pickup` node in the level and set its `item`. `items/sword.tres` and
+   `items/potion.tres` come with Selenyte.
+
+For an item of the game, make a new `Item` resource, or a `Weapon`, and save it as a
+`.tres` file. An `Item` has a picture, a model and how much it `heals`. A `Weapon`
+also has its damage, its reach, its animations and its attack in the air.
+
+An enemy fights with the weapon in the `held` of its `Inventory` node, such as
+`demo/swordsman.tscn`.
+
 ## Build a level
 
 Add one of these nodes in the Godot editor, and set its size and the rest on the
@@ -136,7 +153,11 @@ SaveGame.restore(self, SaveGame.read())  # on the menu's `continued`
 - Characters and the nodes above are saved by themselves. For anything else, add
   the node to the group `saved` and give it `save_state()`, which returns a
   Dictionary, and `load_state(state)`.
-- There is one saved game. A damaged file is not used.
+- What a character carries is saved too, by the file of each item.
+- There is one saved game. A damaged file is not used. Raise `SaveGame.version` when
+  the game has changed so much that older saved games no longer fit.
+- With several levels, let the main scene save which one it is in, and open it in its
+  `load_state`. It comes first, so the level is there for the rest.
 - A node is found by its place in the scene, so renaming or moving one makes older
   saved games forget it.
 
@@ -151,8 +172,9 @@ shakes the picture, and its `shake_distance` at 0 turns all shaking off.
 
 The character is the mannequin of the
 [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html)
-by Quaternius, under CC0. It has 46 animations. Selenyte uses ten, and a game can
-play the others, such as `Dance`, `Swim_Fwd` or `Sword_Attack`.
+by Quaternius, under CC0. It has 46 animations. Selenyte uses twelve, and a game
+can play the others, such as `Dance` or `Swim_Fwd`. The attack in the air with a
+sword is not in the pack: `scripts/make_sword_dive.gd` makes it.
 
 ## Change a sound
 

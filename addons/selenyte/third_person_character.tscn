@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://addons/selenyte/third_person_character.gd" id="script"]
 [ext_resource type="Script" path="res://addons/selenyte/character_sounds.gd" id="sounds"]
@@ -14,6 +14,10 @@
 [ext_resource type="AudioStream" path="res://addons/selenyte/sounds/step.wav" id="step"]
 [ext_resource type="AudioStream" path="res://addons/selenyte/sounds/jump.wav" id="jump"]
 [ext_resource type="AudioStream" path="res://addons/selenyte/sounds/land.wav" id="land"]
+[ext_resource type="AudioStream" path="res://addons/selenyte/sounds/slam.wav" id="slam"]
+[ext_resource type="AudioStream" path="res://addons/selenyte/sounds/heal.wav" id="heal"]
+[ext_resource type="Script" path="res://addons/selenyte/items/inventory.gd" id="inventory"]
+[ext_resource type="Script" path="res://addons/selenyte/items/held_weapon.gd" id="held_weapon"]
 
 [sub_resource type="AudioStreamRandomizer" id="steps"]
 random_pitch = 1.15
@@ -47,8 +51,14 @@ safe_time = 0.8
 [node name="Attack" type="Node" parent="."]
 script = ExtResource("attack")
 
+[node name="Inventory" type="Node" parent="."]
+script = ExtResource("inventory")
+
 [node name="Animation" type="Node" parent="."]
 script = ExtResource("animation")
+
+[node name="HeldWeapon" type="Node" parent="."]
+script = ExtResource("held_weapon")
 
 [node name="Effects" type="Node" parent="."]
 script = ExtResource("effects")
@@ -80,3 +90,10 @@ stream = ExtResource("down")
 
 [node name="Roll" type="AudioStreamPlayer3D" parent="Sounds"]
 stream = ExtResource("roll")
+
+[node name="Slam" type="AudioStreamPlayer3D" parent="Sounds"]
+stream = ExtResource("slam")
+
+[node name="Heal" type="AudioStreamPlayer3D" parent="Sounds"]
+position = Vector3(0, 0.9, 0)
+stream = ExtResource("heal")

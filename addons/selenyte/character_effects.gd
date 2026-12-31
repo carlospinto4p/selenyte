@@ -18,12 +18,18 @@ func _ready() -> void:
 	_character.landed.connect(_raise_dust)
 	_character.rolled.connect(_raise_dust)
 	_character.attack.hit.connect(_shake.bind(hit_shake).unbind(1))
+	_character.attack.dive_landed.connect(_slam)
 	_character.health.hurt.connect(_get_hurt)
 	_character.health.died.connect(_get_hurt)
 
 
 func _raise_dust() -> void:
 	Burst.at(_character.get_parent(), _character.global_position, dust, 10, 2.0)
+
+
+func _slam() -> void:
+	Burst.at(_character.get_parent(), _character.global_position, dust, 36, 6.0)
+	_shake(hurt_shake)
 
 
 func _get_hurt() -> void:

@@ -1,0 +1,146 @@
+class_name InventoryScreen
+extends CanvasLayer
+## Shows what a character carries. Tab, or Y on a gamepad, opens and closes it, and
+## the game waits meanwhile. Choosing an item uses it.
+##
+## A new item is shown in the corner for a moment, with the key that opens this.
+## Put it after the `GameMenu` in the scene, so that Escape closes this first.
+
+## At least this many places, and as many in a row.
+const PLACES := 5
+const SIDE := 104.0
+
+@export var inventory: Inventory
+@export_range(0.0, 20.0, 0.5, "suffix:s") var news_time := 5.0
+
+var _news_left := 0.0
+
+@onready var _screen: Control = $Screen
+@onready var _slots: GridContainer = %Slots
+@onready var _news: HBoxContainer = %News
+@onready var _news_picture: TextureRect = %NewsPicture
+@onready var _click: AudioStreamPlayer = $Click
+
+
+func _ready() -> void:
+	DefaultInput.add_missing()
+	_screen.hide()
+	_news.hide()
+	_slots.columns = PLACES
+	for event in InputMap.action_get_events("items"):
+		_news.add_child(ControlPicture.of(event))
+	inventory.added.connect(_show_news)
+	inventory.changed.connect(_fill)
+
+
+func _exit_tree() -> void:
+	if _screen.visible:
+		get_tree().paused = false
+
+
+func _process(delta: float) -> void:
+	if not get_tree().paused:
+		_news_left -= delta
+		_news.visible = _news_left > 0.0
+
+
+## Before the buttons see it, since Tab would move between them.
+func _input(event: InputEvent) -> void:
+	if is_open():
+		for action: StringName in [&"items", &"menu", &"ui_cancel"]:
+			if event.is_action_pressed(action):
+				close()
+				get_viewport().set_input_as_handled()
+				return
+		if event.is_action("restart"):
+			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("items") and not get_tree().paused:
+		var character: ThirdPersonCharacter = inventory.get_parent()
+		if not character.health.is_dead():
+			open()
+			get_viewport().set_input_as_handled()
+
+
+func is_open() -> bool:
+	return _screen.visible
+
+
+func open() -> void:
+	_click.play()
+	_news_left = 0.0
+	_news.hide()
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_screen.show()
+	_fill()
+
+
+func close() -> void:
+	_click.play()
+	_screen.hide()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# What closes it would also act in the game in this tick, such as B for a roll.
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if not is_open():
+		get_tree().paused = false
+
+
+func _show_news(item: Item) -> void:
+	_news_picture.texture = item.picture
+	_news_left = news_time
+
+
+func _fill() -> void:
+	if not is_open():
+		return
+	var focused := 0
+	for index in _slots.get_child_count():
+		if (_slots.get_child(index) as Control).has_focus():
+			focused = index
+	for old in _slots.get_children():
+		_slots.remove_child(old)
+		old.queue_free()
+	for item in inventory.items:
+		_slots.add_child(_slot(item))
+	var used := _slots.get_child_count()
+	while _slots.get_child_count() < PLACES or _slots.get_child_count() % PLACES:
+		_slots.add_child(_empty_slot())
+	if used:
+		(_slots.get_child(mini(focused, used - 1)) as Control).grab_focus()
+
+
+func _slot(item: Item) -> Button:
+	var slot := Button.new()
+	slot.custom_minimum_size = Vector2(SIDE, SIDE)
+	slot.icon = item.picture
+	slot.expand_icon = true
+	slot.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if inventory.held == item:
+		slot.theme_type_variation = &"HeldSlot"
+	else:
+		slot.theme_type_variation = &"Slot"
+	if inventory.count(item) > 1:
+		var number := Label.new()
+		number.text = str(inventory.count(item))
+		number.set_anchors_and_offsets_preset(
+			Control.PRESET_BOTTOM_RIGHT,
+			Control.PRESET_MODE_MINSIZE,
+			8,
+		)
+		slot.add_child(number)
+	slot.pressed.connect(
+		func() -> void:
+			if inventory.use(item):
+				_click.play(),
+	)
+	return slot
+
+
+func _empty_slot() -> Button:
+	var slot := Button.new()
+	slot.custom_minimum_size = Vector2(SIDE, SIDE)
+	slot.theme_type_variation = &"Slot"
+	slot.disabled = true
+	slot.focus_mode = Control.FOCUS_NONE
+	return slot

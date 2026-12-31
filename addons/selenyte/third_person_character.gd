@@ -47,6 +47,8 @@ var _roll_way := Vector3.ZERO
 
 @onready var health: Health = $Health
 @onready var attack: Attack = $Attack
+## Null for a character that has no such node.
+@onready var inventory: Inventory = get_node_or_null("Inventory")
 @onready var _layer := collision_layer
 
 
@@ -126,6 +128,7 @@ func be_hit(damage: int, push: Vector3) -> bool:
 ## Stands up again, with all its health.
 func revive() -> void:
 	health.refill()
+	attack.cancel()
 	_stunned = 0.0
 	_roll_left = 0.0
 	collision_layer = _layer

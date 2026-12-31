@@ -14,6 +14,9 @@ signal stepped
 const FOOTFALLS: Array[float] = [0.08, 0.58]
 ## How deep into the landing its lowest pose is.
 const LOWEST_LANDING := 0.15
+## Where the dive of the weapon it holds is, among its animations.
+const WEAPON := &"weapon"
+const DIVE := &"weapon/dive"
 
 @export var idle := &"Idle"
 @export var walk := &"Walk"
@@ -31,6 +34,8 @@ const LOWEST_LANDING := 0.15
 @export var fall := &"Death01"
 ## Blows and pain move only this bone and what hangs from it, so the legs go on.
 @export var upper_body := &"DEF-spine.001"
+## The bone of the hand that holds a weapon.
+@export var hand := &"DEF-hand.R"
 @export_group("Strides")
 ## The ground one cycle of the walk covers, two steps, when no foot slides.
 @export_range(0.1, 10.0, 0.01, "suffix:m") var walk_stride := 1.47
@@ -52,6 +57,11 @@ var _action_time := 0.0
 var _action_speed := 1.0
 var _acting := 0.0
 var _next_blow := 0
+# How much of the action the legs do too: all of it while it stands still.
+var _whole := 0.0
+var _has_legs := false
+var _weapon: Weapon
+var _armed := 0.0
 var _fallen := 0.0
 var _rolled := 0.0
 var _rolling := 0.0
@@ -116,11 +126,15 @@ func is_animating() -> bool:
 	return is_instance_valid(_player)
 
 
-## Plays an animation over the upper body, once.
-func act(animation: StringName, from := 0.0, speed := 1.0) -> void:
+## Plays an animation over the upper body, once. With `has_legs`, the legs take part
+## while the character stands still.
+func act(animation: StringName, from := 0.0, speed := 1.0, has_legs := false) -> void:
 	if not is_animating() or not _player.has_animation(animation):
 		return
-	(_parts.get_node("action") as AnimationNodeAnimation).animation = animation
+	for name: String in ["action", "whole_action"]:
+		(_parts.get_node(name) as AnimationNodeAnimation).animation = animation
+	_has_legs = has_legs
+	_whole = 1.0 if _moves_legs() else 0.0
 	_action = animation
 	_action_time = from
 	_action_speed = speed
@@ -140,9 +154,21 @@ func _connect_combat() -> void:
 	)
 	_character.attack.swung.connect(
 		func() -> void:
-			act(blows[_next_blow], blow_start, blow_speed)
-			_next_blow = (_next_blow + 1) % blows.size(),
+			if _weapon:
+				_next_blow %= _weapon.blows.size()
+				act(_weapon.blows[_next_blow], _weapon.blow_start, _weapon.blow_speed, true)
+			else:
+				_next_blow %= blows.size()
+				act(blows[_next_blow], blow_start, blow_speed)
+			_next_blow += 1,
 	)
+	_character.attack.dived.connect(
+		func() -> void:
+			act(DIVE, 0.0, 1.0, true),
+	)
+	if _character.inventory:
+		_character.inventory.changed.connect(_take_weapon)
+		_take_weapon()
 	_character.health.hurt.connect(
 		func() -> void:
 			flash(Color(1.0, 1.0, 1.0, 0.7), 0.12)
@@ -162,11 +188,20 @@ func _animate_combat(delta: float) -> void:
 			_cover_with(null)
 
 	_action_time += delta * _action_speed
+	if _action == DIVE and _character.attack.is_diving():
+		_action_time = minf(_action_time, _weapon.dive_hold)
 	var acts := _action != &"" and _action_time < _length(_action) - 0.15
 	_acting = move_toward(_acting, 1.0 if acts else 0.0, (20.0 if acts else 6.0) * delta)
 	if _action:
-		_tree["parameters/action_time/seek_request"] = minf(_action_time, _length(_action) - 0.01)
+		var time := minf(_action_time, _length(_action) - 0.01)
+		_tree["parameters/action_time/seek_request"] = time
+		_tree["parameters/whole_action_time/seek_request"] = time
+	_whole = move_toward(_whole, 1.0 if _moves_legs() else 0.0, 8.0 * delta)
 	_tree["parameters/acting/blend_amount"] = _acting
+	_tree["parameters/whole/blend_amount"] = _acting * _whole
+	_armed = move_toward(_armed, 1.0 if _weapon else 0.0, 6.0 * delta)
+	_tree["parameters/armed/blend_amount"] = _armed
+	_tree["parameters/holding/blend_amount"] = _armed
 
 	# The roll takes a little longer than the way it covers, to stand up again.
 	var rolls := _character.is_rolling()
@@ -182,6 +217,33 @@ func _animate_combat(delta: float) -> void:
 	if _player.has_animation(fall):
 		_tree["parameters/fall_time/seek_request"] = minf(_fallen, _length(fall) - 0.01)
 		_tree["parameters/falling/blend_amount"] = minf(_fallen * 8.0, 1.0)
+
+
+func _moves_legs() -> bool:
+	if not _has_legs:
+		return false
+	var still := Vector2(_character.velocity.x, _character.velocity.z).length() < 0.1
+	return _character.attack.is_diving() or (still and _character.is_on_floor())
+
+
+## Stands and holds its fingers as the weapon in its hand needs.
+func _take_weapon() -> void:
+	if _weapon == _character.inventory.held:
+		return
+	_weapon = _character.inventory.held
+	_action = &""
+	_acting = 0.0
+	if _player.has_animation_library(WEAPON):
+		_player.remove_animation_library(WEAPON)
+	if _weapon == null:
+		return
+	if _weapon.dive:
+		var library := AnimationLibrary.new()
+		library.add_animation(&"dive", _weapon.dive)
+		_player.add_animation_library(WEAPON, library)
+	if _player.has_animation(_weapon.stance):
+		for name: String in ["guard", "grip"]:
+			(_parts.get_node(name) as AnimationNodeAnimation).animation = _weapon.stance
 
 
 func _cover_with(material: Material) -> void:
@@ -206,8 +268,9 @@ func _length(animation: StringName) -> float:
 	return _player.get_animation(animation).length
 
 
-## idle, or walk mixed with run, then the landing over it, then the jump, then a
-## blow or pain on the upper body, then the fall when it dies.
+## idle, or the stance with a weapon, or walk mixed with run, then the landing over
+## it, then the jump, then a blow or pain on the upper body or on all of it, then the
+## roll, then the fall when it dies, and always the fingers around a weapon.
 func _make_tree() -> void:
 	var animations := {
 		"idle": idle,
@@ -216,6 +279,9 @@ func _make_tree() -> void:
 		"jump": jump,
 		"land": land,
 		"action": pain,
+		"whole_action": pain,
+		"guard": idle,
+		"grip": idle,
 		"roll": roll,
 		"fall": fall,
 	}
@@ -223,23 +289,27 @@ func _make_tree() -> void:
 		var node := AnimationNodeAnimation.new()
 		node.animation = animations[name] if _player.has_animation(animations[name]) else idle
 		_parts.add_node(name, node)
-	for name: String in ["walk", "run", "land", "action", "roll", "fall"]:
+	for name: String in ["walk", "run", "land", "action", "whole_action", "roll", "fall"]:
 		_parts.add_node(name + "_time", AnimationNodeTimeSeek.new())
 		_parts.connect_node(name + "_time", 0, name)
 	for mix: Array in [
 		["gait", "walk_time", "run_time"],
-		["moving", "idle", "gait"],
+		["armed", "idle", "guard"],
+		["moving", "armed", "gait"],
 		["landing", "moving", "land_time"],
 		["flying", "landing", "jump"],
 		["acting", "flying", "action_time"],
-		["rolling", "acting", "roll_time"],
+		["whole", "acting", "whole_action_time"],
+		["rolling", "whole", "roll_time"],
 		["falling", "rolling", "fall_time"],
+		["holding", "falling", "grip"],
 	]:
 		_parts.add_node(mix[0], AnimationNodeBlend2.new())
 		_parts.connect_node(mix[0], 0, mix[1])
 		_parts.connect_node(mix[0], 1, mix[2])
-	_parts.connect_node("output", 0, "falling")
-	_limit_to_upper_body(_parts.get_node("acting"))
+	_parts.connect_node("output", 0, "holding")
+	_limit_to(_parts.get_node("acting"), upper_body, true)
+	_limit_to(_parts.get_node("holding"), hand, false)
 
 	_tree = AnimationTree.new()
 	_tree.tree_root = _parts
@@ -249,8 +319,9 @@ func _make_tree() -> void:
 	_tree.active = true
 
 
-## Without that bone, a blow moves the whole body.
-func _limit_to_upper_body(node: AnimationNode) -> void:
+## Only what hangs from a bone moves, and the bone too or not. Without that bone in
+## the model, everything does.
+func _limit_to(node: AnimationNode, top_name: StringName, with_top: bool) -> void:
 	var animation := _player.get_animation(idle)
 	var model := _player.get_node(_player.root_node)
 	for track in animation.get_track_count():
@@ -259,7 +330,9 @@ func _limit_to_upper_body(node: AnimationNode) -> void:
 		if not skeleton is Skeleton3D or path.get_subname_count() == 0:
 			continue
 		var bone: int = skeleton.find_bone(path.get_subname(0))
-		var top: int = skeleton.find_bone(upper_body)
+		var top: int = skeleton.find_bone(top_name)
+		if bone == top and not with_top:
+			continue
 		while bone != -1 and bone != top:
 			bone = skeleton.get_bone_parent(bone)
 		if bone != -1:

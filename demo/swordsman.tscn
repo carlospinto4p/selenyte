@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://addons/selenyte/combat/enemy.tscn" id="enemy"]
+[ext_resource type="Resource" path="res://addons/selenyte/items/sword.tres" id="sword"]
+
+[node name="Swordsman" instance=ExtResource("enemy")]
+attack_distance = 1.6
+color = Color(0.45, 0.15, 0.6, 1)
+
+[node name="Health" parent="."]
+maximum = 6
+
+[node name="Inventory" parent="."]
+held = ExtResource("sword")

@@ -3,11 +3,15 @@ extends Node
 ## A blow at whoever is in front of the character it is a child of.
 ##
 ## It hits every character of another team within reach, and turns to the nearest
-## one first.
+## one first. A weapon in the character's hand brings its own numbers, and with one
+## that has a dive, an attack in the air strikes everyone around where it lands.
 
 ## The warning before the blow starts. Not sent without a `windup`.
 signal wound_up
 signal swung
+## An attack in the air starts, and lands.
+signal dived
+signal dive_landed
 signal hit(target: ThirdPersonCharacter)
 
 @export_range(0, 100, 1, "or_greater") var damage := 1
@@ -24,15 +28,22 @@ signal hit(target: ThirdPersonCharacter)
 @export_range(0.0, 3.0, 0.01, "suffix:s") var contact := 0.08
 @export_range(0.0, 5.0, 0.05, "suffix:s") var recovery := 0.35
 
+## A dive hangs in the air for this long, in seconds, then falls this fast, in m/s.
+const DIVE_PAUSE := 0.2
+const DIVE_SPEED := 16.0
+
 enum Step {
 	READY,
 	WINDUP,
 	SWING,
+	DIVE,
 	RECOVERY,
 }
 
 var _step := Step.READY
 var _left := 0.0
+# What this blow is made with. Null for bare hands.
+var _weapon: Weapon
 
 @onready var _character: ThirdPersonCharacter = get_parent()
 
@@ -41,20 +52,28 @@ func _physics_process(delta: float) -> void:
 	if _step == Step.READY:
 		return
 	_left -= delta
+	if _step == Step.DIVE:
+		_dive()
+		return
 	if _left > 0.0:
 		return
 	match _step:
 		Step.WINDUP:
 			_swing()
 		Step.SWING:
-			_strike()
-			_go(Step.RECOVERY, recovery)
+			_strike(_weapon.damage if _weapon else damage, _weapon.reach if _weapon else reach, arc)
+			_recover()
 		Step.RECOVERY:
 			_step = Step.READY
 
 
 func start() -> void:
 	if _step != Step.READY:
+		return
+	_weapon = _character.inventory.held if _character.inventory else null
+	if _weapon and _weapon.dive_damage and not _character.is_on_floor():
+		_go(Step.DIVE, DIVE_PAUSE)
+		dived.emit()
 		return
 	var near := _targets(aim_distance, PI)
 	if near:
@@ -68,24 +87,44 @@ func start() -> void:
 
 ## Stops a blow that has not hit yet, such as when the character is hit first.
 func cancel() -> void:
-	if _step in [Step.WINDUP, Step.SWING]:
-		_go(Step.RECOVERY, recovery)
+	if _step in [Step.WINDUP, Step.SWING, Step.DIVE]:
+		_recover()
 
 
 func is_busy() -> bool:
 	return _step != Step.READY
 
 
+func is_diving() -> bool:
+	return _step == Step.DIVE
+
+
 func _swing() -> void:
-	_go(Step.SWING, contact)
+	_go(Step.SWING, _weapon.contact if _weapon else contact)
 	swung.emit()
 
 
-func _strike() -> void:
-	for target in _targets(reach, arc):
+func _dive() -> void:
+	if _character.is_on_floor():
+		_strike(_weapon.dive_damage, _weapon.dive_reach, TAU)
+		_recover()
+		dive_landed.emit()
+	elif _left > 0.0:
+		# It hangs, so that a dive is not a way to jump higher.
+		_character.velocity.y = minf(_character.velocity.y, 0.5)
+	else:
+		_character.velocity.y = -DIVE_SPEED
+
+
+func _recover() -> void:
+	_go(Step.RECOVERY, _weapon.recovery if _weapon else recovery)
+
+
+func _strike(amount: int, distance: float, width: float) -> void:
+	for target in _targets(distance, width):
 		var way := target.global_position - _character.global_position
 		way.y = 0.0
-		if target.be_hit(damage, way.normalized() * push):
+		if target.be_hit(amount, way.normalized() * push):
 			hit.emit(target)
 
 
