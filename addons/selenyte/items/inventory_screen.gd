@@ -69,8 +69,7 @@ func open() -> void:
 	_click.play()
 	_news_left = 0.0
 	_news.hide()
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	GamePause.start(get_tree())
 	_screen.show()
 	_fill()
 
@@ -78,12 +77,7 @@ func open() -> void:
 func close() -> void:
 	_click.play()
 	_screen.hide()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	# What closes it would also act in the game in this tick, such as B for a roll.
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	if not is_open():
-		get_tree().paused = false
+	GamePause.stop(get_tree())
 
 
 func _show_news(item: Item) -> void:

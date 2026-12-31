@@ -1,0 +1,106 @@
+class_name Experience
+extends Node
+## The experience of the character it is a child of. It grows with each enemy the
+## character defeats, and each new level gives one upgrade to choose.
+##
+## Name it `Experience`: the character saves it with its own state.
+
+signal changed
+signal levelled_up
+
+## What the player can choose from.
+@export var upgrades: Array[Upgrade]
+## The points from level 1 to 2, and how many more each next level needs.
+@export_range(1, 1000, 1, "or_greater") var first_step := 20
+@export_range(0, 1000, 1, "or_greater") var step_growth := 10
+
+var level := 1
+## Since the last level.
+var points := 0
+## Upgrades still to choose.
+var choices := 0
+
+# How often each was chosen, and the values before any.
+var _chosen: Dictionary[Upgrade, int] = { }
+var _base: Dictionary[Upgrade, float] = { }
+var _counted := { }
+
+@onready var _character: ThirdPersonCharacter = get_parent()
+
+
+func _ready() -> void:
+	await _character.ready
+	for upgrade in upgrades:
+		_base[upgrade] = _character.get_node(upgrade.node).get(upgrade.property)
+	_character.attack.hit.connect(_on_hit)
+
+
+func step() -> int:
+	return first_step + (level - 1) * step_growth
+
+
+func gain(amount: int) -> void:
+	points += amount
+	while points >= step():
+		points -= step()
+		level += 1
+		choices += 1
+		levelled_up.emit()
+	changed.emit()
+
+
+## Uses one choice. It also gives all the health back.
+func choose(upgrade: Upgrade) -> void:
+	if choices == 0:
+		return
+	choices -= 1
+	_chosen[upgrade] = _chosen.get(upgrade, 0) + 1
+	_apply()
+	_character.health.refill()
+	changed.emit()
+
+
+func save_state() -> Dictionary:
+	var chosen := { }
+	for upgrade in _chosen:
+		chosen[upgrade.resource_path] = _chosen[upgrade]
+	return { "level": level, "points": points, "choices": choices, "chosen": chosen }
+
+
+## An empty state is a character that has just started.
+func load_state(state: Dictionary) -> void:
+	level = state.get("level", 1)
+	points = state.get("points", 0)
+	choices = state.get("choices", 0)
+	_chosen.clear()
+	_counted.clear()
+	for upgrade in upgrades:
+		var count: int = state.get("chosen", { }).get(upgrade.resource_path, 0)
+		if count:
+			_chosen[upgrade] = count
+	_apply()
+	changed.emit()
+
+
+func _apply() -> void:
+	for upgrade in _base:
+		var count: int = _chosen.get(upgrade, 0)
+		var value := _base[upgrade] + upgrade.amount * count
+		_character.get_node(upgrade.node).set(upgrade.property, value)
+
+
+## One that falls to its death after a hit counts too.
+func _on_hit(target: ThirdPersonCharacter) -> void:
+	var enemy := target as Enemy
+	if enemy == null:
+		return
+	if enemy.health.is_dead():
+		_count(enemy)
+	elif not enemy.health.died.is_connected(_count):
+		enemy.health.died.connect(_count.bind(enemy), CONNECT_ONE_SHOT)
+
+
+func _count(enemy: Enemy) -> void:
+	if not _counted.has(enemy):
+		_counted[enemy] = true
+		gain(enemy.experience_given)

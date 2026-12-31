@@ -1,0 +1,42 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://addons/selenyte/progress/upgrade_screen.gd" id="script"]
+[ext_resource type="Theme" path="res://addons/selenyte/menu/theme.tres" id="theme"]
+[ext_resource type="AudioStream" path="res://addons/selenyte/sounds/click.wav" id="click"]
+[ext_resource type="AudioStream" path="res://addons/selenyte/sounds/level_up.wav" id="level_up"]
+
+[node name="UpgradeScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 5
+script = ExtResource("script")
+
+[node name="Click" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("click")
+
+[node name="LevelUp" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("level_up")
+
+[node name="Screen" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("theme")
+
+[node name="Shade" type="ColorRect" parent="Screen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.05, 0.05, 0.12, 0.6)
+
+[node name="Middle" type="CenterContainer" parent="Screen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Cards" type="HBoxContainer" parent="Screen/Middle"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 24

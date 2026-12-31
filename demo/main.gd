@@ -1,9 +1,9 @@
 extends Node3D
-## A small game of two levels: in each, collect every crystal, then reach the exit
+## A small game of three levels: in each, collect every crystal, then reach the exit
 ## before time runs out, past the enemies.
 ##
-## The time starts with the first step. The game is saved at the start of the second
-## level and at each checkpoint.
+## The time starts with the first step. The game is saved at the start of each level
+## after the first, and at each checkpoint.
 
 enum State {
 	READY,
@@ -50,7 +50,6 @@ func _ready() -> void:
 		func() -> void:
 			_go_back_to(SaveGame.read()),
 	)
-	_fill_row(_hearts, _character.health.maximum, 40.0)
 	_character.health.changed.connect(_show_progress)
 	_character.health.died.connect(_lose_the_fight)
 	add_to_group(SaveGame.GROUP)
@@ -238,5 +237,6 @@ func _show_progress() -> void:
 	_time.text = "%.1f" % time_left
 	_time.modulate = Color.ORANGE_RED if time_left < 10.0 else Color.WHITE
 	_light_row(_icons, _crystals.size() - crystals_left())
+	_fill_row(_hearts, _character.health.maximum, 40.0)
 	_light_row(_hearts, _character.health.current)
 	(_exit.get_node("Light") as Node3D).visible = crystals_left() == 0

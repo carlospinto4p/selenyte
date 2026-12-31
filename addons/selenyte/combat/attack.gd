@@ -15,6 +15,8 @@ signal dive_landed
 signal hit(target: ThirdPersonCharacter)
 
 @export_range(0, 100, 1, "or_greater") var damage := 1
+## Added to every blow, with a weapon too.
+@export_range(0, 100, 1, "or_greater") var strength := 0
 @export_range(0.1, 10.0, 0.05, "or_greater", "suffix:m") var reach := 1.5
 ## How wide in front of it the blow hits.
 @export_range(0.0, 360.0, 1.0, "radians_as_degrees") var arc := deg_to_rad(110.0)
@@ -124,7 +126,7 @@ func _strike(amount: int, distance: float, width: float) -> void:
 	for target in _targets(distance, width):
 		var way := target.global_position - _character.global_position
 		way.y = 0.0
-		if target.be_hit(amount, way.normalized() * push):
+		if target.be_hit(amount + strength, way.normalized() * push):
 			hit.emit(target)
 
 

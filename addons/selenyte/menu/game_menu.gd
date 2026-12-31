@@ -91,12 +91,7 @@ func show_end(result: String) -> void:
 func close() -> void:
 	_started = true
 	hide()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	# What closes it would also act in the game in this tick, such as B for a roll.
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	if not visible:
-		get_tree().paused = false
+	GamePause.stop(get_tree())
 
 
 func restart() -> void:
@@ -109,8 +104,7 @@ func restart() -> void:
 func _show(title: String, play: String) -> void:
 	_title.text = title
 	_play.text = play
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	GamePause.start(get_tree())
 	show()
 	_play.grab_focus()
 

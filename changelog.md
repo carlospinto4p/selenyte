@@ -1,6 +1,17 @@
 ## Changelog - selenyte
 
 
+### v0.15.0 - 31st December 2026
+
+- Added `Experience`: a character that defeats enemies gets to a new level, and the
+  player chooses an upgrade. Health, strength and speed come with it, and a game can
+  add its own `Upgrade`. All of it is kept in the saved game.
+- Added a screen to choose an upgrade, and a star and a bar for the level.
+- `Attack.strength` adds to every blow, and `Enemy.experience_given` is what
+  defeating one gives.
+- The demo has a third level, over lava.
+
+
 ### v0.14.0 - 31st December 2026
 
 - Added an inventory: `Pickup`, `Item`, `Weapon`, and a screen that Tab or Y opens. It

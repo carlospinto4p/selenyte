@@ -31,7 +31,7 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | Path | Holds |
 |------|-------|
 | `main.tscn` | The first scene: a floor, the character, its camera and the menu. |
-| `addons/selenyte/` | The character, camera, controls, enemies, items, doors, platforms, saving, sounds, menu, tests and Blender import. |
+| `addons/selenyte/` | The character, camera, controls, enemies, items, experience, doors, platforms, saving, sounds, menu, tests and Blender import. |
 | `addons/selenyte/character/mannequin.glb` | The figure. Its other animations, such as `Dance` and `Swim_Fwd`, are free to use. |
 | `tests/run.gd` | The tests that need no window. |
 | `tests/window.gd` | Pictures and speed. |

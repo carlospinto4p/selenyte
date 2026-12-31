@@ -49,6 +49,7 @@ var _roll_way := Vector3.ZERO
 @onready var attack: Attack = $Attack
 ## Null for a character that has no such node.
 @onready var inventory: Inventory = get_node_or_null("Inventory")
+@onready var experience: Experience = get_node_or_null("Experience")
 @onready var _layer := collision_layer
 
 
@@ -135,10 +136,16 @@ func revive() -> void:
 
 
 func save_state() -> Dictionary:
-	return { "place": global_transform, "health": health.current }
+	var state := { "place": global_transform, "health": health.current }
+	if experience:
+		state["experience"] = experience.save_state()
+	return state
 
 
 func load_state(state: Dictionary) -> void:
+	# First, since it can raise the most health it can have.
+	if experience:
+		experience.load_state(state.get("experience", { }))
 	revive()
 	global_transform = state.place
 	velocity = Vector3.ZERO

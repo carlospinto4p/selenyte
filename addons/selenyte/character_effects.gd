@@ -19,6 +19,8 @@ func _ready() -> void:
 	_character.rolled.connect(_raise_dust)
 	_character.attack.hit.connect(_shake.bind(hit_shake).unbind(1))
 	_character.attack.dive_landed.connect(_slam)
+	if _character.experience:
+		_character.experience.levelled_up.connect(_shine)
 	_character.health.hurt.connect(_get_hurt)
 	_character.health.died.connect(_get_hurt)
 
@@ -30,6 +32,11 @@ func _raise_dust() -> void:
 func _slam() -> void:
 	Burst.at(_character.get_parent(), _character.global_position, dust, 36, 6.0)
 	_shake(hurt_shake)
+
+
+func _shine() -> void:
+	var middle := _character.global_position + Vector3.UP
+	Burst.at(_character.get_parent(), middle, Color(1.0, 0.82, 0.3), 40, 6.0)
 
 
 func _get_hurt() -> void:

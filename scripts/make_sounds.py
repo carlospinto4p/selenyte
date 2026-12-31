@@ -140,6 +140,7 @@ save(
         (0, 0.25, tone(1900, 1850, 0.5, 9, BELL)),
     ),
 )
+save(SHARED + "level_up.wav", 0.45, notes((523, 659, 784, 1047), 0.08, 0.9, 4))
 save(SHARED + "click.wav", 0.3, tone(900, 700, 0.05, 70))
 
 DEMO = "demo/sounds/"

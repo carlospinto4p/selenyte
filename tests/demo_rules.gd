@@ -1,0 +1,140 @@
+extends "res://tests/demo_player.gd"
+## How the demo is lost, started again and continued:
+##   godot --headless --fixed-fps 60 --path . --script res://tests/demo_rules.gd
+## In a window, with `run_in_window.sh`, it also saves pictures.
+
+
+func test_exit_needs_every_crystal() -> void:
+	var game := await _open_game()
+	game.get_node("Character").position = Vector3(29.0, 1.0, 1.0)
+	await _run_to(game, Vector3(29.0, 1.0, -2.0))
+	check(game.state == game.State.PLAYING, "the exit does nothing with crystals left")
+	await close_scene(game)
+
+
+func test_time_runs_out() -> void:
+	var game := await _open_game()
+	await ticks(60)
+	check(game.time_left == game.get_node("Level").time_limit, "the time waits for the first step")
+	await _run_to(game, Vector3(0.0, 0.0, 0.0))
+	game.time_left = 10.1
+	check(await hears(game.get_node("Sounds/Tick"), 10), "the last seconds tick")
+	game.time_left = 0.5
+	await ticks(40)
+	check(game.state == game.State.LOST, "no time left loses the game")
+	check(game.get_node("Sounds/Lose").playing, "with its sound")
+	var character: ThirdPersonCharacter = game.get_node("Character")
+	var place := character.position
+	press_key(KEY_W, true)
+	await ticks(20)
+	press_key(KEY_W, false)
+	check(character.position.is_equal_approx(place), "and the character stops")
+	await _picture("lost")
+	press_button(JOY_BUTTON_A, true)
+	await ticks(1)
+	press_button(JOY_BUTTON_A, false)
+	await ticks(5)
+	check(game.state == game.State.READY, "A on the gamepad chooses Play again")
+	await close_scene(game)
+
+
+func test_a_fall_goes_back_to_the_start() -> void:
+	var game := await _open_game()
+	await _run_to(game, Vector3(3.0, 0.0, -3.0))
+	var character: ThirdPersonCharacter = game.get_node("Character")
+	character.position = Vector3(0.0, 0.0, 9.0)
+	await ticks(120)
+	check(character.position.distance_to(Vector3(0.0, 0.0, 3.0)) < 0.1, "it is at the start")
+	check(game.crystals_left() == 5, "with the crystal it had")
+	check(game.state == game.State.PLAYING, "and the game goes on")
+	await close_scene(game)
+
+
+func test_goes_on_from_a_checkpoint() -> void:
+	var game := await _open_game()
+	var character: ThirdPersonCharacter = game.get_node("Character")
+	await _run_to(game, Vector3(3.0, 0.0, -3.0))
+	character.health.take(2)
+	character.position = Vector3(1.5, 2.8, -15.0)
+	await ticks(5)
+	var time: float = game.time_left
+	check(character.health.current == 5, "a checkpoint gives the health back")
+	await ticks(30)
+	await _picture("saved")
+	character.position = Vector3(0.0, 0.0, 9.0)
+	await ticks(120)
+	check(character.position.distance_to(Vector3(1.5, 2.7, -15.0)) < 0.2, "a fall ends there")
+	game.time_left = 0.1
+	await ticks(10)
+	await _picture("try_again")
+	await tap_key(KEY_ENTER)
+	check(absf(game.time_left - time) < 0.2, "Try again has the time of the checkpoint")
+	check(game.crystals_left() == 5 and character.health.current == 5, "and its crystal")
+	await close_scene(game)
+
+	game = await open_scene(DEMO)
+	await _picture("continue")
+	await tap_key(KEY_ENTER)
+	await ticks(5)
+	check(game.crystals_left() == 5, "Continue brings it back another day")
+	character = game.get_node("Character")
+	check(character.position.distance_to(Vector3(1.5, 2.7, -15.0)) < 0.2, "at the checkpoint")
+	await close_scene(game)
+
+	game = await open_scene(DEMO)
+	await tap_key(KEY_DOWN)
+	await tap_key(KEY_ENTER)
+	await ticks(5)
+	check(game.crystals_left() == 6 and not SaveGame.exists(), "New game forgets it")
+	await close_scene(game)
+
+
+func test_goes_on_in_the_second_level() -> void:
+	var game := await _open_game()
+	var character: ThirdPersonCharacter = game.get_node("Character")
+	character.inventory.add(load("res://addons/selenyte/items/sword.tres"))
+	game._start_level(1)
+	SaveGame.write(game._level_start)
+	await ticks(5)
+	await _run_to(game, Vector3(3.0, 0.0, -2.0))
+	check(game.crystals_left() == 4, "a crystal is taken")
+	await tap_key(KEY_R)
+	await ticks(5)
+	check(game.crystals_left() == 5, "Restart starts this level again")
+	check(character.inventory.held != null, "with what the player brought")
+	character.position = Vector3(2.0, 0.1, -18.5)
+	await ticks(5)
+	await close_scene(game)
+
+	game = await open_scene(DEMO)
+	await tap_key(KEY_ENTER)
+	await ticks(5)
+	character = game.get_node("Character")
+	check(game.crystals_left() == 5 and game._index == 1, "Continue is in the second level")
+	check(character.position.distance_to(Vector3(2.0, 0.0, -18.5)) < 0.2, "at its checkpoint")
+	check(character.inventory.held != null, "with the sword")
+	await tap_key(KEY_R)
+	await ticks(5)
+	check(character.position.distance_to(Vector3(0.0, 0.0, 3.0)) < 0.1, "and Restart its start")
+	check(game._index == 1 and not game.get_node("Level/CheckpointArena").is_up, "with no flag up")
+	await close_scene(game)
+
+
+func test_losing_the_fight() -> void:
+	var game := await _open_game(true)
+	var character: ThirdPersonCharacter = game.get_node("Character")
+	character.position = Vector3(-3.0, 0.0, -2.0)
+	for tick in 1200:
+		await ticks(1)
+		if character.health.is_dead():
+			break
+	check(character.health.is_dead(), "an enemy defeats who does nothing")
+	check(not game.get_node("Menu").visible, "the fall is seen first")
+	await ticks(60)
+	await _picture("defeated")
+	await ticks(60)
+	check(game.get_node("Menu").visible, "then the end is shown")
+	await tap_key(KEY_ENTER)
+	await ticks(5)
+	check(character.health.current == 5, "and a new game gives all the health back")
+	await close_scene(game)

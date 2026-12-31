@@ -1,0 +1,337 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="PackedScene" path="res://demo/crystal.tscn" id="crystal"]
+[ext_resource type="Script" path="res://addons/selenyte/world/moving_platform.gd" id="platform"]
+[ext_resource type="Script" path="res://addons/selenyte/world/door.gd" id="door"]
+[ext_resource type="Script" path="res://addons/selenyte/world/floor_switch.gd" id="switch"]
+[ext_resource type="Script" path="res://addons/selenyte/world/checkpoint.gd" id="checkpoint"]
+[ext_resource type="Script" path="res://addons/selenyte/world/walk_map.gd" id="walk_map"]
+[ext_resource type="PackedScene" path="res://addons/selenyte/combat/enemy.tscn" id="enemy"]
+[ext_resource type="PackedScene" path="res://demo/exit.tscn" id="exit"]
+[ext_resource type="Script" path="res://demo/levels/level.gd" id="level"]
+[ext_resource type="Script" path="res://addons/selenyte/items/pickup.gd" id="pickup"]
+[ext_resource type="Resource" path="res://addons/selenyte/items/potion.tres" id="potion"]
+[ext_resource type="PackedScene" path="res://demo/swordsman.tscn" id="swordsman"]
+
+[sub_resource type="ProceduralSkyMaterial" id="red_sky"]
+sky_top_color = Color(0.1, 0.03, 0.08, 1)
+sky_horizon_color = Color(0.75, 0.25, 0.12, 1)
+ground_bottom_color = Color(0.5, 0.12, 0.04, 1)
+ground_horizon_color = Color(0.75, 0.25, 0.12, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("red_sky")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.9, 0.6, 0.55, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="ash"]
+albedo_color = Color(0.34, 0.3, 0.34, 1)
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.55, 0.46, 0.44, 1)
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.75, 0.55, 0.3, 1)
+
+[sub_resource type="StandardMaterial3D" id="lamp"]
+albedo_color = Color(1, 0.75, 0.4, 1)
+emission_enabled = true
+emission = Color(1, 0.6, 0.2, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="SphereMesh" id="lamp_mesh"]
+material = SubResource("lamp")
+radius = 0.25
+height = 0.5
+
+[sub_resource type="Gradient" id="lava_colors"]
+offsets = PackedFloat32Array(0, 0.12, 0.3, 1)
+colors = PackedColorArray(1, 0.62, 0.15, 1, 0.8, 0.22, 0.04, 1, 0.26, 0.06, 0.04, 1, 0.12, 0.04, 0.05, 1)
+
+[sub_resource type="FastNoiseLite" id="lava_noise"]
+noise_type = 2
+frequency = 0.02
+cellular_return_type = 3
+
+[sub_resource type="NoiseTexture2D" id="lava_picture"]
+seamless = true
+noise = SubResource("lava_noise")
+color_ramp = SubResource("lava_colors")
+
+[sub_resource type="StandardMaterial3D" id="lava"]
+shading_mode = 0
+albedo_texture = SubResource("lava_picture")
+uv1_scale = Vector3(12, 12, 12)
+
+[sub_resource type="PlaneMesh" id="lava_mesh"]
+material = SubResource("lava")
+size = Vector2(400, 400)
+
+[node name="Level" type="Node3D"]
+script = ExtResource("level")
+time_limit = 150.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-40, 40, 0)
+light_color = Color(1, 0.72, 0.5, 1)
+light_energy = 0.9
+shadow_enabled = true
+
+[node name="Lava" type="MeshInstance3D" parent="."]
+position = Vector3(0, -9, -25)
+cast_shadow = 0
+mesh = SubResource("lava_mesh")
+
+[node name="Entrance" type="Marker3D" parent="."]
+position = Vector3(0, 0, 2)
+
+[node name="Start" type="CSGBox3D" parent="."]
+position = Vector3(0, -0.5, 0)
+use_collision = true
+size = Vector3(8, 1, 8)
+material = SubResource("ash")
+
+[node name="Raft" type="AnimatableBody3D" parent="."]
+position = Vector3(0, -0.25, -5.6)
+script = ExtResource("platform")
+material = SubResource("wood")
+travel = Vector3(0, 0, -6)
+travel_time = 2.5
+
+[node name="Yard" type="CSGBox3D" parent="."]
+position = Vector3(0, -0.5, -19.2)
+use_collision = true
+size = Vector3(14, 1, 12)
+material = SubResource("ash")
+
+[node name="RuinLeft" type="CSGBox3D" parent="."]
+position = Vector3(-3.5, 1, -17.5)
+use_collision = true
+size = Vector3(3, 2, 0.8)
+material = SubResource("stone")
+
+[node name="RuinRight" type="CSGBox3D" parent="."]
+position = Vector3(4, 0.75, -21.5)
+use_collision = true
+size = Vector3(0.8, 1.5, 3)
+material = SubResource("stone")
+
+[node name="Ramp" type="CSGBox3D" parent="."]
+position = Vector3(0, 0.898, -29.13)
+rotation_degrees = Vector3(20, 0, 0)
+use_collision = true
+size = Vector3(4, 1, 8)
+material = SubResource("stone")
+
+[node name="Court" type="CSGBox3D" parent="."]
+position = Vector3(0, 2.236, -38.7)
+use_collision = true
+size = Vector3(12, 1, 12)
+material = SubResource("ash")
+
+[node name="Column" type="CSGBox3D" parent="."]
+position = Vector3(-2.8, 4.236, -36.5)
+use_collision = true
+size = Vector3(1, 3, 1)
+material = SubResource("stone")
+
+[node name="ColumnBroken" type="CSGBox3D" parent="."]
+position = Vector3(2.8, 3.486, -41)
+use_collision = true
+size = Vector3(1, 1.5, 1)
+material = SubResource("stone")
+
+[node name="Step1" type="CSGBox3D" parent="."]
+position = Vector3(9, 2.9, -36)
+use_collision = true
+size = Vector3(3, 1, 3)
+material = SubResource("stone")
+
+[node name="Step2" type="CSGBox3D" parent="."]
+position = Vector3(9, 3.7, -41.5)
+use_collision = true
+size = Vector3(3, 1, 3)
+material = SubResource("stone")
+
+[node name="Platform" type="AnimatableBody3D" parent="."]
+position = Vector3(-7.65, 2.486, -38.7)
+script = ExtResource("platform")
+material = SubResource("wood")
+travel = Vector3(0, 3, 0)
+travel_time = 2.0
+
+[node name="Tower" type="CSGBox3D" parent="."]
+position = Vector3(-12.3, 5.236, -38.7)
+use_collision = true
+size = Vector3(6, 1, 6)
+material = SubResource("stone")
+
+[node name="End" type="CSGBox3D" parent="."]
+position = Vector3(0, 2.236, -48.7)
+use_collision = true
+size = Vector3(8, 1, 8)
+material = SubResource("ash")
+
+[node name="GateLeft" type="CSGBox3D" parent="."]
+position = Vector3(-2.6, 4.236, -45.5)
+use_collision = true
+size = Vector3(2.8, 3, 0.6)
+material = SubResource("stone")
+
+[node name="GateRight" type="CSGBox3D" parent="."]
+position = Vector3(2.6, 4.236, -45.5)
+use_collision = true
+size = Vector3(2.8, 3, 0.6)
+material = SubResource("stone")
+
+[node name="WalkMap" type="NavigationRegion3D" parent="."]
+script = ExtResource("walk_map")
+
+[node name="SwitchSteps" type="Area3D" parent="."]
+position = Vector3(9, 4.2, -41.5)
+script = ExtResource("switch")
+
+[node name="SwitchTower" type="Area3D" parent="."]
+position = Vector3(-13.8, 5.736, -38.7)
+script = ExtResource("switch")
+
+[node name="Door" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("switches")]
+position = Vector3(0, 4.236, -45.5)
+script = ExtResource("door")
+switches = [NodePath("../SwitchSteps"), NodePath("../SwitchTower")]
+size = Vector3(2.4, 3, 0.4)
+material = SubResource("wood")
+travel = Vector3(0, 2.9, 0)
+
+[node name="CheckpointYard" type="Area3D" parent="."]
+position = Vector3(2, 0, -14.7)
+script = ExtResource("checkpoint")
+
+[node name="CheckpointCourt" type="Area3D" parent="."]
+position = Vector3(2, 2.736, -34)
+script = ExtResource("checkpoint")
+
+[node name="Crystals" type="Node3D" parent="."]
+
+[node name="Raft" parent="Crystals" instance=ExtResource("crystal")]
+position = Vector3(0, 1, -8.6)
+
+[node name="Yard" parent="Crystals" instance=ExtResource("crystal")]
+position = Vector3(-5.5, 1, -23.5)
+
+[node name="Court" parent="Crystals" instance=ExtResource("crystal")]
+position = Vector3(4.5, 3.736, -43)
+
+[node name="Step1" parent="Crystals" instance=ExtResource("crystal")]
+position = Vector3(9, 4.4, -36)
+
+[node name="Step2" parent="Crystals" instance=ExtResource("crystal")]
+position = Vector3(9, 5.2, -42.3)
+
+[node name="Tower" parent="Crystals" instance=ExtResource("crystal")]
+position = Vector3(-12.3, 6.736, -40.7)
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="YardLeft" parent="Enemies" instance=ExtResource("enemy")]
+position = Vector3(-4.5, 0, -20.5)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="YardRight" parent="Enemies" instance=ExtResource("enemy")]
+position = Vector3(2, 0, -22.5)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Court" parent="Enemies" instance=ExtResource("swordsman")]
+position = Vector3(0, 2.736, -41)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Tower" parent="Enemies" instance=ExtResource("swordsman")]
+position = Vector3(-12.3, 5.736, -38)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="PotionYard" type="Area3D" parent="."]
+position = Vector3(5.8, 0, -24)
+script = ExtResource("pickup")
+item = ExtResource("potion")
+
+[node name="PotionCourt" type="Area3D" parent="."]
+position = Vector3(-4.8, 2.736, -43.5)
+script = ExtResource("pickup")
+item = ExtResource("potion")
+
+[node name="Exit" parent="." instance=ExtResource("exit")]
+position = Vector3(0, 3.936, -50.5)
+
+[node name="Pillar1" type="CSGBox3D" parent="."]
+position = Vector3(-6.4, 1.25, -13.8)
+use_collision = true
+size = Vector3(0.6, 2.5, 0.6)
+material = SubResource("stone")
+
+[node name="Lamp1" type="OmniLight3D" parent="."]
+position = Vector3(-6.4, 2.9, -13.8)
+light_color = Color(1, 0.6, 0.3, 1)
+light_energy = 2.5
+omni_range = 8.0
+
+[node name="Ball" type="MeshInstance3D" parent="Lamp1"]
+cast_shadow = 0
+mesh = SubResource("lamp_mesh")
+
+[node name="Pillar2" type="CSGBox3D" parent="."]
+position = Vector3(6.4, 1.25, -13.8)
+use_collision = true
+size = Vector3(0.6, 2.5, 0.6)
+material = SubResource("stone")
+
+[node name="Lamp2" type="OmniLight3D" parent="."]
+position = Vector3(6.4, 2.9, -13.8)
+light_color = Color(1, 0.6, 0.3, 1)
+light_energy = 2.5
+omni_range = 8.0
+
+[node name="Ball" type="MeshInstance3D" parent="Lamp2"]
+cast_shadow = 0
+mesh = SubResource("lamp_mesh")
+
+[node name="Pillar3" type="CSGBox3D" parent="."]
+position = Vector3(-5.4, 3.986, -33.3)
+use_collision = true
+size = Vector3(0.6, 2.5, 0.6)
+material = SubResource("stone")
+
+[node name="Lamp3" type="OmniLight3D" parent="."]
+position = Vector3(-5.4, 5.636, -33.3)
+light_color = Color(1, 0.6, 0.3, 1)
+light_energy = 2.5
+omni_range = 8.0
+
+[node name="Ball" type="MeshInstance3D" parent="Lamp3"]
+cast_shadow = 0
+mesh = SubResource("lamp_mesh")
+
+[node name="Pillar4" type="CSGBox3D" parent="."]
+position = Vector3(5.4, 3.986, -33.3)
+use_collision = true
+size = Vector3(0.6, 2.5, 0.6)
+material = SubResource("stone")
+
+[node name="Lamp4" type="OmniLight3D" parent="."]
+position = Vector3(5.4, 5.636, -33.3)
+light_color = Color(1, 0.6, 0.3, 1)
+light_energy = 2.5
+omni_range = 8.0
+
+[node name="Ball" type="MeshInstance3D" parent="Lamp4"]
+cast_shadow = 0
+mesh = SubResource("lamp_mesh")

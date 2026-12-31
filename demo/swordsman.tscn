@@ -5,6 +5,7 @@
 
 [node name="Swordsman" instance=ExtResource("enemy")]
 attack_distance = 1.6
+experience_given = 30
 color = Color(0.45, 0.15, 0.6, 1)
 
 [node name="Health" parent="."]

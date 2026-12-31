@@ -6,7 +6,7 @@ A shared base for 3D games, built as a layer on top of
 [Godot 4.8](https://godotengine.org/).
 
 It has just started. Today it holds a third-person character, a camera that
-follows it, enemies to fight, items to carry, sounds, a menu, and a small game to try them in.
+follows it, enemies to fight, items to carry, upgrades, sounds, a menu, and a small game to try them in.
 
 ## Try it
 
@@ -31,7 +31,7 @@ addons/selenyte/testing/run_in_window.sh res://tests/window.gd   # mouse, pictur
 | Items, in the demo | Tab | Y |
 | Menu | Escape | Start |
 
-The demo has two levels. In each, collect the crystals and reach the exit in time,
+The demo has three levels. In each, collect the crystals and reach the exit in time,
 past the enemies and a door. The flags save the game. R starts the level again.
 With the sword, an attack in the air strikes everyone around where you land.
 
@@ -124,6 +124,21 @@ also has its damage, its reach, its animations and its attack in the air.
 
 An enemy fights with the weapon in the `held` of its `Inventory` node, such as
 `demo/swordsman.tscn`.
+
+## Add experience and upgrades
+
+1. Add a node named `Experience` with the script `progress/experience.gd` under the
+   player's character, and fill its `upgrades`. `health.tres`, `strength.tres` and
+   `speed.tres` come with Selenyte, in `progress/`.
+2. Add `progress/upgrade_screen.tscn` after the menu and set its `experience`. It
+   opens after each new level.
+3. For the star and the bar, add a `Control` with the script
+   `progress/experience_bar.gd`, and set its `experience` too.
+
+An enemy gives its `experience_given` to the character that hits it, when it is
+defeated. For an upgrade of the game, make a new `Upgrade` resource: a picture, the
+value of the character it raises, such as `jump_height`, and by how much. It is saved
+with the character.
 
 ## Build a level
 

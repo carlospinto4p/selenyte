@@ -16,6 +16,8 @@ const PATH_TIME := 0.25
 @export_range(0.1, 10.0, 0.05, "suffix:m") var attack_distance := 1.2
 ## How long it lies on the ground before it is gone.
 @export_range(0.0, 20.0, 0.1, "suffix:s") var lie_time := 3.0
+## What defeating it gives to a character with an `Experience`.
+@export_range(0, 1000, 1, "or_greater") var experience_given := 10
 ## The colour of the first material of its model.
 @export var color := Color(0.75, 0.16, 0.14)
 
