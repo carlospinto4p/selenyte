@@ -27,6 +27,7 @@ static func add_missing() -> void:
 	_add("look_right", [_axis(JOY_AXIS_RIGHT_X, 1.0)])
 	_add("zoom_in", [_mouse(MOUSE_BUTTON_WHEEL_UP), _button(JOY_BUTTON_DPAD_UP)])
 	_add("zoom_out", [_mouse(MOUSE_BUTTON_WHEEL_DOWN), _button(JOY_BUTTON_DPAD_DOWN)])
+	_add("reset_camera", [_key(KEY_C), _button(JOY_BUTTON_RIGHT_STICK)])
 	_add_to_menus("ui_accept", [_button(JOY_BUTTON_A)])
 	_add_to_menus("ui_cancel", [_button(JOY_BUTTON_B)])
 	_add_to_menus("ui_up", [_button(JOY_BUTTON_DPAD_UP), _axis(JOY_AXIS_LEFT_Y, -1.0)])

@@ -25,6 +25,7 @@ addons/selenyte/testing/run_in_window.sh res://tests/window.gd   # mouse, pictur
 | Move | WASD | Left stick |
 | Look | Mouse | Right stick |
 | Zoom | Mouse wheel | Up and down on the cross |
+| Reset the camera | C | Press the right stick |
 | Run | Shift | Left shoulder button |
 | Jump | Space | Bottom button (A) |
 | Attack, in the demo | Left mouse button | X |

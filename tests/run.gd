@@ -166,6 +166,37 @@ func test_camera_zooms() -> void:
 	await close_scene(main)
 
 
+func test_camera_resets() -> void:
+	var main := await open_scene("res://tests/samples/playground.tscn")
+	var character: ThirdPersonCharacter = main.get_node("Character")
+	var camera: FollowCamera = main.get_node("Camera")
+	var pitch := camera.global_rotation.x
+	var distance := camera.distance
+	character.face(Vector3.RIGHT)
+	camera.turn(Vector2(2.5, 0.4))
+	camera.zoom(3.0)
+	await ticks(5)
+	await tap_key(KEY_C)
+	await ticks(90)
+	var off := angle_difference(camera.global_rotation.y, character.global_rotation.y)
+	check(absf(off) < 0.01, "it is behind the character, not %.2f off" % off)
+	check(absf(camera.global_rotation.x - pitch) < 0.01, "with the tilt it had")
+	check(absf(_camera_distance(camera) - distance) < 0.05, "and as far as it was")
+
+	camera.turn(Vector2(2.0, 0.0))
+	press_button(JOY_BUTTON_RIGHT_STICK, true)
+	press_button(JOY_BUTTON_RIGHT_STICK, false)
+	await ticks(3)
+	camera.turn(Vector2(0.1, 0.0))
+	await ticks(1)
+	var stopped := camera.global_rotation.y
+	await ticks(30)
+	check(is_equal_approx(camera.global_rotation.y, stopped), "the player can stop it")
+	off = angle_difference(stopped, character.global_rotation.y)
+	check(absf(off) > 0.1 and absf(off) < 2.0, "on its way: %.2f" % off)
+	await close_scene(main)
+
+
 func test_camera_stops_at_its_pitch_limits() -> void:
 	var main := await open_scene("res://tests/samples/playground.tscn")
 	var camera: FollowCamera = main.get_node("Camera")

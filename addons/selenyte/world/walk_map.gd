@@ -8,6 +8,10 @@ extends NavigationRegion3D
 
 const GROUP := &"walk_maps"
 
+## Makes the map before the game goes on, not in the background. `PlayTest` turns it on, so
+## that a fight goes the same way on a busy computer.
+static var at_once := false
+
 ## The size of who walks. A wider one keeps further from walls and edges.
 @export_range(0.25, 3.0, 0.25, "suffix:m") var walker_radius := 0.5
 @export_range(0.25, 5.0, 0.25, "suffix:m") var walker_height := 2.0
@@ -46,7 +50,11 @@ func update() -> void:
 	for index in platforms.size():
 		platforms[index].collision_layer = layers[index]
 	is_current = true
-	NavigationServer3D.bake_from_source_geometry_data_async(map, solids, _use.bind(map))
+	if at_once:
+		NavigationServer3D.bake_from_source_geometry_data(map, solids)
+		_use(map)
+	else:
+		NavigationServer3D.bake_from_source_geometry_data_async(map, solids, _use.bind(map))
 
 
 ## If the level changed in the meantime, it looks again.

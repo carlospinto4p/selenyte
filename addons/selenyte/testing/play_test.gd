@@ -17,6 +17,7 @@ var _pauses := true
 
 func _initialize() -> void:
 	OS.add_logger(_errors)
+	WalkMap.at_once = true
 	# Its own file, so that a test neither reads nor changes the player's volume.
 	GameMenu.settings_path = "user://test_settings_%d.cfg" % OS.get_process_id()
 	SaveGame.path = "user://test_save_%d.dat" % OS.get_process_id()
@@ -80,13 +81,19 @@ func press_key(key: Key, pressed: bool) -> void:
 	Input.parse_input_event(event)
 
 
-## Waits like `ticks`, and says if the player sounds at any time in it.
+## Waits like `ticks`, and says if the player sounds at any time in it. Sounds play in real
+## time, so on a busy computer a short one can start and end within one tick.
 func hears(player: Node, count: int) -> bool:
+	var ended := [false]
+	var on_end := func() -> void:
+		ended[0] = true
+	player.finished.connect(on_end)
 	var heard := false
 	for tick in count:
 		await ticks(1)
 		heard = heard or player.playing
-	return heard
+	player.finished.disconnect(on_end)
+	return heard or ended[0]
 
 
 ## Presses a key and lets it go.

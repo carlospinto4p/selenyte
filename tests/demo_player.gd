@@ -60,13 +60,18 @@ func _wait_for(platform: MovingPlatform, amount: float) -> void:
 	check(false, "the platform never gets to %.0f" % amount)
 
 
-## Walks up to an enemy and hits it with the mouse button until it falls.
+## Walks up to an enemy and hits it with the mouse button until it falls. Another one that
+## comes near first is hit first.
 func _fight(game: Node, name: String) -> void:
 	var character: ThirdPersonCharacter = game.get_node("Character")
 	var camera: FollowCamera = game.get_node("Camera")
 	var enemy: Enemy = game.get_node("Level/Enemies/" + name)
 	for tick in 600:
 		var way := enemy.global_position - character.global_position
+		for other in character.opponents():
+			var other_way := other.global_position - character.global_position
+			if other_way.length() < minf(way.length(), 2.5):
+				way = other_way
 		way.y = 0.0
 		camera.turn(Vector2(angle_difference(atan2(-way.x, -way.z), camera.rotation.y), 0.0))
 		press_key(KEY_W, way.length() > 1.3)

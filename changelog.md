@@ -1,6 +1,14 @@
 ## Changelog - selenyte
 
 
+### v0.20.0 - 31st December 2026
+
+- C, or a press of the right stick, resets the camera: behind the character, with the
+  tilt and the zoom it started with. `FollowCamera.reset` does the same from a script.
+- Two tests could fail on a busy computer: one missed a short sound, and in the other the
+  enemies got their map late. `PlayTest.hears` and `WalkMap.at_once` fix them.
+
+
 ### v0.19.0 - 31st December 2026
 
 - The camera zooms with the mouse wheel, and with up and down on the gamepad's cross:

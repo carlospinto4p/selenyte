@@ -196,6 +196,7 @@ func _show_controls() -> void:
 	var mouse := InputEventMouseMotion.new()
 	_add_control("Look", ["look_up", "look_down", "look_left", "look_right"], [mouse])
 	_add_control("Zoom", ["zoom_in", "zoom_out"])
+	_add_control("Reset camera", ["reset_camera"])
 	_add_control("Run", ["run"])
 	_add_control("Jump", ["jump"])
 	for text in more_controls:

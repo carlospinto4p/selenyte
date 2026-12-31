@@ -4,7 +4,7 @@ extends Camera3D
 ##
 ## The mouse turns it while the mouse is captured, and the right stick always
 ## does. The angle it has in the scene is the angle it starts at. The mouse wheel, and
-## up and down on the gamepad's cross, zoom.
+## up and down on the gamepad's cross, zoom. C, or a press of the right stick, resets it.
 
 @export var target: Node3D
 ## The point it looks at, above the target's origin.
@@ -17,6 +17,8 @@ extends Camera3D
 @export_range(0.0, 1.0, 0.01, "radians_as_degrees") var mouse_speed := deg_to_rad(0.15)
 ## The angle for each second the stick is fully tilted.
 @export_range(0.0, 720.0, 1.0, "radians_as_degrees") var stick_speed := deg_to_rad(180.0)
+## How fast it goes back behind the target when the player resets it.
+@export_range(0.1, 50.0, 0.1) var reset_speed := 12.0
 @export_group("Zoom")
 ## How near and how far the player can bring it.
 @export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m") var nearest := 2.0
@@ -41,6 +43,10 @@ extends Camera3D
 var _yaw := 0.0
 var _pitch := 0.0
 var _distance := 0.0
+var _start_pitch := 0.0
+var _start_distance := 0.0
+var _resets := false
+var _reset_yaw := 0.0
 var _hides_target := false
 var _shaking := 0.0
 var _ball := SphereShape3D.new()
@@ -55,6 +61,8 @@ func _ready() -> void:
 	_yaw = global_rotation.y
 	_pitch = global_rotation.x
 	_distance = distance
+	_start_pitch = _pitch
+	_start_distance = distance
 	_probe.shape = _ball
 	# Behind the target from the start, also in a game that starts paused.
 	_process.call_deferred(0.0)
@@ -68,10 +76,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		zoom(-1.0)
 	elif event.is_action_pressed("zoom_out"):
 		zoom(1.0)
+	elif event.is_action_pressed("reset_camera"):
+		reset()
 
 
 func _process(delta: float) -> void:
 	turn(Input.get_vector("look_left", "look_right", "look_up", "look_down") * stick_speed * delta)
+	if _resets:
+		var part := 1.0 - exp(-reset_speed * delta)
+		_yaw = lerp_angle(_yaw, _reset_yaw, part)
+		_pitch = lerpf(_pitch, _start_pitch, part)
+		var left := Vector2(angle_difference(_yaw, _reset_yaw), _start_pitch - _pitch)
+		_resets = left.length() > 0.001
 	_shaking = move_toward(_shaking, 0.0, shake_recovery * delta)
 	h_offset = randf_range(-1.0, 1.0) * _shaking * shake_distance
 	v_offset = randf_range(-1.0, 1.0) * _shaking * shake_distance
@@ -95,8 +111,19 @@ func shake(amount: float) -> void:
 
 ## Turns by an angle in radians: right for positive x, down for positive y.
 func turn(angle: Vector2) -> void:
+	if angle:
+		_resets = false
 	_yaw = wrapf(_yaw - angle.x, -PI, PI)
 	_pitch = clampf(_pitch - angle.y, lowest_pitch, highest_pitch)
+
+
+## Swings back behind the target, with the tilt and the distance it started with. If the
+## player turns it meanwhile, it stops there.
+func reset() -> void:
+	distance = _start_distance
+	if is_instance_valid(target):
+		_reset_yaw = target.global_rotation.y
+		_resets = true
 
 
 ## Moves it away by some steps, or nearer by less than 0.

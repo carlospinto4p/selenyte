@@ -94,4 +94,4 @@ value = 0.8
 unique_name_in_owner = true
 columns = 3
 theme_override_constants/h_separation = 32
-theme_override_constants/v_separation = 12
+theme_override_constants/v_separation = 7
