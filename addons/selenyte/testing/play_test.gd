@@ -7,11 +7,13 @@ extends SceneTree
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/run.gd
 ## With one, that nobody sees: `run_in_window.sh`, next to this file.
 ##
-## To run only the tests with some text in their name, add `-- --only=<text>`.
+## To run only the tests with some text in their name, add `-- --only=<text>`. With
+## `-- --no-skips`, a test that calls `skip` fails.
 
 ## Where `save_picture` writes. `run_in_window.sh` sets it.
 const PICTURES_ARGUMENT := "--pictures="
 const ONLY_ARGUMENT := "--only="
+const NO_SKIPS_ARGUMENT := "--no-skips"
 ## Files of a test start with these, and one that was stopped leaves them. After this many
 ## seconds, no test still uses them.
 const FILES: Array[String] = ["test_settings_", "test_save_"]
@@ -20,6 +22,9 @@ const OLD_FILE := 3600
 var _failures := 0
 var _errors := ErrorCounter.new()
 var _pauses := true
+# The test that runs now, and those that left something out.
+var _test := ""
+var _skipped: Array[String] = []
 # Godot forgets a scene that nobody uses, and would load it again for each test.
 var _scenes: Dictionary[String, PackedScene] = { }
 
@@ -37,6 +42,7 @@ func _initialize() -> void:
 		var test: String = method.name
 		if test.begins_with("test_") and (only.is_empty() or only in test):
 			ran += 1
+			_test = test
 			await call(test)
 			SaveGame.erase()
 	check(ran > 0, "there is a test" + (" with %s in its name" % only if only else ""))
@@ -47,6 +53,8 @@ func _initialize() -> void:
 	for frame in 10:
 		OS.delay_msec(10)
 		await process_frame
+	if _skipped:
+		print("Skipped, whole or in part: %d of %d tests" % [_skipped.size(), ran])
 	var failures := _failures + _errors.count
 	print("FAILED: %d" % failures if failures else "All tests passed")
 	quit(1 if failures else 0)
@@ -63,6 +71,17 @@ func check(condition: bool, message: String) -> void:
 	if not condition:
 		_failures += 1
 		printerr("FAIL: " + message)
+
+
+## Says that this test leaves something out, such as for a file that is not here. It does not
+## end the test. Many times in one test count as one.
+func skip(reason: String) -> void:
+	if _test in _skipped:
+		return
+	_skipped.append(_test)
+	print("SKIPPED: %s: %s" % [_test, reason])
+	if NO_SKIPS_ARGUMENT in OS.get_cmdline_user_args():
+		check(false, "%s is skipped" % _test)
 
 
 func open_scene(path: String) -> Node:
@@ -138,6 +157,14 @@ func press_mouse(button: MouseButton, pressed: bool) -> void:
 	event.button_index = button
 	event.pressed = pressed
 	Input.parse_input_event(event)
+
+
+## Presses a mouse button and lets it go.
+func tap_mouse(button: MouseButton) -> void:
+	press_mouse(button, true)
+	await ticks(1)
+	press_mouse(button, false)
+	await ticks(1)
 
 
 func move_stick(axis: JoyAxis, value: float) -> void:

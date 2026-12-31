@@ -100,7 +100,8 @@ starts with `test_`. It can press keys and gamepad buttons, move the sticks and
 the mouse, save pictures and measure how long a frame takes. `tests/run.gd` and
 `tests/window.gd` are examples. `-- --only=<text>` at the end of the command runs only
 the tests with that text in their name. `try_picture` saves a picture only in a window,
-for a test that also runs without one.
+for a test that also runs without one. `skip` says that a test leaves something out, and
+the run says how many did. With `-- --no-skips`, those fail.
 
 The mouse and the pictures need a window. `run_in_window.sh` opens one that
 nobody sees. It needs Linux and [cage](https://github.com/cage-kiosk/cage).

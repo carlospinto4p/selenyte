@@ -456,5 +456,5 @@ func _add_boss(place: Vector3) -> Boss:
 func _balls() -> Array[Node]:
 	return get_nodes_in_group(Fireball.GROUP).filter(
 		func(ball: Fireball) -> bool:
-			return ball._left > 0.0 and not ball.is_queued_for_deletion(),
+			return ball.is_flying() and not ball.is_queued_for_deletion(),
 	)

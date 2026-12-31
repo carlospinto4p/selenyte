@@ -105,10 +105,10 @@ func _fight_boss(game: Node) -> void:
 		var far := way.length()
 		camera.turn(Vector2(angle_difference(atan2(-way.x, -way.z), camera.rotation.y), 0.0))
 		var danger := boss.attack.is_diving() and far < 4.0
-		if boss.attack._step == Attack.Step.WINDUP and boss.attack._left < 0.15 and far < 3.2:
+		if boss.attack.is_winding_up() and boss.attack.windup_left() < 0.15 and far < 3.2:
 			danger = true
 		for ball: Fireball in get_nodes_in_group(Fireball.GROUP):
-			if ball._caster == boss and ball._left > 0.0:
+			if ball.caster == boss and ball.is_flying():
 				danger = danger or ball.global_position.distance_to(character.middle()) < 3.0
 		press_key(KEY_W, far > 1.6)
 		press_key(KEY_E, far > 4.0 and tick % 4 < 2)

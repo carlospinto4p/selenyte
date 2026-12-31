@@ -155,6 +155,16 @@ func test_the_fingers_close_around_the_handle() -> void:
 	await close_scene(_main)
 
 
+func test_a_weapon_in_the_hand_moves_with_the_grip() -> void:
+	await _open()
+	_player.inventory.add(_sword)
+	var held: HeldWeapon = _player.get_node("HeldWeapon")
+	held.grip.origin += Vector3(0.0, 0.05, 0.0)
+	var sword: Node3D = _hand().get_child(0)
+	check(sword.transform.is_equal_approx(held.grip), "the sword is where the grip is now")
+	await close_scene(_main)
+
+
 func test_a_model_that_lacks_something_warns() -> void:
 	await _open()
 	var other: ThirdPersonCharacter = (
@@ -474,20 +484,16 @@ func _add_enemy(place: Vector3) -> Enemy:
 
 
 func _strike() -> void:
-	press_mouse(MOUSE_BUTTON_LEFT, true)
-	await ticks(2)
-	press_mouse(MOUSE_BUTTON_LEFT, false)
-	await ticks(40)
+	await tap_mouse(MOUSE_BUTTON_LEFT)
+	await ticks(38)
 
 
 func _jump_and_strike(pictures: bool) -> void:
 	press_key(KEY_SPACE, true)
 	await ticks(14)
 	press_key(KEY_SPACE, false)
-	press_mouse(MOUSE_BUTTON_LEFT, true)
-	await ticks(2)
-	press_mouse(MOUSE_BUTTON_LEFT, false)
-	await ticks(8)
+	await tap_mouse(MOUSE_BUTTON_LEFT)
+	await ticks(6)
 	if pictures:
 		await try_picture("dive_air")
 	for tick in 60:

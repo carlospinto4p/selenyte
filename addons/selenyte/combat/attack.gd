@@ -122,6 +122,11 @@ func is_winding_up() -> bool:
 	return _step == Step.WINDUP
 
 
+## How long the warning still lasts, in seconds. 0 without one.
+func windup_left() -> float:
+	return maxf(_left, 0.0) if _step == Step.WINDUP else 0.0
+
+
 func is_diving() -> bool:
 	return _step == Step.DIVE
 

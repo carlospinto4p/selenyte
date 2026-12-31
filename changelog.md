@@ -1,6 +1,16 @@
 ## Changelog - selenyte
 
 
+### v0.29.0 - 31st December 2026
+
+- A weapon in the hand moves when `HeldWeapon.grip` changes, so a game that changes the
+  figure no longer has to move it.
+- `Attack.windup_left()` says how long the warning of a blow still lasts, and `Fireball` has
+  `caster` and `is_flying()`. A test or an enemy can use them to get out of the way.
+- `PlayTest` has `tap_mouse`, like `tap_key`. With `skip`, a test says that it leaves
+  something out, and the run says how many did. With `-- --no-skips`, those fail.
+
+
 ### v0.28.4 - 31st December 2026
 
 - `tests/blend_to_gltf.sh` makes the sample model from Blender in a copy of the project and

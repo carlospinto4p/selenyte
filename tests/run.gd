@@ -339,6 +339,18 @@ func test_a_suite_without_tests_fails() -> void:
 	check(code == 1 and "FAIL: there is a test" in output[0], "it says so: " + output[0])
 
 
+func test_says_what_it_skips() -> void:
+	var output: Array[String] = []
+	var code := _run_sample("skipping", [], output)
+	check(code == 0 and "All tests passed" in output[0], "a skip is no failure by itself")
+	check("SKIPPED: test_a_part_is_left_out: sample reason" in output[0], "but it is named")
+	check("in part: 1 of 2 tests" in output[0], "and counted once: " + output[0])
+	check("sample end" in output[0], "the rest of that test still runs")
+	output.clear()
+	code = _run_sample("skipping", ["--no-skips"], output)
+	check(code == 1 and "FAILED: 1" in output[0], "with --no-skips it fails: " + output[0])
+
+
 func test_all_suites_fail_if_one_does() -> void:
 	var script := ProjectSettings.globalize_path("res://tests/all.sh")
 	for sample: String in ["failing", "stops_early"]:

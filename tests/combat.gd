@@ -30,10 +30,8 @@ func test_a_blow_points_where_it_was_made_to() -> void:
 		press_key(KEY_W, runs)
 		press_key(KEY_SHIFT, runs)
 		await ticks(30)
-		press_mouse(MOUSE_BUTTON_LEFT, true)
-		await ticks(1)
-		press_mouse(MOUSE_BUTTON_LEFT, false)
-		await ticks(7)
+		await tap_mouse(MOUSE_BUTTON_LEFT)
+		await ticks(6)
 		player.play(animation._action)
 		player.seek(animation._action_time, true)
 		var wanted := made.get_bone_global_pose(chest).basis.get_rotation_quaternion()
@@ -45,6 +43,21 @@ func test_a_blow_points_where_it_was_made_to() -> void:
 	press_key(KEY_W, false)
 	press_key(KEY_SHIFT, false)
 	figure.free()
+	await close_scene(_main)
+
+
+func test_a_warning_says_how_long_it_lasts() -> void:
+	await _open()
+	var attack := _player.attack
+	attack.windup = 0.5
+	check(attack.windup_left() == 0.0, "nothing is left before it starts")
+	attack.start()
+	check(is_equal_approx(attack.windup_left(), 0.5), "all of it is left when it starts")
+	await ticks(10)
+	var left := attack.windup_left()
+	check(left > 0.1 and left < 0.4, "then less, not %.2f s" % left)
+	await ticks(30)
+	check(attack.windup_left() == 0.0, "and nothing during the blow and after it")
 	await close_scene(_main)
 
 
@@ -78,10 +91,8 @@ func test_a_punch_needs_permission_and_time() -> void:
 	_player.can_attack = true
 	_player.attack.push = 0.0
 	for press in 3:
-		press_mouse(MOUSE_BUTTON_LEFT, true)
-		await ticks(2)
-		press_mouse(MOUSE_BUTTON_LEFT, false)
-		await ticks(2)
+		await tap_mouse(MOUSE_BUTTON_LEFT)
+		await ticks(1)
 	await ticks(10)
 	check(
 		enemy.health.current == 2,
@@ -347,10 +358,8 @@ func _add_enemy(from_player: Vector3, awake := false) -> Enemy:
 
 
 func _punch() -> void:
-	press_mouse(MOUSE_BUTTON_LEFT, true)
-	await ticks(2)
-	press_mouse(MOUSE_BUTTON_LEFT, false)
-	await ticks(12)
+	await tap_mouse(MOUSE_BUTTON_LEFT)
+	await ticks(10)
 
 
 func test_nobody_stands_on_a_head() -> void:

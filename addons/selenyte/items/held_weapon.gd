@@ -3,11 +3,16 @@ extends Node
 ## Shows the weapon in the hand of the character it is a child of.
 
 ## Where the hand grips it, from the bone `hand` of the character's animation: the middle
-## of the curled fingers.
+## of the curled fingers. A weapon that is already in the hand moves with it.
 @export var grip := Transform3D(
 	Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN),
 	Vector3(-0.032, 0.101, 0.0),
-)
+):
+	set(value):
+		grip = value
+		if _hand:
+			for weapon: Node3D in _hand.get_children():
+				weapon.transform = grip
 
 var _shown: Weapon
 var _hand: BoneAttachment3D

@@ -20,10 +20,8 @@ func test_a_defeated_enemy_counts_once() -> void:
 	_player.rotation.y = 0.0
 	for blow in 3:
 		check(_experience.points == 0, "nothing for a hit")
-		press_mouse(MOUSE_BUTTON_LEFT, true)
-		await ticks(2)
-		press_mouse(MOUSE_BUTTON_LEFT, false)
-		await ticks(40)
+		await tap_mouse(MOUSE_BUTTON_LEFT)
+		await ticks(38)
 		_player.global_position = enemy.global_position + Vector3.BACK * 1.2
 	check(enemy.health.is_dead(), "it is defeated")
 	check(_experience.points == 10, "it gives 10, not %d" % _experience.points)
@@ -151,10 +149,8 @@ func test_strength_adds_to_every_blow() -> void:
 	enemy.global_position = Vector3(0.0, 0.0, 1.8)
 	_player.rotation.y = 0.0
 	_player.attack.strength = 1
-	press_mouse(MOUSE_BUTTON_LEFT, true)
-	await ticks(2)
-	press_mouse(MOUSE_BUTTON_LEFT, false)
-	await ticks(40)
+	await tap_mouse(MOUSE_BUTTON_LEFT)
+	await ticks(38)
 	check(enemy.health.current == 8, "a fist takes 2")
 	await close_scene(_game)
 

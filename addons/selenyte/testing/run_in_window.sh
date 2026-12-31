@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 # Runs a PlayTest in a real window that nobody sees, with real graphics.
 #
-#   addons/selenyte/testing/run_in_window.sh res://tests/window.gd [pictures folder] [--only=<text>]
+#   addons/selenyte/testing/run_in_window.sh res://tests/window.gd [pictures folder] [--only=<text>] [--no-skips]
 #
-# With --only, it runs the tests with that text in their name.
+# With --only, it runs the tests with that text in their name. With --no-skips, a test
+# that leaves something out fails.
 # It needs Linux and `cage`, and exits with the test's own exit code. Without a
 # folder, the pictures go to a temporary one.
 set -euo pipefail
 
-usage="usage: run_in_window.sh <res://test.gd> [pictures folder] [--only=<text>]"
+usage="usage: run_in_window.sh <res://test.gd> [pictures folder] [--only=<text>] [--no-skips]"
 options=()
 places=()
 for argument in "$@"; do
   case $argument in
-    --only=*) options+=("$argument") ;;
+    --only=* | --no-skips) options+=("$argument") ;;
     --*) echo "$usage" >&2; exit 2 ;;
     *) places+=("$argument") ;;
   esac
@@ -43,7 +44,7 @@ XDG_RUNTIME_DIR=$runtime DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent \
 if [ "$status" -eq 0 ]; then
   # A test that stopped before its end can also exit with 0.
   grep -qx 'All tests passed' "$runtime/log" || { cat "$runtime/log"; exit 1; }
-  grep -E '^(Picture|Speed of|All tests)' "$runtime/log"
+  grep -E '^(Picture|Speed of|SKIPPED|Skipped|All tests)' "$runtime/log"
 else
   cat "$runtime/log"
   [ "$status" -ne 124 ] || echo "Stopped: it took longer than ${TEST_TIMEOUT:-60} seconds."
