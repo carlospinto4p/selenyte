@@ -14,6 +14,8 @@ signal stepped
 const FOOTFALLS: Array[float] = [0.08, 0.58]
 ## How deep into the landing its lowest pose is.
 const LOWEST_LANDING := 0.15
+## From the bone of the head to its middle, in metres.
+const HEAD_MIDDLE := 0.1
 ## Where the dive of the weapon it holds is, among its animations.
 const WEAPON := &"weapon"
 const DIVE := &"weapon/dive"
@@ -34,6 +36,8 @@ const DIVE := &"weapon/dive"
 @export var fall := &"Death01"
 ## Blows and pain move only this bone and what hangs from it, so the legs go on.
 @export var upper_body := &"DEF-spine.001"
+## The bone of the head, at its lower end.
+@export var head := &"DEF-head"
 ## The bone of the hand that holds a weapon.
 @export var hand := &"DEF-hand.R"
 @export_group("Strides")
@@ -142,6 +146,18 @@ func act(animation: StringName, from := 0.0, speed := 1.0, has_legs := false) ->
 	_action = animation
 	_action_time = from
 	_action_speed = speed
+
+
+## The middle of the head, seen from the character. Without such a bone, it is its origin.
+func head_place() -> Vector3:
+	if not is_animating() or _skeleton_path.is_empty():
+		return Vector3.ZERO
+	var skeleton: Skeleton3D = _player.get_node(_player.root_node).get_node(_skeleton_path)
+	var bone := skeleton.find_bone(head)
+	if bone == -1:
+		return Vector3.ZERO
+	var place := skeleton.get_bone_global_pose(bone) * Vector3(0.0, HEAD_MIDDLE, 0.0)
+	return _character.global_transform.affine_inverse() * skeleton.global_transform * place
 
 
 ## Covers the model in a colour for a moment.

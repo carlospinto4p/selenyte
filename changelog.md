@@ -1,6 +1,12 @@
 ## Changelog - selenyte
 
 
+### v0.22.1 - 31st December 2026
+
+- The camera no longer goes into the head at the closest zoom. It follows where the head
+  is, also when the character leans.
+
+
 ### v0.22.0 - 31st December 2026
 
 - The camera zooms closer still: to 0.3 m, not 1 m. The character stays in sight, and from

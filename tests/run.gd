@@ -175,6 +175,34 @@ func test_camera_zooms() -> void:
 	await close_scene(main)
 
 
+func test_camera_stays_out_of_the_head() -> void:
+	var main := await open_scene("res://tests/samples/playground.tscn")
+	var character: ThirdPersonCharacter = main.get_node("Character")
+	var animation: CharacterAnimation = character.get_node("Animation")
+	var camera: FollowCamera = main.get_node("Camera")
+	var start := character.position
+	camera.distance = camera.nearest
+	await ticks(90)
+	for tilt: float in [-65.0, -50.0, -35.0, -20.0]:
+		camera.turn(Vector2(0.0, camera.global_rotation.x - deg_to_rad(tilt)))
+		# Towards the camera, so that it sees the face, and jumps, which leans the most.
+		press_key(KEY_S, true)
+		press_key(KEY_SPACE, true)
+		var least := INF
+		for tick in 40:
+			await ticks(1)
+			camera._process(0.0) # Where it is for the picture of this moment.
+			var place := character.get_global_transform_interpolated()
+			var head := place * animation.head_place()
+			least = minf(least, head.distance_to(camera.global_position))
+		press_key(KEY_S, false)
+		press_key(KEY_SPACE, false)
+		check(least > 0.24, "at %d degrees it is %.2f m from the head" % [tilt, least])
+		await ticks(40)
+		character.position = start # Away from the wall.
+	await close_scene(main)
+
+
 func test_camera_resets() -> void:
 	var main := await open_scene("res://tests/samples/playground.tscn")
 	var character: ThirdPersonCharacter = main.get_node("Character")

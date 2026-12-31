@@ -23,6 +23,8 @@ extends Camera3D
 ## How near and how far the player can bring it.
 @export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m") var nearest := 0.3
 @export_range(0.0, 50.0, 0.1, "or_greater", "suffix:m") var farthest := 8.0
+## The space it keeps from the middle of the target's head, so that it never goes in.
+@export_range(0.0, 1.0, 0.01, "suffix:m") var head_space := 0.27
 ## How far one step of the wheel moves it. 0 turns zoom off.
 @export_range(0.0, 5.0, 0.05, "suffix:m") var zoom_step := 0.5
 @export_group("Shaking")
@@ -99,7 +101,10 @@ func _process(delta: float) -> void:
 	if _pitch > 0.0:
 		# From below it would go into the body, so it stays `nearest` behind it.
 		wanted = maxf(wanted, nearest / cos(_pitch))
-	_distance = lerpf(_distance, wanted, 1.0 - exp(-return_speed * delta))
+	# Out of the head at once, and back in slowly, so that no step shakes the picture.
+	var out := _out_of_head(pivot, facing.z)
+	wanted = maxf(wanted, out)
+	_distance = maxf(lerpf(_distance, wanted, 1.0 - exp(-return_speed * delta)), out)
 	_distance = minf(_distance, _free_distance(pivot, facing.z * wanted))
 	global_transform = Transform3D(facing, pivot + facing.z * _distance)
 	# Only on a change, so that a game can also hide the target itself.
@@ -134,6 +139,19 @@ func reset() -> void:
 func zoom(steps: float) -> void:
 	if zoom_step:
 		distance = clampf(distance + steps * zoom_step, nearest, farthest)
+
+
+## How far from `pivot` it is out of the ball around the head, or 0 if that is not in its way.
+func _out_of_head(pivot: Vector3, direction: Vector3) -> float:
+	var animation := target.get_node_or_null("Animation") as CharacterAnimation
+	if animation == null:
+		return 0.0
+	var head := target.get_global_transform_interpolated() * animation.head_place() - pivot
+	var along := head.dot(direction)
+	var beside := head.length_squared() - along * along
+	if beside > head_space * head_space:
+		return 0.0
+	return along + sqrt(head_space * head_space - beside)
 
 
 ## How far the camera can go from `pivot` along `way` before it touches a wall.
