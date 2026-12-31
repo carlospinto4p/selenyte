@@ -27,6 +27,8 @@ var choices := 0
 # How often each was chosen, and the values before any.
 var _chosen: Dictionary[Upgrade, int] = { }
 var _base: Dictionary[Upgrade, float] = { }
+# The enemies it has hit, and those it has had the points for, since the last start.
+var _hit := { }
 var _counted := { }
 
 @onready var _character: ThirdPersonCharacter = get_parent()
@@ -78,6 +80,7 @@ func load_state(state: Dictionary) -> void:
 	points = clampi(SaveGame.value(state, "points", 0), 0, step() - 1)
 	choices = clampi(SaveGame.value(state, "choices", 0), 0, MOST_SAVED)
 	_chosen.clear()
+	_hit.clear()
 	_counted.clear()
 	var chosen: Dictionary = SaveGame.value(state, "chosen", { })
 	for upgrade in upgrades:
@@ -100,6 +103,7 @@ func _on_hit(target: ThirdPersonCharacter) -> void:
 	var enemy := target as Enemy
 	if enemy == null:
 		return
+	_hit[enemy] = true
 	if enemy.health.is_dead():
 		_count(enemy)
 	elif not enemy.health.died.is_connected(_count):
@@ -107,6 +111,6 @@ func _on_hit(target: ThirdPersonCharacter) -> void:
 
 
 func _count(enemy: Enemy) -> void:
-	if not _counted.has(enemy):
+	if _hit.has(enemy) and not _counted.has(enemy):
 		_counted[enemy] = true
 		gain(enemy.experience_given)

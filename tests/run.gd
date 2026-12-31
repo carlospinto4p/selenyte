@@ -399,6 +399,40 @@ func test_model_faces_where_the_character_walks() -> void:
 	await close_scene(main)
 
 
+func test_a_camera_stays_when_its_target_is_gone() -> void:
+	var main := await open_scene("res://tests/samples/playground.tscn")
+	var camera: FollowCamera = main.get_node("Camera")
+	var place := camera.global_position
+	main.get_node("Character").free()
+	camera.reset()
+	camera.zoom(1.0)
+	await ticks(10)
+	check(camera.global_position.is_equal_approx(place), "it stays where it was")
+	await close_scene(main)
+
+
+## Those of a test that was killed.
+func test_old_files_of_tests_are_removed() -> void:
+	var files := {
+		"user://test_save_old.dat": true,
+		"user://test_settings_old.json": true,
+		"user://test_save_new.dat": false,
+		"user://other_old.dat": true,
+	}
+	for path: String in files:
+		FileAccess.open(path, FileAccess.WRITE).close()
+		if files[path]:
+			OS.execute("touch", ["-d", "2 hours ago", ProjectSettings.globalize_path(path)])
+	_remove_old_files()
+	check(not FileAccess.file_exists("user://test_save_old.dat"), "an old saved game goes")
+	check(not FileAccess.file_exists("user://test_settings_old.json"), "old settings too")
+	check(FileAccess.file_exists("user://test_save_new.dat"), "one in use now stays")
+	check(FileAccess.file_exists("user://other_old.dat"), "and what is not of a test")
+	for path: String in files:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+
+
 func test_a_tick_is_one_tick() -> void:
 	var start := Engine.get_physics_frames()
 	for index in 10:

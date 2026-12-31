@@ -130,10 +130,11 @@ func _fight_boss(game: Node) -> void:
 	check(boss.health.is_dead(), "the boss is defeated")
 	await ticks(20)
 	await try_picture("boss_falls")
-	while character.experience.choices:
+	for choice in character.experience.choices:
 		await ticks(90)
 		await tap_key(KEY_ENTER)
 		await ticks(3)
+	check(character.experience.choices == 0, "every upgrade is chosen")
 
 
 func _at_an_edge(character: ThirdPersonCharacter, way: Vector3) -> bool:

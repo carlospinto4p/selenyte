@@ -12,6 +12,10 @@ extends SceneTree
 ## Where `save_picture` writes. `run_in_window.sh` sets it.
 const PICTURES_ARGUMENT := "--pictures="
 const ONLY_ARGUMENT := "--only="
+## Files of a test start with these, and one that was stopped leaves them. After this many
+## seconds, no test still uses them.
+const FILES: Array[String] = ["test_settings_", "test_save_"]
+const OLD_FILE := 3600
 
 var _failures := 0
 var _errors := ErrorCounter.new()
@@ -22,6 +26,7 @@ var _scenes: Dictionary[String, PackedScene] = { }
 
 func _initialize() -> void:
 	OS.add_logger(_errors)
+	_remove_old_files()
 	WalkMap.at_once = true
 	# Its own file, so that a test neither reads nor changes the player's volume.
 	GameMenu.settings_path = "user://test_settings_%d.json" % OS.get_process_id()
@@ -197,6 +202,16 @@ func measure_speed(name: String, frames := 120) -> void:
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1e6,
 		]
 	)
+
+
+func _remove_old_files() -> void:
+	var folder := DirAccess.open("user://")
+	for file in folder.get_files():
+		if not FILES.any(file.begins_with) or folder.is_link(file):
+			continue
+		var age := Time.get_unix_time_from_system() - FileAccess.get_modified_time("user://" + file)
+		if age > OLD_FILE:
+			folder.remove(file)
 
 
 ## What comes after `name` among the arguments after `--`, or nothing.

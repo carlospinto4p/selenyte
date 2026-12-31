@@ -196,6 +196,68 @@ func test_the_boss_leaps_where_the_ring_is() -> void:
 	await close_scene(_main)
 
 
+func test_a_restart_stops_a_leap() -> void:
+	await _open()
+	var home := Vector3(0.0, 0.0, -3.0)
+	var boss := _add_boss(home)
+	var first_moment := SaveGame.capture(_main)
+	for phase: Boss.Phase in [Boss.Phase.WARN, Boss.Phase.LEAP]:
+		var name: String = Boss.Phase.find_key(phase)
+		boss._leap_wait = 0.0
+		boss._cast_wait = 60.0
+		for tick in 120:
+			await ticks(1)
+			if boss._phase == phase and (phase == Boss.Phase.WARN or boss.attack.is_diving()):
+				break
+		check(boss._phase == phase and boss._ring.visible, "%s: the ring is there" % name)
+		SaveGame.restore(_main, first_moment)
+		check(not boss._ring.visible, "%s: a restart takes it away" % name)
+		await ticks(20)
+		check(not boss._ring.visible, "%s: and it stays away" % name)
+		check(boss.is_on_floor() and not boss.attack.is_diving(), "%s: the boss stands" % name)
+		var far := boss.global_position.distance_to(home)
+		check(far < 1.5, "%s: near its place, not %.1f m away" % [name, far])
+		check(_player.health.current == 5, "%s: nobody is hit" % name)
+	await close_scene(_main)
+
+
+func test_a_fireball_without_its_caster_is_gone() -> void:
+	await _open()
+	var boss := _add_boss(Vector3(0.0, 0.0, -4.0))
+	boss.set_physics_process(false)
+	boss._target = _player
+	boss.magic.cast()
+	for tick in 30:
+		if _balls():
+			break
+		await ticks(1)
+	check(_balls().size() == 1, "it flies")
+	boss.free()
+	await ticks(3)
+	check(get_nodes_in_group(Fireball.GROUP).is_empty(), "nothing is left of it")
+	await ticks(60)
+	check(_player.health.current == 5, "and nobody is hit")
+	await close_scene(_main)
+
+
+func test_it_walks_and_casts_without_a_camera() -> void:
+	await _open()
+	_main.get_node("Camera").free()
+	check(root.get_camera_3d() == null, "there is no camera")
+	_player.rotation.y = 0.0
+	press_key(KEY_D, true)
+	await ticks(30)
+	press_key(KEY_D, false)
+	var place := _player.global_position
+	check(place.x > 0.5 and absf(place.z - 5.0) < 0.1, "right is +X, not %s" % place)
+	await ticks(20)
+	var enemy := _add_enemy(_player.global_position + Vector3(5.0, 0.0, 0.0))
+	await tap_key(KEY_E)
+	await ticks(60)
+	check(enemy.health.current == 1, "it casts to where it faces")
+	await close_scene(_main)
+
+
 func test_the_boss_is_not_thrown_back_and_gets_angry() -> void:
 	await _open()
 	var boss := _add_boss(Vector3(0.0, 0.0, -2.0))

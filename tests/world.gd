@@ -49,6 +49,33 @@ func test_a_door_follows_its_switches() -> void:
 	await close_scene(_main)
 
 
+func test_a_loose_object_presses_a_switch() -> void:
+	await _open()
+	var switch := _add_switch(Vector3(3.0, 0.0, 5.0), false)
+	var door := _add_door([switch])
+	var box := RigidBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = Vector3.ONE * 0.6
+	box.add_child(shape)
+	box.position = switch.position + Vector3.UP
+	_main.add_child(box)
+	check(not switch.is_on, "nothing is on it yet")
+	await ticks(60)
+	check(switch.is_on and door.is_open, "a box that falls on it opens the door")
+	for tick in 300:
+		if box.sleeping:
+			break
+		await ticks(1)
+	await ticks(5)
+	check(box.sleeping and switch.is_on, "it stays on when the box no longer moves")
+	box.position = Vector3(-6.0, 1.0, 5.0)
+	box.sleeping = false
+	await ticks(10)
+	check(not switch.is_on and not door.is_open, "without the box it is off")
+	await close_scene(_main)
+
+
 func test_a_door_does_not_close_on_anyone() -> void:
 	await _open()
 	var door := _add_door([])

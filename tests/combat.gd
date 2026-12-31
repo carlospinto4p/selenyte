@@ -183,7 +183,9 @@ func test_an_enemy_pulls_its_arm_back_before_a_blow() -> void:
 		check(back.y > 1.2, "%s: it is up, at %.2f m" % [hand, back.y])
 		# The front of a character is -Z.
 		check(back.z > (0.5 if armed else -0.05), "%s: and back, at %.2f m" % [hand, back.z])
-		while _player.health.current == before and enemy.attack.is_busy():
+		for tick in 120:
+			if _player.health.current < before or not enemy.attack.is_busy():
+				break
 			await ticks(1)
 		var front := _place_of(enemy, bone)
 		check(_player.health.current < before, "%s: then it hits" % hand)

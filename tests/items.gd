@@ -4,6 +4,7 @@ extends "res://tests/playground_test.gd"
 ## In a window, with `run_in_window.sh`, it also saves pictures.
 
 const SCREEN := "res://addons/selenyte/items/inventory_screen.tscn"
+const SWORDSMAN := "res://demo/swordsman.tscn"
 
 var _sword: Weapon = load("res://addons/selenyte/items/sword.tres")
 var _potion: Item = load("res://addons/selenyte/items/potion.tres")
@@ -38,10 +39,42 @@ func test_a_pickup_is_taken_once() -> void:
 	await close_scene(_main)
 
 
+func test_only_living_players_take_a_pickup() -> void:
+	await _open()
+	var pickup := Pickup.new()
+	pickup.item = _potion
+	pickup.count = 3
+	pickup.position = Vector3(3.0, 0.0, 5.0)
+	_main.add_child(pickup)
+	var enemy: Enemy = load(SWORDSMAN).instantiate()
+	enemy.sight = 0.0
+	enemy.position = pickup.position
+	_main.add_child(enemy)
+	await ticks(5)
+	check(pickup.overlaps_body(enemy), "an enemy is there")
+	check(pickup.visible and enemy.inventory.count(_potion) == 0, "but does not take it")
+	enemy.free()
+
+	_player.health.take(5)
+	_put_player(pickup.position)
+	await ticks(5)
+	# Who dies as it gets there is still reported.
+	pickup.body_entered.emit(_player)
+	check(pickup.visible and _player.inventory.items.is_empty(), "nor does a dead player")
+	_put_player(Vector3(0.0, 0.0, 5.0))
+	_player.revive()
+	await ticks(5)
+	_put_player(pickup.position)
+	await ticks(5)
+	check(not pickup.visible, "a living one does")
+	check(_player.inventory.count(_potion) == 3, "all 3, not %d" % _player.inventory.count(_potion))
+	await close_scene(_main)
+
+
 ## A file can carry a script, which runs when it is loaded.
 func test_a_saved_game_loads_only_files_of_the_game() -> void:
 	await _open()
-	var foreign := "user://test_item_%d.tres" % OS.get_process_id()
+	var foreign := SaveGame.path + ".tres"
 	ResourceSaver.save(Item.new(), foreign)
 	var sword := _sword.resource_path
 	# The same file, as a way out of the folder of the game.
@@ -110,8 +143,11 @@ func test_the_fingers_close_around_the_handle() -> void:
 	_check_grip(_player, "in a dive")
 	_check_grip(_player, "in a dive", ".L")
 	await _picture_of_hand("grip_dive")
-	while _player.attack.is_diving():
+	for tick in 120:
+		if not _player.attack.is_diving():
+			break
 		await ticks(1)
+	check(not _player.attack.is_diving(), "the dive ends")
 	await ticks(12)
 	_check_grip(_player, "after a dive")
 	_check_grip(_player, "after a dive", ".L")
@@ -268,7 +304,7 @@ func test_an_item_no_longer_in_the_game_is_left_out() -> void:
 
 func test_an_enemy_can_hold_a_sword() -> void:
 	await _open()
-	var enemy: Enemy = load("res://demo/swordsman.tscn").instantiate()
+	var enemy: Enemy = load(SWORDSMAN).instantiate()
 	enemy.position = Vector3(0.0, 0.0, 3.6)
 	enemy.rotation.y = PI
 	_main.add_child(enemy)

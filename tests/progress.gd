@@ -52,6 +52,23 @@ func test_an_enemy_counts_again_after_a_restart() -> void:
 	await close_scene(_game)
 
 
+func test_a_hit_before_a_restart_does_not_count_after_it() -> void:
+	await _open()
+	var first_moment := SaveGame.capture(_game)
+	var enemy: Enemy = _game.get_node("Level/Enemies/Start")
+	enemy.be_hit(1, Vector3.ZERO)
+	_player.attack.hit.emit(enemy)
+	SaveGame.restore(_game, first_moment)
+	enemy.health.take(9)
+	check(_experience.points == 0, "nobody hit it since, so not %d" % _experience.points)
+	SaveGame.restore(_game, first_moment)
+	enemy.be_hit(1, Vector3.ZERO)
+	_player.attack.hit.emit(enemy)
+	enemy.health.take(9)
+	check(_experience.points == 10, "a new hit counts again, not %d" % _experience.points)
+	await close_scene(_game)
+
+
 func test_an_enemy_defeated_with_magic_counts() -> void:
 	await _open()
 	var enemy: Enemy = _game.get_node("Level/Enemies/Start")

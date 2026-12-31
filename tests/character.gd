@@ -4,6 +4,7 @@ extends PlayTest
 ## In a window, with `run_in_window.sh`, it also saves pictures.
 
 const SCENE := "res://tests/samples/playground.tscn"
+const CHARACTER := "res://addons/selenyte/third_person_character.tscn"
 
 var _steps := 0
 
@@ -75,9 +76,7 @@ func test_stands_jumps_and_lands() -> void:
 
 func test_a_paused_game_shows_it_standing() -> void:
 	paused = true
-	var character: ThirdPersonCharacter = (
-		load("res://addons/selenyte/third_person_character.tscn").instantiate()
-	)
+	var character: ThirdPersonCharacter = (load(CHARACTER).instantiate())
 	root.add_child(character)
 	await ticks(2)
 	var hand := _bone(character, "DEF-hand.L").y
@@ -93,6 +92,48 @@ func test_a_still_model_has_steps_too() -> void:
 	press_key(KEY_W, true)
 	check(await hears(character.get_node("Sounds/Step"), 60), "a step sounds")
 	press_key(KEY_W, false)
+	await close_scene(main)
+
+
+func test_a_model_with_other_names_for_its_animations() -> void:
+	var main := await _open()
+	for named: bool in [false, true]:
+		var character: ThirdPersonCharacter = (load(CHARACTER).instantiate())
+		character.get_node("Model/Mannequin").free()
+		var model: Node3D = load("res://tests/samples/model.glb").instantiate()
+		character.get_node("Model").add_child(model)
+		var animation: CharacterAnimation = character.get_node("Animation")
+		if named:
+			for part: String in ["idle", "walk", "run", "jump", "land", "roll", "pain", "fall"]:
+				animation.set(part, &"Nod")
+			animation.blows = [&"Nod"]
+		character.position = Vector3(3.0, 0.0, 6.0)
+		var before := _errors.warnings
+		main.add_child(character)
+		await ticks(5)
+		var nose: Node3D = model.find_child("Nose")
+		var heights: Array[float] = []
+		press_key(KEY_W, true)
+		for tick in 60:
+			await ticks(1)
+			heights.append(nose.position.y)
+		press_key(KEY_W, false)
+		var moved: float = heights.max() - heights.min()
+		if named:
+			check(moved > 0.05, "its own animation moves the nose, by %.2f m" % moved)
+			character.attack.start()
+			await ticks(30)
+			character._roll(Vector3.BACK)
+			await ticks(60)
+			character.health.take(1, true)
+			await ticks(30)
+			character.health.take(character.health.current, true)
+			await ticks(30)
+			check(_errors.warnings == before, "and nothing is missing in a fight")
+		else:
+			check(moved == 0.0, "without the names it stays still")
+			check(_errors.warnings == before + 1, "with one warning")
+		character.free()
 	await close_scene(main)
 
 

@@ -1,6 +1,17 @@
 ## Changelog - selenyte
 
 
+### v0.28.3 - 31st December 2026
+
+- An enemy that was hit before a restart no longer gives experience if it then dies without
+  a hit, such as by falling.
+- A test removes the saved games and settings that a killed one left more than an hour ago.
+- New tests: a restart while the boss warns or leaps; a loose object on a floor switch; who
+  takes an item, and three at once; a figure whose animations have other names; a fireball
+  whose caster is gone, a camera whose target is gone, and a game without a camera.
+- Three loops in the tests that could wait for ever now have a limit.
+
+
 ### v0.28.2 - 31st December 2026
 
 - A push runs `tests/all.sh` first, and stops if a suite fails. One that changes only
