@@ -54,7 +54,7 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | `addons/selenyte/character_animation.gd` | Picks and mixes the animations. |
 | `addons/selenyte/character_effects.gd`, `burst.gd` | Sparks, dust and the shaking camera. |
 | `addons/selenyte/combat/` | Health, blows, enemies, the boss and the difficulty. |
-| `addons/selenyte/magic/` | Spells and their charges, and the fireball. |
+| `addons/selenyte/magic/` | Spells and their mana, and the fireball. |
 | `addons/selenyte/world/` | Doors, floor switches, moving platforms, checkpoints and the map for enemies. |
 | `addons/selenyte/items/` | Items, the inventory, its screen with the stats, weapons, and the sword and the potion. |
 | `addons/selenyte/progress/` | Experience, upgrades, and the screen to choose one. |

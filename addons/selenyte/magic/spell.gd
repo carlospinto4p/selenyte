@@ -6,8 +6,8 @@ extends Resource
 ## What flies. Its script is `Fireball`, or extends it.
 @export var projectile: PackedScene
 @export_range(0, 100, 1, "or_greater") var damage := 2
-## The charges it uses.
-@export_range(0, 100, 1, "or_greater") var cost := 1
+## The mana it uses.
+@export_range(0.0, 1000.0, 1.0, "or_greater") var cost := 25.0
 @export_range(1.0, 50.0, 0.5, "or_greater", "suffix:m/s") var speed := 14.0
 ## How far it flies.
 @export_range(1.0, 100.0, 0.5, "or_greater", "suffix:m") var distance := 16.0

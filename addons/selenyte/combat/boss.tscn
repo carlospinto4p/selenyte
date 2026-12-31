@@ -44,5 +44,5 @@ run_stride = 8.74
 [node name="Magic" type="Node" parent="."]
 script = ExtResource("magic")
 spell = ExtResource("fire")
-maximum = 100
+recovery = 100.0
 strength = -1

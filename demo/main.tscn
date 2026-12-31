@@ -92,7 +92,7 @@ experience = NodePath("../../Character/Experience")
 [node name="Magic" type="Control" parent="Screen" node_paths=PackedStringArray("magic")]
 offset_left = 28.0
 offset_top = 172.0
-offset_right = 130.0
+offset_right = 218.0
 offset_bottom = 202.0
 mouse_filter = 2
 script = ExtResource("magic_bar")

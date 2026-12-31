@@ -27,9 +27,10 @@ func is_dead() -> bool:
 	return current == 0
 
 
-## Takes some away, and says whether it counted.
-func take(amount: int) -> bool:
-	if is_dead() or _safe_left > 0.0:
+## Takes some away, and says whether it counted. With `always`, it does even while
+## it is safe from hits, such as for a fall.
+func take(amount: int, always := false) -> bool:
+	if is_dead() or (_safe_left > 0.0 and not always):
 		return false
 	_safe_left = safe_time
 	current = maxi(current - amount, 0)

@@ -33,7 +33,7 @@ addons/selenyte/testing/run_in_window.sh res://tests/window.gd   # mouse, pictur
 | Menu | Escape | Start |
 
 The demo has three levels. In each, collect the crystals and reach the exit in time,
-past the enemies and a door. The last exit opens when its boss is defeated. The flags save the game. R starts the level again.
+past the enemies and a door. The last exit opens when its boss is defeated. The flags save the game, and a fall costs a heart. R starts the level again.
 With the sword, an attack in the air strikes everyone around where you land.
 
 ## Make a game
@@ -148,12 +148,12 @@ The items screen also shows the level and the value of each upgrade.
 1. Add a node named `Magic` with the script `magic/magic.gd` under the player's
    character, and set its `spell` to `magic/fire.tres`. Add `"Magic": &"magic"` to the
    menu's `more_controls`.
-2. To show the charges, add a `Control` with the script `magic/magic_bar.gd`, and set
+2. To show the mana, add a `Control` with the script `magic/magic_bar.gd`, and set
    its `magic`.
 3. For an upgrade of it, add `progress/magic.tres` to the `upgrades`.
 
 For another spell, make a new `Spell` resource: a picture, what flies, its damage, its
-speed and how many charges it uses.
+speed and how much mana it uses.
 
 ## Add a boss
 

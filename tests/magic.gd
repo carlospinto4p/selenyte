@@ -27,7 +27,7 @@ func test_a_fireball_flies_and_hits() -> void:
 	check(enemy.health.current == 1, "it hits who is straight ahead")
 	check(near.health.current == 1, "and hits who is next to it")
 	check(behind.health.current == 3, "but not who is behind")
-	check(_player.magic.charges < 2.5, "it uses a charge")
+	check(_player.magic.mana < 90.0, "it uses mana")
 	check(enemy.is_fighting(), "who is hit from afar comes")
 	await ticks(60)
 	check(_balls().is_empty(), "nothing is left of it")
@@ -49,15 +49,19 @@ func test_the_player_has_to_aim() -> void:
 	await close_scene(_main)
 
 
-func test_charges_run_out_and_come_back() -> void:
+func test_mana_runs_out_and_comes_back() -> void:
 	await _open()
-	for cast in 3:
-		check(_player.magic.cast(), "there are three charges")
+	_player.magic.recovery = 0.0
+	for cast in 4:
+		check(_player.magic.cast(), "there is mana for four")
 		check(not _player.magic.cast(), "one at a time")
 		await ticks(32)
 	check(not _player.magic.cast(), "then none")
-	await ticks(240)
-	check(_player.magic.cast(), "one comes back")
+	_player.magic.recovery = 10.0
+	await ticks(120)
+	check(not _player.magic.cast(), "it takes time")
+	await ticks(40)
+	check(_player.magic.cast(), "until there is enough for another")
 	await close_scene(_main)
 
 

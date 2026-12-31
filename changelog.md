@@ -1,6 +1,14 @@
 ## Changelog - selenyte
 
 
+### v0.17.0 - 31st December 2026
+
+- A spell now uses mana, shown in a bar, instead of one of three charges. The mana
+  comes back with time: `Magic.maximum`, `Magic.recovery` and `Spell.cost`.
+- In the demo, a fall costs a heart. The last one loses the game.
+- `Health.take` can count even while the character is safe from hits.
+
+
 ### v0.16.2 - 31st December 2026
 
 - The player's magic flies straight where the camera looks. It no longer turns to

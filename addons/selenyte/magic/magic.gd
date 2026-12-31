@@ -2,20 +2,19 @@ class_name Magic
 extends Node
 ## Lets the character it is a child of throw a spell. Name it `Magic`.
 ##
-## It has a few charges, which come back with time. It flies straight where the
+## Each spell uses mana, which comes back with time. It flies straight where the
 ## character aims: the player with the camera, an enemy at its target.
 
 signal cast_started
 
 @export var spell: Spell
-@export_range(1, 100, 1, "or_greater") var maximum := 3
-## How long one charge takes to come back.
-@export_range(0.1, 60.0, 0.1, "suffix:s") var charge_time := 4.0
+## The most mana it can have, and how much comes back each second.
+@export_range(1.0, 1000.0, 1.0, "or_greater") var maximum := 100.0
+@export_range(0.0, 1000.0, 0.5, "or_greater") var recovery := 10.0
 ## Added to the damage of the spell.
 @export_range(-100, 100, 1) var strength := 0
 
-## The charges there are. A part of one is on its way back.
-var charges := 0.0
+var mana := 0.0
 ## The damage it does now.
 var power: int:
 	get:
@@ -32,7 +31,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	charges = minf(charges + delta / charge_time, maximum)
+	mana = minf(mana + recovery * delta, maximum)
 	if _left <= 0.0:
 		return
 	var before := _left
@@ -43,9 +42,9 @@ func _physics_process(delta: float) -> void:
 
 ## Starts the spell. With a `count`, that many fly out like a fan.
 func cast(count := 1) -> bool:
-	if is_busy() or charges < spell.cost:
+	if is_busy() or mana < spell.cost:
 		return false
-	charges -= spell.cost
+	mana -= spell.cost
 	_count = count
 	_left = spell.contact + spell.recovery
 	_character.face(_character.aim_from(_from()))
@@ -63,7 +62,7 @@ func is_busy() -> bool:
 
 
 func refill() -> void:
-	charges = maximum
+	mana = maximum
 	_left = 0.0
 
 

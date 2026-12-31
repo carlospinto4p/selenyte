@@ -15,7 +15,8 @@ enum State {
 @export var levels: Array[PackedScene]
 ## How near the character's middle must be to a crystal or to the exit.
 @export_range(0.1, 5.0, 0.1, "suffix:m") var reach := 1.0
-## Below this, the character is put back at the last checkpoint, or at the start.
+## Below this, the character loses a heart and is put back at the last checkpoint, or
+## at the start.
 @export_range(-50.0, 0.0, 0.5, "suffix:m") var lowest_height := -8.0
 
 var state := State.READY
@@ -70,6 +71,7 @@ func _physics_process(delta: float) -> void:
 	if _character.position.y < lowest_height:
 		_fall_sound.play()
 		_put_at_checkpoint()
+		_character.health.take(1, true)
 
 
 ## Starts the level again, with what the player had then. After the last level, it
