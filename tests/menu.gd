@@ -42,7 +42,7 @@ func test_pauses_and_resumes() -> void:
 	press_button(JOY_BUTTON_START, false)
 	await ticks(2)
 	check(menu.visible, "Start on the gamepad opens it too")
-	for button: JoyButton in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_A]:
+	for button: JoyButton in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_A]:
 		press_button(button, true)
 		await ticks(1)
 		press_button(button, false)

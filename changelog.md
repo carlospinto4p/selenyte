@@ -1,6 +1,16 @@
 ## Changelog - selenyte
 
 
+### v0.23.0 - 31st December 2026
+
+- The items screen shows what the chosen item does: its damage, its attack in the air, its
+  reach or how much it heals. Another weapon is compared with the one in the hand. The
+  mouse chooses an item by pointing at it.
+- The menu has an Items button that opens that screen, once a game sets `items_screen`.
+- A fireball no longer leaves a spark on the floor in the middle of the level.
+- Steps are quieter, by 10 dB.
+
+
 ### v0.22.2 - 31st December 2026
 
 - A fireball starts at the hand that throws it, not inside the body. `casting_hand` of

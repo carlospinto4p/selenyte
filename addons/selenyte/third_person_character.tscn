@@ -69,6 +69,7 @@ script = ExtResource("sounds")
 
 [node name="Step" type="AudioStreamPlayer3D" parent="Sounds"]
 stream = SubResource("steps")
+volume_db = -10.0
 
 [node name="Jump" type="AudioStreamPlayer3D" parent="Sounds"]
 position = Vector3(0, 0.9, 0)

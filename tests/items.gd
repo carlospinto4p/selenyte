@@ -196,6 +196,69 @@ func test_the_screen_uses_items() -> void:
 	await close_scene(_main)
 
 
+func test_the_screen_compares_weapons() -> void:
+	await _open()
+	var screen: InventoryScreen = load(SCREEN).instantiate()
+	screen.inventory = _player.inventory
+	_main.add_child(screen)
+	var better: Weapon = _sword.duplicate()
+	better.damage = 4
+	better.reach = 1.8
+	_player.attack.strength = 1
+	_player.inventory.add(_sword)
+	_player.inventory.add(better)
+	_player.inventory.add(_potion)
+	screen.open()
+	check(_about(screen) == ["3", "4", "2"], "the one in the hand: %s" % [_about(screen)])
+	await tap_key(KEY_RIGHT)
+	await _picture("compares")
+	var seen := _about(screen)
+	check(seen == ["3 → 5", "4", "2 → 1.8"], "another one next to it: %s" % [seen])
+	await tap_key(KEY_ENTER)
+	check(_about(screen) == ["5", "4", "1.8"], "then it is in the hand: %s" % [_about(screen)])
+	await tap_key(KEY_RIGHT)
+	check(_about(screen) == ["+2"], "a potion heals: %s" % [_about(screen)])
+	screen.close()
+	_player.inventory.remove(better)
+	_player.inventory.remove(_sword)
+	_player.inventory.add(_sword)
+	_player.inventory.use(_sword)
+	screen.open()
+	await tap_key(KEY_RIGHT)
+	seen = _about(screen)
+	check(seen == ["2 → 3", "0 → 4", "1.5 → 2"], "next to bare hands: %s" % [seen])
+	await close_scene(_main)
+
+
+func _about(screen: InventoryScreen) -> Array:
+	return screen.get_node("%About").get_children().map(
+		func(stat: Node) -> String:
+			return (stat.get_child(1) as Label).text,
+	)
+
+
+func test_the_menu_opens_the_screen() -> void:
+	var game := await open_scene("res://demo/main.tscn")
+	var menu: GameMenu = game.get_node("Menu")
+	var screen: InventoryScreen = game.get_node("Items")
+	var button: Button = menu.get_node("%Items")
+	check(not button.visible, "there are no items before the game starts")
+	await tap_key(KEY_ESCAPE)
+	await ticks(3)
+	await tap_key(KEY_ESCAPE)
+	check(button.visible, "the menu has them while playing")
+	await _picture("menu_items")
+	button.pressed.emit()
+	await ticks(5)
+	check(screen.is_open() and not menu.visible and paused, "and shows them")
+	await tap_key(KEY_ESCAPE)
+	await ticks(3)
+	check(not screen.is_open() and not menu.visible and not paused, "then the game goes on")
+	menu.show_end("Defeated")
+	check(not button.visible, "not when it is over")
+	await close_scene(game)
+
+
 func test_the_screen_and_the_menu_take_turns() -> void:
 	var game := await open_scene("res://demo/main.tscn")
 	var menu: GameMenu = game.get_node("Menu")

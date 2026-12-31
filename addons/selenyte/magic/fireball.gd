@@ -32,6 +32,8 @@ func fly(
 	_left = spell.distance
 	global_position = from
 	reset_physics_interpolation()
+	# Not before, or its first spark stays where the fireball was made.
+	($Trail as CPUParticles3D).emitting = true
 
 
 func _physics_process(delta: float) -> void:

@@ -2,7 +2,8 @@ class_name InventoryScreen
 extends CanvasLayer
 ## Shows what a character carries, and how good it is at what its `Experience` can
 ## raise. Tab, or Y on a gamepad, opens and closes it, and
-## the game waits meanwhile. Choosing an item uses it.
+## the game waits meanwhile. Choosing an item uses it. Under the items it shows what the
+## chosen one does, next to what the weapon in the hand does now.
 ##
 ## A new item is shown in the corner for a moment, with the key that opens this.
 ## Put it after the `GameMenu` in the scene, so that Escape closes this first.
@@ -10,6 +11,12 @@ extends CanvasLayer
 ## At least this many places, and as many in a row.
 const PLACES := 5
 const SIDE := 104.0
+const DAMAGE := preload("res://addons/selenyte/progress/strength.svg")
+const DIVE := preload("res://addons/selenyte/items/dive.svg")
+const REACH := preload("res://addons/selenyte/items/reach.svg")
+const HEALS := preload("res://addons/selenyte/progress/health.svg")
+const BETTER := Color(0.5, 0.95, 0.55)
+const WORSE := Color(1.0, 0.5, 0.45)
 
 @export var inventory: Inventory
 @export_range(0.0, 20.0, 0.5, "suffix:s") var news_time := 5.0
@@ -20,6 +27,7 @@ var _news_left := 0.0
 @onready var _slots: GridContainer = %Slots
 @onready var _stats: HBoxContainer = %Stats
 @onready var _level: HBoxContainer = %Level
+@onready var _about: HBoxContainer = %About
 @onready var _news: HBoxContainer = %News
 @onready var _news_picture: TextureRect = %NewsPicture
 @onready var _click: AudioStreamPlayer = $Click
@@ -104,15 +112,15 @@ func _fill() -> void:
 	var used := _slots.get_child_count()
 	while _slots.get_child_count() < PLACES or _slots.get_child_count() % PLACES:
 		_slots.add_child(_empty_slot())
+	_clear(_about)
 	if used:
 		(_slots.get_child(mini(focused, used - 1)) as Control).grab_focus()
 
 
 ## Nothing for a character without `Experience`.
 func _fill_stats() -> void:
-	for row: Node in [_level, _stats]:
-		for old in row.get_children():
-			old.free()
+	_clear(_level)
+	_clear(_stats)
 	var character: ThirdPersonCharacter = inventory.get_parent()
 	var experience := character.experience
 	if experience == null:
@@ -125,19 +133,68 @@ func _fill_stats() -> void:
 	points.text = "%d / %d" % [experience.points, experience.step()]
 	_level.add_child(points)
 	for upgrade in experience.upgrades:
-		var picture := TextureRect.new()
-		picture.texture = upgrade.picture
-		picture.custom_minimum_size = Vector2(56.0, 56.0)
-		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var number := Label.new()
-		number.text = upgrade.value(character)
-		number.add_theme_font_size_override("font_size", 32)
-		var stat := HBoxContainer.new()
-		stat.add_theme_constant_override("separation", 12)
-		stat.add_child(picture)
-		stat.add_child(number)
-		_stats.add_child(stat)
+		_stats.add_child(_number(upgrade.picture, upgrade.value(character)))
+
+
+## What an item does. For another weapon than the one in the hand, each number is next to
+## the one it has now.
+func _show_about(item: Item) -> void:
+	_clear(_about)
+	if item.heals > 0:
+		_about.add_child(_number(HEALS, "+%d" % item.heals))
+	var weapon := item as Weapon
+	if weapon == null:
+		return
+	var attack := (inventory.get_parent() as ThirdPersonCharacter).attack
+	var held := inventory.held
+	var more := attack.strength
+	_compare(DAMAGE, (held.damage if held else attack.damage) + more, weapon.damage + more)
+	_compare(DIVE, _dive_damage(held), _dive_damage(weapon))
+	_compare(REACH, held.reach if held else attack.reach, weapon.reach)
+
+
+func _dive_damage(weapon: Weapon) -> int:
+	if weapon == null or weapon.dive_damage == 0:
+		return 0
+	var attack := (inventory.get_parent() as ThirdPersonCharacter).attack
+	return weapon.dive_damage + attack.strength
+
+
+func _compare(picture: Texture2D, now: float, then: float) -> void:
+	if now == 0.0 and then == 0.0:
+		return
+	var text := _short(then)
+	if now != then:
+		text = "%s → %s" % [_short(now), text]
+	var stat := _number(picture, text)
+	if now != then:
+		(stat.get_child(1) as Control).modulate = BETTER if then > now else WORSE
+	_about.add_child(stat)
+
+
+func _short(value: float) -> String:
+	return String.num(value, 1).trim_suffix(".0")
+
+
+func _number(texture: Texture2D, text: String) -> HBoxContainer:
+	var picture := TextureRect.new()
+	picture.texture = texture
+	picture.custom_minimum_size = Vector2(56.0, 56.0)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var number := Label.new()
+	number.text = text
+	number.add_theme_font_size_override("font_size", 32)
+	var stat := HBoxContainer.new()
+	stat.add_theme_constant_override("separation", 12)
+	stat.add_child(picture)
+	stat.add_child(number)
+	return stat
+
+
+func _clear(row: Node) -> void:
+	for old in row.get_children():
+		old.free()
 
 
 func _slot(item: Item) -> Button:
@@ -159,6 +216,8 @@ func _slot(item: Item) -> Button:
 			8,
 		)
 		slot.add_child(number)
+	slot.focus_entered.connect(_show_about.bind(item))
+	slot.mouse_entered.connect(slot.grab_focus)
 	slot.pressed.connect(
 		func() -> void:
 			if inventory.use(item):

@@ -54,6 +54,13 @@ layout_mode = 2
 theme_override_constants/h_separation = 14
 theme_override_constants/v_separation = 14
 
+[node name="About" type="HBoxContainer" parent="Screen/Middle/Page"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 44
+
 [node name="News" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
 anchors_preset = 2

@@ -39,6 +39,7 @@ omni_range = 5.0
 
 [node name="Trail" type="CPUParticles3D" parent="."]
 cast_shadow = 0
+emitting = false
 amount = 28
 lifetime = 0.35
 mesh = SubResource("bit")

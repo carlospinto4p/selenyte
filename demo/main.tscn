@@ -116,7 +116,8 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="Menu" parent="." instance=ExtResource("menu")]
+[node name="Menu" parent="." node_paths=PackedStringArray("items_screen") instance=ExtResource("menu")]
+items_screen = NodePath("../Items")
 can_start_new = true
 can_continue = true
 has_difficulty = true

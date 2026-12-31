@@ -28,6 +28,8 @@ static var settings_path := "user://settings.cfg"
 @export var can_continue := false
 ## Whether the player can choose between easy and hard. See `Difficulty`.
 @export var has_difficulty := false
+## The screen that the Items button opens. Without one there is no such button.
+@export var items_screen: InventoryScreen
 ## The game's own input actions to show with the controls: what the player reads,
 ## and the name of the action.
 @export var more_controls: Dictionary[String, StringName] = { }
@@ -39,6 +41,7 @@ var _continues := false
 
 @onready var _title: Label = %Title
 @onready var _play: Button = %Play
+@onready var _items: Button = %Items
 @onready var _restart: Button = %Restart
 @onready var _new: Button = %New
 @onready var _volume: HSlider = %Volume
@@ -58,6 +61,7 @@ func _ready() -> void:
 	_volume.value_changed.connect(_change_volume)
 	_set_up_difficulty()
 	_play.pressed.connect(_choose_play)
+	_items.pressed.connect(_open_items)
 	_restart.pressed.connect(restart)
 	_new.pressed.connect(_choose_new)
 	_show_controls.pressed.connect(_turn_to_controls)
@@ -95,6 +99,7 @@ func open() -> void:
 	_continues = not _started and can_continue and SaveGame.exists()
 	var play := "Continue" if _continues else "Resume" if _started else "Play"
 	_show(ProjectSettings.get_setting("application/config/name"), play)
+	_items.visible = items_screen != null and _started
 	_restart.visible = can_restart and _started
 	_new.visible = can_start_new and _started or can_restart and _continues
 
@@ -105,6 +110,7 @@ func show_end(result: String) -> void:
 	_ended = true
 	_continues = can_continue and SaveGame.exists()
 	_show(result, "Try again" if _continues else "Play again")
+	_items.hide()
 	_restart.visible = can_restart and _continues
 	_new.visible = can_start_new and _continues
 
@@ -140,6 +146,12 @@ func _show(title: String, play: String) -> void:
 	GamePause.start(get_tree())
 	show()
 	_play.grab_focus()
+
+
+## Closing that screen goes back to the game.
+func _open_items() -> void:
+	close()
+	items_screen.open()
 
 
 func _turn_to_controls() -> void:

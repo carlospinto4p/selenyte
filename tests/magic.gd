@@ -66,6 +66,19 @@ func test_it_starts_at_the_hand() -> void:
 	await close_scene(_main)
 
 
+## One spark was left on the floor in the middle of the level, where it is made.
+func test_it_has_no_sparks_before_it_flies() -> void:
+	await _open()
+	var spell := _player.magic.spell
+	var ball: Fireball = spell.projectile.instantiate()
+	_main.add_child(ball)
+	var trail: CPUParticles3D = ball.get_node("Trail")
+	check(not trail.emitting, "none where it is made")
+	ball.fly(_player, spell, 1, Vector3(0.0, 1.0, 3.0), Vector3.FORWARD)
+	check(trail.emitting, "and then behind it")
+	await close_scene(_main)
+
+
 func test_the_player_has_to_aim() -> void:
 	await _open()
 	var enemy := _add_enemy(Vector3(2.5, 0.0, -5.0))
