@@ -12,6 +12,7 @@ enum Phase {
 	LEAP,
 }
 
+const BOSSES := &"bosses"
 ## From the ring to the leap.
 const WARN_TIME := 0.7
 
@@ -31,6 +32,7 @@ var _ring := MeshInstance3D.new()
 
 func _ready() -> void:
 	super()
+	add_to_group(BOSSES)
 	var shape := TorusMesh.new()
 	shape.outer_radius = inventory.held.dive_reach
 	shape.inner_radius = shape.outer_radius - 0.15

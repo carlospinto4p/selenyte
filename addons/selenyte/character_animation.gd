@@ -19,6 +19,11 @@ const LOWEST_LANDING := 0.15
 const HEAD_MIDDLE := 0.1
 ## From the wrist to the palm, in metres.
 const PALM := 0.1
+## Out of the camera's view, it moves the model only in one of this many frames.
+const SELDOM := 4
+## How far the middle of a character is outside the view when nothing of it is in it,
+## also of a large one with a sword, in metres.
+const VIEW_MARGIN := 3.0
 ## Where the dive of the weapon it holds is, among its animations.
 const WEAPON := &"weapon"
 const DIVE := &"weapon/dive"
@@ -88,13 +93,21 @@ var _rolling := 0.0
 var _skeleton_path := NodePath()
 var _flash := StandardMaterial3D.new()
 var _flash_left := 0.0
+# The time since the model last moved.
+var _waited := 0.0
+# In which of the `SELDOM` frames it moves, so that not all do in the same one.
+var _turn := 0
 # The animations it has warned about.
 var _missing: Array[StringName] = []
+
+static var _next_turn := 0
 
 @onready var _character: ThirdPersonCharacter = get_parent()
 
 
 func _ready() -> void:
+	_turn = _next_turn
+	_next_turn = (_next_turn + 1) % SELDOM
 	var players := _character.get_node("Model").find_children("*", "AnimationPlayer", true, false)
 	if players.is_empty():
 		return
@@ -120,31 +133,59 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not is_animating():
 		return
-	var speed := Vector2(_character.velocity.x, _character.velocity.z).length()
-	var flies := not _character.is_on_floor() and delta > 0.0
-	_moving = move_toward(_moving, 1.0 if speed > 0.1 else 0.0, 6.0 * delta)
-	_flying = move_toward(_flying, 1.0 if flies else 0.0, 8.0 * delta)
-	_landing = move_toward(_landing, 0.0, landing_recovery * landing_amount * delta)
+	_walk(delta)
+	_waited += delta
+	var is_turn := Engine.get_process_frames() % SELDOM == _turn
+	if delta == 0.0 or is_turn or _is_in_view():
+		_move_model(_waited)
+		_waited = 0.0
 
-	var part := _run_part(speed)
+
+## Its steps sound at the right time, seen or not.
+func _walk(delta: float) -> void:
+	var speed := _speed()
 	var before := _phase
-	_phase += speed / lerpf(walk_stride, run_stride, part) * delta
+	_phase += speed / lerpf(walk_stride, run_stride, _run_part(speed)) * delta
 	var on_foot := _character.is_on_floor() and _rolling == 0.0
 	for footfall in FOOTFALLS:
 		if on_foot and before < footfall and _phase >= footfall:
 			stepped.emit()
 	_phase = fmod(_phase, 1.0)
 
+
+## Without a camera, everything counts as seen.
+func _is_in_view() -> bool:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return true
+	var middle := _character.middle()
+	for plane in camera.get_frustum():
+		if plane.distance_to(middle) > VIEW_MARGIN:
+			return false
+	return true
+
+
+func _move_model(delta: float) -> void:
+	var speed := _speed()
+	var flies := not _character.is_on_floor() and delta > 0.0
+	_moving = move_toward(_moving, 1.0 if speed > 0.1 else 0.0, 6.0 * delta)
+	_flying = move_toward(_flying, 1.0 if flies else 0.0, 8.0 * delta)
+	_landing = move_toward(_landing, 0.0, landing_recovery * landing_amount * delta)
+
 	_tree["parameters/walk_time/seek_request"] = _phase * _length(walk)
 	_tree["parameters/run_time/seek_request"] = _phase * _length(run)
 	_tree["parameters/land_time/seek_request"] = LOWEST_LANDING * _length(land)
-	_tree["parameters/gait/blend_amount"] = part
+	_tree["parameters/gait/blend_amount"] = _run_part(speed)
 	_tree["parameters/moving/blend_amount"] = smoothstep(0.0, 1.0, _moving)
 	_tree["parameters/landing/blend_amount"] = _landing
 	_tree["parameters/flying/blend_amount"] = smoothstep(0.0, 1.0, _flying)
 	_animate_combat(delta)
 	_tree.advance(delta)
 	_aim_upper_body()
+
+
+func _speed() -> float:
+	return Vector2(_character.velocity.x, _character.velocity.z).length()
 
 
 func is_animating() -> bool:

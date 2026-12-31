@@ -8,6 +8,11 @@ const COLOR := Color(0.35, 0.6, 1.0)
 @export var magic: Magic
 
 var _shown := -1.0
+var _style := StyleBoxFlat.new()
+
+
+func _ready() -> void:
+	_style.set_corner_radius_all(5)
 
 
 func _process(_delta: float) -> void:
@@ -27,7 +32,5 @@ func _draw() -> void:
 
 
 func _box(place: Rect2, color: Color) -> void:
-	var box := StyleBoxFlat.new()
-	box.bg_color = color
-	box.set_corner_radius_all(5)
-	draw_style_box(box, place)
+	_style.bg_color = color
+	draw_style_box(_style, place)

@@ -13,6 +13,7 @@ var _spell: Spell
 var _damage := 0
 var _way := Vector3.ZERO
 var _left := 0.0
+var _query := PhysicsShapeQueryParameters3D.new()
 
 @onready var _sound: AudioStreamPlayer3D = $Blast
 
@@ -30,6 +31,11 @@ func fly(
 	_damage = damage
 	_way = way
 	_left = spell.distance
+	var ball := SphereShape3D.new()
+	ball.radius = radius
+	_query.shape = ball
+	_query.collision_mask = 3
+	_query.exclude = [caster.get_rid()]
 	global_position = from
 	reset_physics_interpolation()
 	# Not before, or its first spark stays where the fireball was made.
@@ -44,14 +50,8 @@ func _physics_process(delta: float) -> void:
 		return
 	global_position += _way * _spell.speed * delta
 	_left -= _spell.speed * delta
-	var ball := SphereShape3D.new()
-	ball.radius = radius
-	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = ball
-	query.transform.origin = global_position
-	query.collision_mask = 3
-	query.exclude = [_caster.get_rid()]
-	for touched in get_world_3d().direct_space_state.intersect_shape(query):
+	_query.transform.origin = global_position
+	for touched in get_world_3d().direct_space_state.intersect_shape(_query):
 		var other := touched.collider as ThirdPersonCharacter
 		if other == null or (other.team != _caster.team and not other.is_rolling()):
 			_burst(other)

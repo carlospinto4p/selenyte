@@ -155,3 +155,37 @@ func test_run_does_nothing_in_the_air() -> void:
 		press_key(KEY_SHIFT, false)
 		await ticks(20)
 	await close_scene(main)
+
+
+## Out of the camera's view it moves less often, but no step is lost.
+func test_out_of_view_it_moves_less_often() -> void:
+	var main := await _open()
+	var character: ThirdPersonCharacter = main.get_node("Character")
+	var skeleton: Skeleton3D = character.find_children("*", "Skeleton3D", true, false)[0]
+	var foot := skeleton.find_bone("DEF-foot.L")
+	var camera := Camera3D.new()
+	main.add_child(camera)
+	camera.make_current()
+	character.get_node("Animation").stepped.connect(
+		func() -> void:
+			_steps += 1,
+	)
+	for seen: bool in [true, false]:
+		character.position = Vector3(3.0, 0.0, 10.0)
+		# It walks away from the camera, or up to it from behind.
+		camera.position = character.position + Vector3(0.0, 1.0, 12.0 if seen else -12.0)
+		await ticks(60)
+		_steps = 0
+		var moves := 0
+		var before := skeleton.get_bone_global_pose(foot)
+		press_key(KEY_W, true)
+		for index in 120:
+			await tick()
+			var now := skeleton.get_bone_global_pose(foot)
+			moves += 0 if now.is_equal_approx(before) else 1
+			before = now
+		press_key(KEY_W, false)
+		var place := "in view" if seen else "out of view"
+		check(moves > 100 if seen else moves in range(25, 35), "%s: %d moves" % [place, moves])
+		check(_steps in [3, 4], "%s: 3 or 4 steps, not %d" % [place, _steps])
+	await close_scene(main)

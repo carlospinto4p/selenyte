@@ -372,3 +372,11 @@ func test_model_faces_where_the_character_walks() -> void:
 	var ahead := nose.to_global(nose.get_aabb().get_center()) - character.global_position
 	check(ahead.x > 0.2, "the nose points to where it walks, not %s" % ahead)
 	await close_scene(main)
+
+
+func test_a_tick_is_one_tick() -> void:
+	var start := Engine.get_physics_frames()
+	for index in 10:
+		await tick()
+	var count := Engine.get_physics_frames() - start
+	check(count == 10, "10 ticks are 10, not %d" % count)

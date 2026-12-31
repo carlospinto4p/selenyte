@@ -1,6 +1,16 @@
 ## Changelog - selenyte
 
 
+### v0.27.3 - 31st December 2026
+
+- A character out of the camera's view moves its model in one of four frames. Its steps still
+  sound on time. With twelve such enemies, a frame takes about 0.3 ms less of the processor.
+- A fireball makes its query once, not in every tick. The bars of the boss and of the magic
+  keep their style. The bar finds the boss by the group `bosses`, which every `Boss` is in.
+- `tick` of `PlayTest` waits for exactly one physics tick. `ticks(1)` takes about two. `hears`
+  uses it, so it now waits for the number of ticks it is given.
+
+
 ### v0.27.2 - 31st December 2026
 
 - `put_at` of a character moves it to a place at once, standing still, with no slide across

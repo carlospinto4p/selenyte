@@ -77,10 +77,16 @@ func close_scene(scene: Node) -> void:
 ## Waits for physics ticks, and for the camera to follow them. `process_frame`
 ## comes before the nodes are updated, so the second one is the first after it.
 func ticks(count: int) -> void:
-	for tick in count:
-		await physics_frame
+	for index in count:
+		await tick()
 	await process_frame
 	await process_frame
+
+
+## Waits for one physics tick and no more, for a loop that counts them: `ticks(1)` takes
+## about two. The camera may be a tick behind.
+func tick() -> void:
+	await physics_frame
 
 
 ## The key by its place on the keyboard.
@@ -92,7 +98,7 @@ func press_key(key: Key, pressed: bool) -> void:
 	Input.parse_input_event(event)
 
 
-## Waits like `ticks`, and says if the player sounds at any time in it. Sounds play in real
+## Waits for physics ticks, and says if the player sounds at any time in them. Sounds play in real
 ## time, so on a busy computer a short one can start and end within one tick.
 func hears(player: Node, count: int) -> bool:
 	var ended := [false]
@@ -100,8 +106,8 @@ func hears(player: Node, count: int) -> bool:
 		ended[0] = true
 	player.finished.connect(on_end)
 	var heard := false
-	for tick in count:
-		await ticks(1)
+	for index in count:
+		await tick()
 		heard = heard or player.playing
 	player.finished.disconnect(on_end)
 	return heard or ended[0]
