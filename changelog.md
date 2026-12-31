@@ -1,6 +1,14 @@
 ## Changelog - selenyte
 
 
+### v0.24.3 - 31st December 2026
+
+- The fingers close around the sword. It lay on the back of the hand, for enemies and the
+  boss too. For a weapon of a game, `grip` of `HeldWeapon` is now the middle of the fist.
+- In the attack from the air, the left hand holds the sword too. The handle is longer, for
+  two hands, and thinner.
+
+
 ### v0.24.2 - 31st December 2026
 
 - `WalkMap` no longer makes Godot warn about slow meshes in a level with `CSGBox3D` nodes.

@@ -65,6 +65,57 @@ func test_a_sword_does_more_damage() -> void:
 	await close_scene(_main)
 
 
+func test_the_fingers_close_around_the_handle() -> void:
+	await _open()
+	_player.inventory.add(_sword)
+	await ticks(40)
+	_check_grip(_player, "standing")
+	await _picture_of_hand("grip_standing")
+	press_key(KEY_W, true)
+	press_key(KEY_SHIFT, true)
+	await ticks(25)
+	_check_grip(_player, "running")
+	press_key(KEY_W, false)
+	press_key(KEY_SHIFT, false)
+	await ticks(40)
+	press_mouse(MOUSE_BUTTON_LEFT, true)
+	await ticks(12)
+	press_mouse(MOUSE_BUTTON_LEFT, false)
+	_check_grip(_player, "in a blow")
+	await _picture_of_hand("grip_blow", [-1.0])
+	await ticks(60)
+	press_key(KEY_SPACE, true)
+	await ticks(8)
+	press_key(KEY_SPACE, false)
+	press_mouse(MOUSE_BUTTON_LEFT, true)
+	await ticks(14)
+	press_mouse(MOUSE_BUTTON_LEFT, false)
+	check(_player.attack.is_diving(), "it dives")
+	_check_grip(_player, "in a dive")
+	_check_grip(_player, "in a dive", ".L")
+	await _picture_of_hand("grip_dive")
+	while _player.attack.is_diving():
+		await ticks(1)
+	await ticks(12)
+	_check_grip(_player, "after a dive")
+	_check_grip(_player, "after a dive", ".L")
+	await _picture_of_hand("grip_landed")
+	await close_scene(_main)
+
+
+func test_enemies_hold_their_swords_too() -> void:
+	await _open()
+	for path: String in ["res://demo/swordsman.tscn", "res://addons/selenyte/combat/boss.tscn"]:
+		var enemy: Enemy = load(path).instantiate()
+		enemy.sight = 0.0
+		enemy.position = Vector3(0.0, 0.0, -4.0)
+		_main.add_child(enemy)
+		await ticks(40)
+		_check_grip(enemy, path.get_file())
+		enemy.free()
+	await close_scene(_main)
+
+
 func test_an_attack_in_the_air_strikes_all_around() -> void:
 	await _open()
 	var enemies: Array[Enemy] = []
@@ -345,8 +396,72 @@ func _jump_and_strike(pictures: bool) -> void:
 	await ticks(60)
 
 
+## Seen along the handle, the joints and the tip of each finger go around it. If they were
+## all on one side of it, the weapon would lie on the hand, not in it.
+func _check_grip(character: ThirdPersonCharacter, moment: String, side := ".R") -> void:
+	var hand: BoneAttachment3D = _hand_of(character)
+	var skeleton: Skeleton3D = hand.get_parent()
+	var to_weapon := (hand.get_child(0) as Node3D).transform.affine_inverse()
+	to_weapon *= skeleton.get_bone_global_pose(skeleton.find_bone(hand.bone_name)).affine_inverse()
+	for finger: String in ["index", "middle", "ring", "pinky"]:
+		var angles: Array[float] = []
+		var farthest := 0.0
+		for place: Vector3 in _joints(skeleton, finger + ".0%d" + side):
+			var seen := to_weapon * place
+			angles.append(atan2(seen.z, seen.x))
+			farthest = maxf(farthest, Vector2(seen.x, seen.z).length())
+		angles.sort()
+		var gap := angles[0] + TAU - angles[-1]
+		for index in angles.size() - 1:
+			gap = maxf(gap, angles[index + 1] - angles[index])
+		var about := "%s: the %s finger%s" % [moment, finger, side]
+		check(gap < PI, "%s goes around it, not open by %d degrees" % [about, rad_to_deg(gap)])
+		var far := "%s is close to it, not %.3f m away" % [about, farthest]
+		check(farthest < 0.05, far)
+
+
+## Three joints and the tip.
+func _joints(skeleton: Skeleton3D, name: String) -> Array[Vector3]:
+	var places: Array[Vector3] = []
+	for number in [1, 2, 3]:
+		var bone := skeleton.find_bone("DEF-f_" + name % number)
+		places.append(skeleton.get_bone_global_pose(bone).origin)
+		if number == 3:
+			places.append(skeleton.get_bone_global_pose(bone) * Vector3(0.0, 0.025, 0.0))
+	return places
+
+
+## From the front of the hand and from its back.
+func _picture_of_hand(name: String, sides: Array[float] = [-1.0, 1.0]) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var before := root.get_camera_3d()
+	var camera := Camera3D.new()
+	camera.fov = 30.0
+	camera.near = 0.01
+	_main.add_child(camera)
+	camera.make_current()
+	paused = true
+	var hand: BoneAttachment3D = _hand_of(_player)
+	var place := hand.global_transform.orthonormalized()
+	var middle := place * Vector3(0.0, 0.08, 0.0)
+	for side in sides:
+		var way := place.basis * Vector3(side, 0.0, -0.5)
+		camera.look_at_from_position(middle + way * 0.6, middle, place.basis.y)
+		camera.reset_physics_interpolation()
+		await process_frame
+		await save_picture(name + ("_palm" if side < 0.0 else "_back"))
+	paused = false
+	before.make_current()
+	camera.queue_free()
+
+
 func _hand() -> Node:
-	return _player.get_node("Model").find_children("*", "BoneAttachment3D", true, false)[0]
+	return _hand_of(_player)
+
+
+func _hand_of(character: ThirdPersonCharacter) -> Node:
+	return character.get_node("Model").find_children("*", "BoneAttachment3D", true, false)[0]
 
 
 func _picture(name: String) -> void:

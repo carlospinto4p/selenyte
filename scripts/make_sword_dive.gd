@@ -10,6 +10,10 @@ const RESULT := "res://addons/selenyte/items/sword_dive.tres"
 const HOLD := 0.3
 const DOWN := 0.38
 const LENGTH := 0.95
+## The middle of the left fist, from the wrist: `grip` of `HeldWeapon`, in a mirror.
+const FIST := Vector3(0.032, 0.101, 0.0)
+## From the right fist to the left one, along the handle.
+const BEHIND := 0.095
 
 var _skeleton: Skeleton3D
 var _player: AnimationPlayer
@@ -83,16 +87,26 @@ func _put_arms(upper: Vector3, lower: Vector3, blade: Vector3) -> void:
 		_aim("DEF-forearm" + side, "DEF-hand" + side, lower * inward)
 		var up := blade.normalized()
 		if side == ".L":
-			_reach(_place_of("DEF-hand.R") - up * 0.1)
-		var along := _place_of("DEF-hand" + side) - _place_of("DEF-forearm" + side)
-		along = along.slide(up).normalized()
-		_turn(_skeleton.find_bone("DEF-hand" + side), Basis(along.cross(up), along, up))
+			_reach(up)
+		_turn(_skeleton.find_bone("DEF-hand" + side), _hold(side, up))
 
 
-## Moves the left hand to the handle, behind the right one.
-func _reach(goal: Vector3) -> void:
-	for step in 20:
+## How a hand is turned to hold a blade that points `up`.
+func _hold(side: String, up: Vector3) -> Basis:
+	var along := _place_of("DEF-hand" + side) - _place_of("DEF-forearm" + side)
+	along = along.slide(up).normalized()
+	return Basis(along.cross(up), along, up)
+
+
+## Moves the left fist around the handle, behind the right one.
+func _reach(up: Vector3) -> void:
+	var right := _hold(".R", up) * (FIST * Vector3(-1.0, 1.0, 1.0))
+	var handle := _place_of("DEF-hand.R") + right - up * BEHIND
+	var goal := Vector3.ZERO
+	for step in 60:
 		for bone: String in ["DEF-forearm.L", "DEF-upper_arm.L"]:
+			# The wrist it needs moves with the way the lower arm comes from.
+			goal = handle - _hold(".L", up) * FIST
 			var from := _place_of(bone)
 			var turn := Quaternion(
 				(_place_of("DEF-hand.L") - from).normalized(),
@@ -101,7 +115,8 @@ func _reach(goal: Vector3) -> void:
 			var index := _skeleton.find_bone(bone)
 			var pose := _skeleton.get_bone_global_pose(index).basis.orthonormalized()
 			_turn(index, Basis(turn) * pose)
-	print("The left hand is %.3f m from the handle" % goal.distance_to(_place_of("DEF-hand.L")))
+	goal = handle - _hold(".L", up) * FIST
+	print("The left fist is %.3f m from the handle" % goal.distance_to(_place_of("DEF-hand.L")))
 
 
 func _place_of(bone: String) -> Vector3:

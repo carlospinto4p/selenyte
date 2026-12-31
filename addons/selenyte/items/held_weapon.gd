@@ -2,10 +2,11 @@ class_name HeldWeapon
 extends Node
 ## Shows the weapon in the hand of the character it is a child of.
 
-## Where the hand grips it, from the bone `hand` of the character's animation.
+## Where the hand grips it, from the bone `hand` of the character's animation: the middle
+## of the curled fingers.
 @export var grip := Transform3D(
 	Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN),
-	Vector3(0.02, 0.085, 0.0),
+	Vector3(-0.032, 0.101, 0.0),
 )
 
 var _shown: Weapon
