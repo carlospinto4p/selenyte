@@ -3,7 +3,8 @@ extends Camera3D
 ## A camera that orbits `target` and stays on its side of any wall.
 ##
 ## The mouse turns it while the mouse is captured, and the right stick always
-## does. The angle it has in the scene is the angle it starts at.
+## does. The angle it has in the scene is the angle it starts at. The mouse wheel, and
+## up and down on the gamepad's cross, zoom.
 
 @export var target: Node3D
 ## The point it looks at, above the target's origin.
@@ -16,6 +17,12 @@ extends Camera3D
 @export_range(0.0, 1.0, 0.01, "radians_as_degrees") var mouse_speed := deg_to_rad(0.15)
 ## The angle for each second the stick is fully tilted.
 @export_range(0.0, 720.0, 1.0, "radians_as_degrees") var stick_speed := deg_to_rad(180.0)
+@export_group("Zoom")
+## How near and how far the player can bring it.
+@export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m") var nearest := 2.0
+@export_range(0.0, 50.0, 0.1, "or_greater", "suffix:m") var farthest := 8.0
+## How far one step of the wheel moves it. 0 turns zoom off.
+@export_range(0.0, 5.0, 0.05, "suffix:m") var zoom_step := 0.5
 @export_group("Shaking")
 ## How far the picture moves at the strongest. 0 turns shaking off.
 @export_range(0.0, 1.0, 0.01, "suffix:m") var shake_distance := 0.12
@@ -57,6 +64,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		turn(motion.screen_relative * mouse_speed)
+	elif event.is_action_pressed("zoom_in"):
+		zoom(-1.0)
+	elif event.is_action_pressed("zoom_out"):
+		zoom(1.0)
 
 
 func _process(delta: float) -> void:
@@ -86,6 +97,12 @@ func shake(amount: float) -> void:
 func turn(angle: Vector2) -> void:
 	_yaw = wrapf(_yaw - angle.x, -PI, PI)
 	_pitch = clampf(_pitch - angle.y, lowest_pitch, highest_pitch)
+
+
+## Moves it away by some steps, or nearer by less than 0.
+func zoom(steps: float) -> void:
+	if zoom_step:
+		distance = clampf(distance + steps * zoom_step, nearest, farthest)
 
 
 ## How far the camera can go from `pivot` before it touches a wall.

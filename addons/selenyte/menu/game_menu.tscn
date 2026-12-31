@@ -28,7 +28,7 @@ anchor_bottom = 1.0
 theme = ExtResource("theme")
 
 [node name="Parts" type="VBoxContainer" parent="Middle"]
-theme_override_constants/separation = 48
+theme_override_constants/separation = 28
 
 [node name="Title" type="Label" parent="Middle/Parts"]
 unique_name_in_owner = true

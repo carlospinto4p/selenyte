@@ -90,6 +90,7 @@ func test_shows_the_controls_the_game_has() -> void:
 		rows[parts[index].text] = [_names(parts[index + 1]), _names(parts[index + 2])]
 	check(rows["Move"] == [["W", "A", "S", "D"], ["L"]], "the keys to move: %s" % [rows["Move"]])
 	check(rows["Look"] == [[""], ["R"]], "the mouse and a stick look: %s" % [rows["Look"]])
+	check(rows["Zoom"] == [[""], ["↑", "↓"]], "one wheel for both ways: %s" % [rows["Zoom"]])
 	check(rows["Jump"] == [["J"], []], "a changed control: %s" % [rows["Jump"]])
 	check(rows["Wave"] == [["F"], []], "a control of the game: %s" % [rows["Wave"]])
 	check(not rows.has("Restart"), "no Restart in a game without it")

@@ -147,6 +147,25 @@ func test_camera_stays_out_of_the_wall() -> void:
 	await close_scene(main)
 
 
+func test_camera_zooms() -> void:
+	var main := await open_scene("res://tests/samples/playground.tscn")
+	var camera: FollowCamera = main.get_node("Camera")
+	var start := camera.distance
+	await _turn_wheel(MOUSE_BUTTON_WHEEL_UP, 2)
+	await ticks(90)
+	var near := start - 2.0 * camera.zoom_step
+	check(absf(_camera_distance(camera) - near) < 0.05, "the wheel brings the camera nearer")
+	await _turn_wheel(MOUSE_BUTTON_WHEEL_UP, 30)
+	check(camera.distance == camera.nearest, "but not into the character")
+	await _turn_wheel(MOUSE_BUTTON_WHEEL_DOWN, 30)
+	check(camera.distance == camera.farthest, "and not away for ever")
+	press_button(JOY_BUTTON_DPAD_UP, true)
+	press_button(JOY_BUTTON_DPAD_UP, false)
+	await ticks(1)
+	check(camera.distance == camera.farthest - camera.zoom_step, "the gamepad does it too")
+	await close_scene(main)
+
+
 func test_camera_stops_at_its_pitch_limits() -> void:
 	var main := await open_scene("res://tests/samples/playground.tscn")
 	var camera: FollowCamera = main.get_node("Camera")
@@ -168,6 +187,13 @@ func test_keeps_the_controls_of_the_game() -> void:
 	InputMap.erase_action("jump")
 	DefaultInput.add_missing()
 	check(InputMap.action_get_events("jump").size() == 2, "a missing action is added")
+
+
+func _turn_wheel(way: MouseButton, steps: int) -> void:
+	for step in steps:
+		press_mouse(way, true)
+		press_mouse(way, false)
+		await process_frame
 
 
 func _camera_distance(camera: FollowCamera) -> float:

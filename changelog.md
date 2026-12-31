@@ -1,6 +1,14 @@
 ## Changelog - selenyte
 
 
+### v0.19.0 - 31st December 2026
+
+- The camera zooms with the mouse wheel, and with up and down on the gamepad's cross:
+  `FollowCamera.nearest`, `farthest` and `zoom_step`.
+- The upgrade of the magic has a picture of its own, a flame on a burst like the one of
+  the sword, since it adds damage and not mana.
+
+
 ### v0.18.0 - 31st December 2026
 
 - The menu can offer New game at any time, with `GameMenu.can_start_new`. In the demo

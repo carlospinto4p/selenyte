@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Upgrade" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://addons/selenyte/progress/upgrade.gd" id="script"]
-[ext_resource type="Texture2D" path="res://addons/selenyte/magic/fire.svg" id="picture"]
+[ext_resource type="Texture2D" path="res://addons/selenyte/progress/magic.svg" id="picture"]
 
 [resource]
 script = ExtResource("script")
