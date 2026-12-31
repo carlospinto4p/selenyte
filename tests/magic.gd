@@ -191,8 +191,18 @@ func test_the_boss_leaps_where_the_ring_is() -> void:
 
 	_player.global_position = boss.global_position + Vector3(0.0, 0.0, 6.0)
 	boss._leap_wait = 0.0
-	await ticks(200)
-	check(_player.health.current < 5, "who stays in it is hit")
+	# An ordinary blow, before or after the dive, does not count.
+	var hearts: Array[int] = []
+	var note_hearts := func() -> void:
+		hearts.append(_player.health.current)
+	boss.attack.dived.connect(note_hearts)
+	boss.attack.dive_landed.connect(note_hearts)
+	for tick in 200:
+		await ticks(1)
+		if hearts.size() == 2:
+			break
+	check(hearts.size() == 2, "it dives again and lands")
+	check(hearts.size() == 2 and hearts[0] == 5 and hearts[1] < 5, "who stays in it is hit")
 	await close_scene(_main)
 
 

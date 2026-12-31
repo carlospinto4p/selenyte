@@ -1,6 +1,16 @@
 ## Changelog - selenyte
 
 
+### v0.28.4 - 31st December 2026
+
+- `tests/blend_to_gltf.sh` makes the sample model from Blender in a copy of the project and
+  checks it there, and what `blend_to_gltf.sh` refuses. It needs Blender.
+- New tests: a blow in the same tick as the win, which does not count because the menu has
+  already paused the game; and what `new_game.sh` and `update_game.sh` refuse.
+- Two tests could pass without what they are for: the one where a hit stops an enemy's blow,
+  and the one of the boss's ring. Three tests of sounds no longer fail on a busy computer.
+
+
 ### v0.28.3 - 31st December 2026
 
 - An enemy that was hit before a restart no longer gives experience if it then dies without

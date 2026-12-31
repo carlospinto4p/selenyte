@@ -22,9 +22,9 @@ func test_time_runs_out() -> void:
 	game.time_left = 10.1
 	check(await hears(game.get_node("Sounds/Tick"), 10), "the last seconds tick")
 	game.time_left = 0.5
-	await ticks(40)
+	var heard := await hears(game.get_node("Sounds/Lose"), 40)
 	check(game.state == game.State.LOST, "no time left loses the game")
-	check(game.get_node("Sounds/Lose").playing, "with its sound")
+	check(heard, "with its sound")
 	var character: ThirdPersonCharacter = game.get_node("Character")
 	var place := character.position
 	press_key(KEY_W, true)
@@ -243,6 +243,42 @@ func test_a_new_game_from_any_level() -> void:
 		check(character.inventory.held == null, "with empty hands")
 		check(character.experience.points == 0, "and no experience")
 		check(not SaveGame.exists(), "the saved game is forgotten")
+	await close_scene(game)
+
+
+## An enemy's blow comes in the tick in which the player gets to the last exit. With a
+## crystal left the exit is shut, which shows that the blow is in time.
+func test_a_blow_in_the_tick_of_the_win() -> void:
+	var game := await _open_game(true)
+	var character: ThirdPersonCharacter = game.get_node("Character")
+	for wins: bool in [false, true]:
+		game._start_level(2)
+		game.get_node("Level/Enemies/Boss").free()
+		for crystal: Node3D in game._crystals:
+			crystal.hide()
+		game._crystals[0].visible = not wins
+		await ticks(5)
+		var enemy: Enemy = game.get_node("Level/Enemies/YardRight")
+		await tick()
+		game.state = game.State.PLAYING
+		character.health.put(1)
+		character.put_at(Transform3D(Basis.IDENTITY, Vector3(0.0, 2.74, -61.6)))
+		enemy.put_at(Transform3D(Basis.IDENTITY, Vector3(0.0, 2.74, -60.5)))
+		enemy.attack._go(Attack.Step.SWING, 0.001)
+		await tick()
+		if not wins:
+			check(character.health.is_dead(), "the blow comes in this tick")
+			check(game.state == game.State.LOST, "and loses the game with the exit shut")
+			game.start_new_game()
+			await ticks(5)
+			continue
+		check(game.state == game.State.WON, "with the exit open, the game is won")
+		await ticks(120)
+		check(game.state == game.State.WON and not character.health.is_dead(), "and stays won")
+		check(game.get_node("Menu/%Title").text == "You made it!", "as the menu says")
+		await tap_key(KEY_ENTER)
+		await ticks(5)
+		check(game._index == 0 and game.crystals_left() == 6, "Play again is the whole game")
 	await close_scene(game)
 
 

@@ -220,13 +220,17 @@ func test_a_stopped_warning_ends_in_no_swing() -> void:
 func test_a_hit_stops_the_enemys_blow() -> void:
 	await _open()
 	var enemy := await _add_enemy(Vector3(0.0, 0.0, -1.1), true)
+	# Thrown back, it would miss also if its blow went on.
+	_player.attack.push = 0.0
 	for tick in 60:
 		await ticks(1)
 		if enemy.attack.is_busy():
 			break
+	check(enemy.attack.is_winding_up(), "its blow has begun")
 	await _punch()
-	await ticks(30)
-	check(enemy.health.current == 2 and _player.health.current == 5, "the first to hit wins")
+	check(enemy.health.current == 2, "the player hits it first")
+	await ticks(25)
+	check(_player.health.current == 5, "and its blow never comes")
 	await close_scene(_main)
 
 

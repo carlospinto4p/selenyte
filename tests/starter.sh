@@ -18,6 +18,12 @@ check() { # <message> <command...>
   "$@" || { echo "FAIL: $message"; failures=$((failures + 1)); }
 }
 fails() { ! "$@" >/dev/null 2>&1; }
+refuses() { # <what it says> <command...>
+  local says=$1 status=0 output
+  shift
+  output=$("$@" 2>&1) || status=$?
+  [ "$status" -eq 2 ] && [[ $output == *"$says"* ]]
+}
 save() { # <folder> <message>
   git -C "$1" add -A
   git -C "$1" -c user.name=test -c user.email=test@example.com -c commit.gpgsign=false \
@@ -37,7 +43,13 @@ check "the name is filled in" grep -q 'config/name="Sample & Game"' "$game/proje
 check "no name is left to fill in" fails grep -rq --exclude-dir=.godot GAME_NAME "$game"
 check "the version is recorded" grep -qx "$first" "$game/addons/selenyte/version.txt"
 check "the licence goes with it" cmp "$here/LICENSE" "$game/addons/selenyte/LICENSE"
-check "a folder that exists is refused" fails "$base/scripts/new_game.sh" "$game" Other
+check "a folder that exists is refused" refuses "already exists" \
+  "$base/scripts/new_game.sh" "$game" Other
+for name in 'A "B"' 'A\B'; do
+  check "the name $name is refused" refuses "The name cannot have" \
+    "$base/scripts/new_game.sh" "$work/games/refused" "$name"
+  check "and nothing is made" [ ! -e "$work/games/refused" ]
+done
 check "the game passes its tests" timeout 60 godot --headless --fixed-fps 60 --path "$game" \
   --script res://tests/run.gd
 check "the game runs in a window" "$game/addons/selenyte/testing/run_in_window.sh" \
@@ -53,6 +65,12 @@ save "$base" two
 echo "# mine" >>"$game/addons/selenyte/follow_camera.gd"
 
 update=$base/scripts/update_game.sh
+mkdir "$work/plain"
+check "a folder without a game is not updated" refuses "is not a Godot project" \
+  "$update" "$work/plain" --apply
+check "and stays empty" rmdir "$work/plain"
+check "Selenyte itself is not updated" refuses "That is Selenyte itself" "$update" "$base" --apply
+check "and does not change" [ -z "$(git -C "$base" status --porcelain)" ]
 "$update" "$game" >"$work/preview"
 cat "$work/preview"
 check "the preview names what the game changed" \

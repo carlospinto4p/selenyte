@@ -135,9 +135,10 @@ func test_can_be_won() -> void:
 	check(game.get_node("Level/Exit/Light").visible, "without it, the exit opens")
 	check(not game.get_node("Screen/Boss").visible, "and its bar is gone")
 	await _run_to(game, Vector3(3.0, 2.7, -58.0))
-	await _run_to(game, Vector3(0.0, 2.7, -62.0))
+	_run_to(game, Vector3(0.0, 2.7, -62.0)) # Without `await`, to listen on the way.
+	var heard := await hears(game.get_node("Sounds/Win"), 150)
 	check(game.state == game.State.WON, "the exit wins the game")
-	check(game.get_node("Sounds/Win").playing, "with its sound")
+	check(heard, "with its sound")
 	check(game.get_node("Menu").visible, "the end is shown")
 	print("Level 3: %.1f s and %d hearts left" % [game.time_left, character.health.current])
 	check(character.experience.level == 6, "at level %d" % character.experience.level)

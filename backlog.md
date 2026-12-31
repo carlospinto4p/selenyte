@@ -21,26 +21,3 @@
     window, and the Avian physics library supports 0.20.
   - Check again: whether Bevy has an editor, how often it still breaks,
     and which finished 3D games use it.
-
-### 2026.12.31 (v0.25.0 scan)
-
-Each item ends with its impact and effort. "Seen" means that it was run and happened;
-the rest comes from reading the code.
-
-#### Tests
-
-- [ ] **`test_a_hit_stops_the_enemys_blow` in `tests/combat.gd:157` does not check that a
-  blow began,** so it passes if the enemy never attacks. (LOW, S)
-- [ ] **The test of the boss's ring in `tests/magic.gd:199` would accept an ordinary
-  blow.** Check the health when `dive_landed` comes. (LOW, S)
-- [ ] **Three tests ask `.playing` some ticks after a sound began,** and can fail on a
-  busy machine: `tests/world.gd:49`, `tests/demo.gd:140`, `tests/demo_rules.gd:27`. Use
-  `hears()` of `PlayTest`. (LOW, S)
-- [ ] **No test checks what `new_game.sh` and `update_game.sh` refuse:** a name with
-  quotes, a folder that is not a Godot project, and Selenyte itself. (LOW, S)
-- [ ] **Winning and dying in the same tick of the demo is not tested.** By reading, the
-  menu says "You made it!" and Play again starts only level 3. (LOW, M)
-- [ ] **`scripts/changelog-add.sh` and `.pre-commit-scripts/` have no tests.** They look
-  shared with other projects, so the tests may belong there. (LOW, M)
-- [ ] **Nothing tests `blend_to_gltf.sh` by itself.** A broken export shows only after
-  running `tests/samples/make_model.sh` by hand. (LOW, M)

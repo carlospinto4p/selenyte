@@ -40,6 +40,7 @@ Godot editor.
 | Make a new game | `scripts/new_game.sh <new folder> "<name>"` |
 | Put a version of Selenyte into a game | `scripts/update_game.sh <game folder> [version] [--apply]` |
 | Test those two and `starter/` | `tests/starter.sh` |
+| Test turning a Blender file into a model | `tests/blend_to_gltf.sh`, which needs Blender |
 | Install the hooks that check each commit and test each push | `uvx pre-commit@4.6.2 install`, once after cloning |
 | Format and lint the scripts | `uvx pre-commit@4.6.2 run --all-files` |
 
@@ -76,6 +77,7 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | `scripts/make_sword_dive.gd` | Makes the attack in the air from poses of the figure. |
 | `scripts/make_sounds.py` | Makes every sound, in the addon and in `demo/`. |
 | `tests/all.sh` | Runs every suite in `tests/` that needs no window, four at a time. |
+| `tests/blend_to_gltf.sh` | Makes the sample model in a copy of the project and checks it. |
 | `tests/character.gd` | The feet, steps, jump and landing of the figure. |
 | `tests/combat.gd` | Blows, health and what an enemy does. |
 | `tests/world.gd` | Doors, switches, platforms, checkpoints and saving. |
