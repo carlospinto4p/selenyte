@@ -54,6 +54,26 @@ func test_a_blow_points_where_it_was_made_to() -> void:
 	await close_scene(_main)
 
 
+func test_an_enemy_keeps_its_color_before_a_blow() -> void:
+	await _open()
+	var enemy := await _add_enemy(Vector3(0.0, 0.0, -1.2))
+	var mesh: MeshInstance3D = enemy.get_node("Model").find_children(
+		"*",
+		"MeshInstance3D",
+		true,
+		false,
+	)[0]
+	var before := _player.health.current
+	enemy.face(Vector3.BACK)
+	enemy.attack.start()
+	await ticks(5)
+	check(_player.health.current == before, "it waits before the blow")
+	check(mesh.material_overlay == null, "in its own color")
+	await ticks(50)
+	check(_player.health.current < before, "then it hits")
+	await close_scene(_main)
+
+
 func test_a_punch_needs_permission_and_time() -> void:
 	await _open()
 	var enemy := await _add_enemy(Vector3(0.0, 0.0, -1.2))

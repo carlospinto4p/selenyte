@@ -157,6 +157,15 @@ func test_camera_zooms() -> void:
 	check(absf(_camera_distance(camera) - near) < 0.05, "the wheel brings the camera nearer")
 	await _turn_wheel(MOUSE_BUTTON_WHEEL_UP, 30)
 	check(camera.distance == camera.nearest, "but not into the character")
+	var character: Node3D = main.get_node("Character")
+	await ticks(90)
+	check(character.visible, "which still shows")
+	camera.turn(Vector2(0.0, -2.0))
+	await ticks(90)
+	var way := camera.global_position - character.global_position
+	way.y = 0.0
+	check(way.length() > camera.nearest - 0.01, "nor from below: %.2f m" % way.length())
+	camera.turn(Vector2(0.0, 1.3))
 	await _turn_wheel(MOUSE_BUTTON_WHEEL_DOWN, 30)
 	check(camera.distance == camera.farthest, "and not away for ever")
 	press_button(JOY_BUTTON_DPAD_UP, true)

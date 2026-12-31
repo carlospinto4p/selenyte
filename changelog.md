@@ -1,6 +1,14 @@
 ## Changelog - selenyte
 
 
+### v0.22.0 - 31st December 2026
+
+- The camera zooms closer still: to 0.3 m, not 1 m. The character stays in sight, and from
+  below the camera stays behind the body.
+- Enemies keep their color before they hit, and so does the boss before it leaps. The
+  short wait before a blow is still there, and so is the ring of the boss.
+
+
 ### v0.21.0 - 31st December 2026
 
 - The controls have a page of their own in the menu.

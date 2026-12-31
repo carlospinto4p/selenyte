@@ -21,7 +21,7 @@ extends Camera3D
 @export_range(0.1, 50.0, 0.1) var reset_speed := 12.0
 @export_group("Zoom")
 ## How near and how far the player can bring it.
-@export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m") var nearest := 1.0
+@export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m") var nearest := 0.3
 @export_range(0.0, 50.0, 0.1, "or_greater", "suffix:m") var farthest := 8.0
 ## How far one step of the wheel moves it. 0 turns zoom off.
 @export_range(0.0, 5.0, 0.05, "suffix:m") var zoom_step := 0.5
@@ -38,7 +38,7 @@ extends Camera3D
 ## How fast it moves back out after a wall. It moves in at once.
 @export_range(0.1, 20.0, 0.1) var return_speed := 5.0
 ## Closer than this, the target is hidden, since it would fill the view.
-@export_range(0.0, 5.0, 0.05, "suffix:m") var hide_distance := 0.7
+@export_range(0.0, 5.0, 0.05, "suffix:m") var hide_distance := 0.25
 
 var _yaw := 0.0
 var _pitch := 0.0
@@ -95,8 +95,12 @@ func _process(delta: float) -> void:
 		return
 	var pivot := target.get_global_transform_interpolated().origin + Vector3.UP * height
 	var facing := Basis.from_euler(Vector3(_pitch, _yaw, 0.0))
-	_distance = lerpf(_distance, distance, 1.0 - exp(-return_speed * delta))
-	_distance = minf(_distance, _free_distance(pivot, facing.z))
+	var wanted := distance
+	if _pitch > 0.0:
+		# From below it would go into the body, so it stays `nearest` behind it.
+		wanted = maxf(wanted, nearest / cos(_pitch))
+	_distance = lerpf(_distance, wanted, 1.0 - exp(-return_speed * delta))
+	_distance = minf(_distance, _free_distance(pivot, facing.z * wanted))
 	global_transform = Transform3D(facing, pivot + facing.z * _distance)
 	# Only on a change, so that a game can also hide the target itself.
 	if _hides_target != (_distance < hide_distance):
@@ -132,12 +136,12 @@ func zoom(steps: float) -> void:
 		distance = clampf(distance + steps * zoom_step, nearest, farthest)
 
 
-## How far the camera can go from `pivot` before it touches a wall.
-func _free_distance(pivot: Vector3, direction: Vector3) -> float:
+## How far the camera can go from `pivot` along `way` before it touches a wall.
+func _free_distance(pivot: Vector3, way: Vector3) -> float:
 	_ball.radius = wall_margin
 	_probe.collision_mask = wall_mask
 	_probe.transform.origin = pivot
-	_probe.motion = direction * distance
+	_probe.motion = way
 	if target is CollisionObject3D:
 		_probe.exclude = [(target as CollisionObject3D).get_rid()]
-	return distance * get_world_3d().direct_space_state.cast_motion(_probe)[0]
+	return way.length() * get_world_3d().direct_space_state.cast_motion(_probe)[0]

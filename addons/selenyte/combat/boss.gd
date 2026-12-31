@@ -98,7 +98,6 @@ func _choose() -> void:
 		_ring.global_position = _spot + Vector3.UP * 0.04
 		_ring.show()
 		face(_spot - global_position)
-		(get_node("Animation") as CharacterAnimation).flash(Color(1.0, 0.3, 0.1, 0.5), WARN_TIME)
 		_way = Vector3.ZERO
 		_go(Phase.WARN)
 	elif _cast_wait <= 0.0 and distance > cast_nearest:

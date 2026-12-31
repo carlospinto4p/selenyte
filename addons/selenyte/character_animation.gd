@@ -152,10 +152,6 @@ func flash(color: Color, time: float) -> void:
 
 
 func _connect_combat() -> void:
-	_character.attack.wound_up.connect(
-		func() -> void:
-			flash(Color(1.0, 0.75, 0.2, 0.55), _character.attack.windup),
-	)
 	_character.attack.swung.connect(
 		func() -> void:
 			if _weapon:
