@@ -182,14 +182,39 @@ func _choose_play() -> void:
 		close()
 
 
+## Keeps a setting for the next time, such as one of the game itself.
+static func keep_setting(key: String, value: Variant) -> void:
+	var settings := _settings() # Keeps what else is in it.
+	settings[key] = value
+	var file := FileAccess.open(settings_path, FileAccess.WRITE)
+	if file == null or not file.store_string(JSON.stringify(settings)):
+		push_warning("The settings are not saved: " + settings_path)
+
+
+## A setting that was kept. It is `otherwise` if it is missing or of another type.
+static func kept_setting(key: String, otherwise: Variant) -> Variant:
+	return SaveGame.value(_settings(), key, otherwise)
+
+
+## JSON, since a `ConfigFile` can hold objects, and would run the scripts in them.
+static func _settings() -> Dictionary:
+	if not FileAccess.file_exists(settings_path):
+		return { }
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(settings_path)) == OK and json.data is Dictionary:
+		return json.data
+	push_warning("The settings are damaged, so they are not used: " + settings_path)
+	return { }
+
+
 func _change_volume(value: float) -> void:
 	_set_volume(value)
 	_click.play()
-	_keep("volume", value)
+	keep_setting("volume", value)
 
 
 func _saved_volume() -> float:
-	return _kept("volume", _volume.value)
+	return kept_setting("volume", _volume.value)
 
 
 func _set_up_difficulty() -> void:
@@ -200,38 +225,15 @@ func _set_up_difficulty() -> void:
 	var hard: Button = %Hard
 	easy.button_group = ButtonGroup.new()
 	hard.button_group = easy.button_group
-	var is_hard: bool = _kept("hard", false)
+	var is_hard: bool = kept_setting("hard", false)
 	Difficulty.choose(get_tree(), is_hard)
 	(hard if is_hard else easy).set_pressed_no_signal(true)
 	hard.toggled.connect(
 		func(chosen: bool) -> void:
 			_click.play()
 			Difficulty.choose(get_tree(), chosen)
-			_keep("hard", chosen),
+			keep_setting("hard", chosen),
 	)
-
-
-func _keep(key: String, value: Variant) -> void:
-	var settings := _settings() # Keeps what else is in it.
-	settings[key] = value
-	var file := FileAccess.open(settings_path, FileAccess.WRITE)
-	if file == null or not file.store_string(JSON.stringify(settings)):
-		push_warning("The settings are not saved: " + settings_path)
-
-
-func _kept(key: String, otherwise: Variant) -> Variant:
-	return SaveGame.value(_settings(), key, otherwise)
-
-
-## JSON, since a `ConfigFile` can hold objects, and would run the scripts in them.
-func _settings() -> Dictionary:
-	if not FileAccess.file_exists(settings_path):
-		return { }
-	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(settings_path)) == OK and json.data is Dictionary:
-		return json.data
-	push_warning("The settings are damaged, so they are not used: " + settings_path)
-	return { }
 
 
 func _set_volume(value: float) -> void:

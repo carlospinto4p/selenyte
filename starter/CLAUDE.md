@@ -19,6 +19,7 @@ Selenyte, or extend its scripts and scenes from the game.
 | Play | `godot --path .` |
 | Open the editor | `godot --path . --editor` |
 | Run the tests | `godot --headless --fixed-fps 60 --path . --script res://tests/run.gd` |
+| Run the tests with some text in their name | the same, with ` -- --only=<text>` at the end |
 | Take pictures and measure the speed | `addons/selenyte/testing/run_in_window.sh res://tests/window.gd` |
 | Turn a Blender file into a model | `addons/selenyte/models/blend_to_gltf.sh <model.blend> <folder/model.glb>` |
 | Update Selenyte, from its own folder | `scripts/update_game.sh <this folder> [version] [--apply]` |

@@ -282,19 +282,35 @@ func _check_speed(character: CharacterBody3D, expected: float, message: String) 
 
 func test_notices_a_failure() -> void:
 	var output: Array[String] = []
-	var arguments := [
+	var code := _run_failing([], output)
+	check(code == 1, "a failed test exits with 1, not %d" % code)
+	check("FAIL: sample check" in output[0], "it names the failed check")
+	check("FAILED: 2" in output[0], "it counts the check and the script error: " + output[0])
+	check("sample end" in output[0], "the tests after an error still run")
+
+
+func test_runs_only_the_tests_with_a_name() -> void:
+	var output: Array[String] = []
+	var code := _run_failing(["--only=next_one"], output)
+	check(code == 0 and "All tests passed" in output[0], "the failing ones are left out")
+	check("sample end" in output[0], "and the chosen one runs")
+	output.clear()
+	code = _run_failing(["--only=nothing_like_this"], output)
+	check(code == 1, "a name that no test has is a failure, not %d" % code)
+
+
+func _run_failing(options: Array[String], output: Array[String]) -> int:
+	var arguments: Array[String] = [
 		"--headless",
 		"--fixed-fps",
 		"60",
 		"--path",
 		ProjectSettings.globalize_path("res://"),
+		"--script",
+		"res://tests/samples/failing.gd",
+		"--",
 	]
-	arguments += ["--script", "res://tests/samples/failing.gd"]
-	var code := OS.execute(OS.get_executable_path(), arguments, output, true)
-	check(code == 1, "a failed test exits with 1, not %d" % code)
-	check("FAIL: sample check" in output[0], "it names the failed check")
-	check("FAILED: 2" in output[0], "it counts the check and the script error: " + output[0])
-	check("sample end" in output[0], "the tests after an error still run")
+	return OS.execute(OS.get_executable_path(), arguments + options, output, true)
 
 
 func test_model_from_blender() -> void:

@@ -31,6 +31,7 @@ Godot editor.
 | Test experience and upgrades | `godot --headless --fixed-fps 60 --path . --script res://tests/progress.gd` |
 | Test magic, the boss and the difficulty | `godot --headless --fixed-fps 60 --path . --script res://tests/magic.gd` |
 | Run the tests that need a window | `addons/selenyte/testing/run_in_window.sh res://tests/window.gd` |
+| Run the tests with some text in their name | any of these, with ` -- --only=<text>` at the end, or ` --only=<text>` for `run_in_window.sh` |
 | Turn a Blender file into a model | `addons/selenyte/models/blend_to_gltf.sh <model.blend> <folder/model.glb>` |
 | Make the sample model again, after a change to that | `tests/samples/make_model.sh`, then the tests |
 | Make the sword's attack in the air again | `godot --headless --path . --script res://scripts/make_sword_dive.gd` |

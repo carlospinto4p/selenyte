@@ -6,9 +6,12 @@ extends SceneTree
 ## Without a window, for everything that does not need a picture or the mouse:
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/run.gd
 ## With one, that nobody sees: `run_in_window.sh`, next to this file.
+##
+## To run only the tests with some text in their name, add `-- --only=<text>`.
 
 ## Where `save_picture` writes. `run_in_window.sh` sets it.
 const PICTURES_ARGUMENT := "--pictures="
+const ONLY_ARGUMENT := "--only="
 
 var _failures := 0
 var _errors := ErrorCounter.new()
@@ -23,11 +26,15 @@ func _initialize() -> void:
 	# Its own file, so that a test neither reads nor changes the player's volume.
 	GameMenu.settings_path = "user://test_settings_%d.json" % OS.get_process_id()
 	SaveGame.path = "user://test_save_%d.dat" % OS.get_process_id()
+	var only := _argument(ONLY_ARGUMENT)
+	var ran := 0
 	for method in get_method_list():
 		var test: String = method.name
-		if test.begins_with("test_"):
+		if test.begins_with("test_") and (only.is_empty() or only in test):
+			ran += 1
 			await call(test)
 			SaveGame.erase()
+	check(ran > 0 or only.is_empty(), "a test has %s in its name" % only)
 	if FileAccess.file_exists(GameMenu.settings_path):
 		DirAccess.remove_absolute(GameMenu.settings_path)
 	OS.remove_logger(_errors)
@@ -139,10 +146,7 @@ func move_mouse(by: Vector2) -> void:
 
 ## Saves what the window shows as `<name>.png`.
 func save_picture(name: String) -> void:
-	var folder := ""
-	for argument in OS.get_cmdline_user_args():
-		if argument.begins_with(PICTURES_ARGUMENT):
-			folder = argument.trim_prefix(PICTURES_ARGUMENT)
+	var folder := _argument(PICTURES_ARGUMENT)
 	if folder.is_empty() or DisplayServer.get_name() == "headless":
 		check(false, "the picture %s needs run_in_window.sh" % name)
 		return
@@ -181,6 +185,14 @@ func measure_speed(name: String, frames := 120) -> void:
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1e6,
 		]
 	)
+
+
+## What comes after `name` among the arguments after `--`, or nothing.
+func _argument(name: String) -> String:
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with(name):
+			return argument.trim_prefix(name)
+	return ""
 
 
 ## A script error ends the test it is in, which would then look like a pass.

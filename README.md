@@ -95,7 +95,8 @@ This exports the model as glTF and imports it into Godot. It needs
 Write a script that extends `PlayTest`, with a method for each test whose name
 starts with `test_`. It can press keys and gamepad buttons, move the sticks and
 the mouse, save pictures and measure how long a frame takes. `tests/run.gd` and
-`tests/window.gd` are examples.
+`tests/window.gd` are examples. `-- --only=<text>` at the end of the command runs only
+the tests with that text in their name.
 
 The mouse and the pictures need a window. `run_in_window.sh` opens one that
 nobody sees. It needs Linux and [cage](https://github.com/cage-kiosk/cage).

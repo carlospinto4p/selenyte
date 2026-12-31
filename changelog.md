@@ -1,6 +1,14 @@
 ## Changelog - selenyte
 
 
+### v0.26.0 - 31st December 2026
+
+- `-- --only=<text>` after the command of a test runs only the tests with that text in their
+  name. `run_in_window.sh` takes `--only=<text>` too. A text that no test has is a failure.
+- A game can keep settings of its own, with `GameMenu.keep_setting` and
+  `GameMenu.kept_setting`.
+
+
 ### v0.25.2 - 31st December 2026
 
 - The settings are in `settings.json`, not `settings.cfg`: a changed file of the old kind could

@@ -97,6 +97,14 @@ func test_keeps_the_volume() -> void:
 	await close_scene(game)
 
 
+func test_a_game_keeps_its_own_settings() -> void:
+	check(GameMenu.kept_setting("own", "first") == "first", "a setting starts with its first value")
+	GameMenu.keep_setting("own", "second")
+	GameMenu.keep_setting("other", true)
+	check(GameMenu.kept_setting("own", "first") == "second", "and is still there after another")
+	check(GameMenu.kept_setting("own", 0) == 0, "but not as another type")
+
+
 func test_a_foreign_settings_file_runs_nothing() -> void:
 	var script := "user://test_foreign_%d.gd" % OS.get_process_id()
 	_write(script, "extends RefCounted\nfunc _init() -> void:\n\tEngine.set_meta(&\"ran\", true)\n")
