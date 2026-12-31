@@ -106,7 +106,7 @@ func _fight_boss(game: Node) -> void:
 			if ball._caster == boss and ball._left > 0.0:
 				danger = danger or ball.global_position.distance_to(character.middle()) < 3.0
 		press_key(KEY_W, far > 1.6)
-		press_key(KEY_Q, far > 4.0 and tick % 4 < 2)
+		press_key(KEY_E, far > 4.0 and tick % 4 < 2)
 		press_mouse(MOUSE_BUTTON_RIGHT, danger and tick % 4 < 2)
 		press_mouse(MOUSE_BUTTON_LEFT, not danger and far < 2.4 and tick % 4 < 2)
 		await ticks(1)
@@ -117,7 +117,7 @@ func _fight_boss(game: Node) -> void:
 			await _picture("boss")
 		if boss.health.is_dead() or game.state != game.State.PLAYING:
 			break
-	for key: Key in [KEY_W, KEY_Q]:
+	for key: Key in [KEY_W, KEY_E]:
 		press_key(key, false)
 	press_mouse(MOUSE_BUTTON_LEFT, false)
 	press_mouse(MOUSE_BUTTON_RIGHT, false)

@@ -18,7 +18,7 @@ func test_a_fireball_flies_and_hits() -> void:
 	var behind := _add_enemy(Vector3(0.0, 0.0, 13.0))
 	enemy.sight = 1.0
 	_player.rotation.y = PI
-	await tap_key(KEY_Q)
+	await tap_key(KEY_E)
 	await ticks(12)
 	check(_balls().size() == 1, "one flies")
 	await _picture("fireball")

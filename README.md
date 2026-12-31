@@ -28,7 +28,7 @@ addons/selenyte/testing/run_in_window.sh res://tests/window.gd   # mouse, pictur
 | Jump | Space | Bottom button (A) |
 | Attack, in the demo | Left mouse button | X |
 | Roll, in the demo | Right mouse button | B |
-| Magic, in the demo | Q | Right shoulder button |
+| Magic, in the demo | E | Right shoulder button |
 | Items and stats, in the demo | Tab | Y |
 | Menu | Escape | Start |
 

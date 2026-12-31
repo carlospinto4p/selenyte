@@ -1,6 +1,11 @@
 ## Changelog - selenyte
 
 
+### v0.16.1 - 31st December 2026
+
+- Magic is now on E instead of Q.
+
+
 ### v0.16.0 - 31st December 2026
 
 - Added magic: Q or the right shoulder button throws a fireball. It has three charges,
