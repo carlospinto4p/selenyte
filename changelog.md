@@ -1,6 +1,12 @@
 ## Changelog - selenyte
 
 
+### v0.18.0 - 31st December 2026
+
+- The menu can offer New game at any time, with `GameMenu.can_start_new`. In the demo
+  it starts from the first level and forgets the saved game.
+
+
 ### v0.17.0 - 31st December 2026
 
 - A spell now uses mana, shown in a bar, instead of one of three charges. The mana

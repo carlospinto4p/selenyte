@@ -3,6 +3,8 @@ extends "res://tests/demo_player.gd"
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/demo_rules.gd
 ## In a window, with `run_in_window.sh`, it also saves pictures.
 
+const SWORD := "res://addons/selenyte/items/sword.tres"
+
 
 func test_exit_needs_every_crystal() -> void:
 	var game := await _open_game()
@@ -107,7 +109,7 @@ func test_goes_on_from_a_checkpoint() -> void:
 func test_goes_on_in_the_second_level() -> void:
 	var game := await _open_game()
 	var character: ThirdPersonCharacter = game.get_node("Character")
-	character.inventory.add(load("res://addons/selenyte/items/sword.tres"))
+	character.inventory.add(load(SWORD))
 	game._start_level(1)
 	SaveGame.write(game._level_start)
 	await ticks(5)
@@ -132,6 +134,38 @@ func test_goes_on_in_the_second_level() -> void:
 	await ticks(5)
 	check(character.position.distance_to(Vector3(0.0, 0.0, 3.0)) < 0.1, "and Restart its start")
 	check(game._index == 1 and not game.get_node("Level/CheckpointArena").is_up, "with no flag up")
+	await close_scene(game)
+
+
+func test_a_new_game_from_any_level() -> void:
+	var game := await _open_game()
+	var character: ThirdPersonCharacter = game.get_node("Character")
+	for lost: bool in [false, true]:
+		character.inventory.add(load(SWORD))
+		character.experience.gain(5)
+		game._start_level(1)
+		SaveGame.write(game._level_start)
+		await ticks(5)
+		if lost:
+			await _run_to(game, Vector3(3.0, 0.0, -2.0))
+			game.time_left = 0.1
+			await ticks(10)
+		else:
+			await tap_key(KEY_ESCAPE)
+		var button: Button = game.get_node_or_null("Menu/%New")
+		check(button != null and button.is_visible_in_tree(), "the menu offers a new game")
+		if button == null:
+			break
+		await _picture("new_game_lost" if lost else "new_game")
+		button.grab_focus()
+		await tap_key(KEY_ENTER)
+		await ticks(5)
+		check(not game.get_node("Menu").visible and game._index == 0, "it is in the first level")
+		check(game.crystals_left() == 6, "with every crystal")
+		check(game.time_left == game.get_node("Level").time_limit, "and all the time")
+		check(character.inventory.held == null, "with empty hands")
+		check(character.experience.points == 0, "and no experience")
+		check(not SaveGame.exists(), "the saved game is forgotten")
 	await close_scene(game)
 
 

@@ -47,6 +47,7 @@ var _exit: Node3D
 
 func _ready() -> void:
 	_menu.restarted.connect(restart)
+	_menu.new_game_chosen.connect(start_new_game)
 	_menu.continued.connect(
 		func() -> void:
 			_go_back_to(SaveGame.read()),
@@ -82,6 +83,11 @@ func restart() -> void:
 		SaveGame.erase()
 	else:
 		SaveGame.write(_level_start)
+
+
+func start_new_game() -> void:
+	_go_back_to(_first_moment)
+	SaveGame.erase()
 
 
 func save_state() -> Dictionary:

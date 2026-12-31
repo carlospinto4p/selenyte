@@ -50,6 +50,10 @@ text = "Play"
 unique_name_in_owner = true
 text = "Restart"
 
+[node name="New" type="Button" parent="Middle/Parts/Sides/Choices"]
+unique_name_in_owner = true
+text = "New game"
+
 [node name="Quit" type="Button" parent="Middle/Parts/Sides/Choices"]
 unique_name_in_owner = true
 text = "Quit"

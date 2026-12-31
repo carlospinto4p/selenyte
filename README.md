@@ -191,8 +191,9 @@ SaveGame.write(SaveGame.capture(self))   # on a checkpoint's `reached`
 SaveGame.restore(self, SaveGame.read())  # on the menu's `continued`
 ```
 
-- Turn on the menu's `can_continue` for its Continue and Try again buttons. Call
-  `SaveGame.erase()` on `restarted`, and before `show_end` when the game is won.
+- Turn on the menu's `can_continue` for its Continue and Try again buttons. If Restart
+  does not go back to the very beginning, also turn on `can_start_new`, and connect
+  `new_game_chosen`. Call `SaveGame.erase()` on it, or on `restarted`, and before `show_end` when the game is won.
 - Characters and the nodes above are saved by themselves. For anything else, add
   the node to the group `saved` and give it `save_state()`, which returns a
   Dictionary, and `load_state(state)`.

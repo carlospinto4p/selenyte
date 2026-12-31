@@ -117,6 +117,7 @@ mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
 [node name="Menu" parent="." instance=ExtResource("menu")]
+can_start_new = true
 can_continue = true
 has_difficulty = true
 more_controls = Dictionary[String, StringName]({
