@@ -115,6 +115,10 @@ Characters hit only those of another `team`. With a `WalkMap` node in
 the level, an enemy finds a way around walls and through open doors. Without one
 it walks straight at its target.
 
+Before a blow, an enemy pulls its arm back and waits for the `windup` of its `Attack`. For
+a model of your own, `blow_hold` and `blow_turns` in the `Animation` node say how, and
+`blow_hold` in a `Weapon`.
+
 ## Add items
 
 1. Add `items/inventory_screen.tscn` after the menu, and set its `inventory` to the
@@ -204,6 +208,8 @@ SaveGame.restore(self, SaveGame.read())  # on the menu's `continued`
   `SaveGame.value(state, "open", false)`: it gives the last one when a file that someone
   changed has none, or one of another type.
 - What a character carries is saved too, by the file of each item.
+- If `SaveGame.write` fails, it returns `false` and gives a warning, and a `Checkpoint`
+  does not say "Saved".
 - There is one saved game. A damaged file is not used. Raise `SaveGame.version` when
   the game has changed so much that older saved games no longer fit.
 - With several levels, let the main scene save which one it is in, and open it in its

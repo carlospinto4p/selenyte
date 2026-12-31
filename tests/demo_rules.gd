@@ -67,6 +67,25 @@ func test_a_fall_goes_back_to_the_start() -> void:
 	await close_scene(game)
 
 
+func test_enemies_start_with_all_their_health_after_hard_is_chosen() -> void:
+	var game := await _open_game(true)
+	Difficulty.choose(self, true)
+	for again: String in ["Restart", "New game"]:
+		if again == "Restart":
+			await tap_key(KEY_R)
+		else:
+			game.start_new_game()
+		await ticks(2)
+		for enemy: Enemy in game.get_node("Level/Enemies").get_children():
+			var health := enemy.health
+			check(
+				health.current == health.maximum,
+				"%s: %s has %d of %d" % [again, enemy.name, health.current, health.maximum],
+			)
+	Difficulty.choose(self, false)
+	await close_scene(game)
+
+
 func test_goes_on_from_a_checkpoint() -> void:
 	var game := await _open_game()
 	var character: ThirdPersonCharacter = game.get_node("Character")

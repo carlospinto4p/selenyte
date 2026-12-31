@@ -134,6 +134,54 @@ func test_the_player_saves_again_at_a_flag() -> void:
 	await close_scene(_main)
 
 
+func test_the_flag_does_not_say_saved_when_it_is_not() -> void:
+	await _open()
+	var flag := _add_checkpoint(Vector3(3.0, 0.0, 5.0))
+	var save := func() -> void:
+		SaveGame.write(SaveGame.capture(_main))
+	flag.reached.connect(save)
+	flag.save_chosen.connect(save)
+	var place := SaveGame.path
+	SaveGame.path = "user://no_such_folder/save.dat"
+	_put_player(flag.position)
+	await ticks(5)
+	check(flag.is_up and not flag._words.visible, "the flag is up, and says nothing")
+	await ticks(60)
+	var bursts := _main.find_children("*", "CPUParticles3D", true, false).size()
+	await tap_key(KEY_F)
+	check(not flag._words.visible, "nor when the player saves again")
+	var more := _main.find_children("*", "CPUParticles3D", true, false).size() - bursts
+	check(more == 0, "and nothing looks as if it had")
+	await ticks(2)
+	SaveGame.path = place
+	check(flag._prompt.visible, "the player can try again")
+	await tap_key(KEY_F)
+	check(flag._words.visible and SaveGame.exists(), "and then it says so")
+	await close_scene(_main)
+
+
+func test_a_save_that_fails_warns_and_keeps_the_old_one() -> void:
+	var place := SaveGame.path
+	SaveGame.write({ "a": { "b": 1 } })
+	var before := _errors.warnings
+	# Writing to this device always fails, as on a full disk.
+	var disk := DirAccess.open("user://")
+	check(disk.create_link("/dev/full", place + ".new") == OK, "there is a full disk")
+	check(not SaveGame.write({ "a": { "b": 2 } }), "a full disk: it says so")
+	check(_errors.warnings == before + 1, "with a warning")
+	disk.remove(place + ".new")
+	check(SaveGame.read() == { "a": { "b": 1 } }, "and the old one is still there")
+	# A file cannot take the place of a folder.
+	SaveGame.path = place + "_folder"
+	disk.make_dir(SaveGame.path)
+	before = _errors.warnings
+	check(not SaveGame.write({ "a": { } }), "no rename: it says so")
+	check(_errors.warnings == before + 1, "with a warning too")
+	disk.remove(SaveGame.path + ".new")
+	disk.remove(SaveGame.path)
+	SaveGame.path = place
+
+
 func test_everything_comes_back_from_the_file() -> void:
 	await _open()
 	var switch := _add_switch(Vector3(3.0, 0.0, 5.0), true)

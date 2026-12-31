@@ -33,6 +33,11 @@ const DIVE := &"weapon/dive"
 ## Where in a blow it starts, to skip a slow start, and how fast it goes.
 @export_range(0.0, 3.0, 0.01, "suffix:s") var blow_start := 0.1
 @export_range(0.1, 5.0, 0.05) var blow_speed := 1.4
+## Where in a blow the arm is furthest back. It waits there while an enemy warns.
+@export_range(0.0, 3.0, 0.01, "suffix:s") var blow_hold := 0.12
+## How far the upper body turns for that in each of the `blows`, in degrees, to bring
+## the arm further back. More than 0 for a blow of the left arm, less for the right.
+@export var blow_turns: Array[float] = [55.0, -55.0]
 @export var roll := &"Roll"
 @export var pain := &"Hit_Chest"
 @export var fall := &"Death01"
@@ -65,6 +70,11 @@ var _action_time := 0.0
 var _action_speed := 1.0
 var _acting := 0.0
 var _next_blow := 0
+# The arm is back, and the blow is still to come.
+var _winds := false
+# The blow does not start before this place in it, where the warning left the arm.
+var _drawn := 0.0
+var _turned := 0.0
 # How much of the action the legs do too: all of it while it stands still.
 var _whole := 0.0
 var _has_legs := false
@@ -150,6 +160,8 @@ func act(animation: StringName, from := 0.0, speed := 1.0, has_legs := false) ->
 	_action = animation
 	_action_time = from
 	_action_speed = speed
+	_winds = false
+	_drawn = 0.0
 
 
 ## The middle of the head, seen from the character. Without such a bone, it is its origin.
@@ -181,14 +193,16 @@ func flash(color: Color, time: float) -> void:
 
 
 func _connect_combat() -> void:
+	_character.attack.wound_up.connect(
+		func() -> void:
+			_start_blow(0.0)
+			_winds = true,
+	)
 	_character.attack.swung.connect(
 		func() -> void:
-			if _weapon:
-				_next_blow %= _weapon.blows.size()
-				act(_weapon.blows[_next_blow], _weapon.blow_start, _weapon.blow_speed, true)
-			else:
-				_next_blow %= blows.size()
-				act(blows[_next_blow], blow_start, blow_speed)
+			var warned := _winds
+			_start_blow(_weapon.blow_start if _weapon else blow_start)
+			_drawn = _hold() if warned else 0.0
 			_next_blow += 1,
 	)
 	_character.attack.dived.connect(
@@ -216,19 +230,41 @@ func _connect_combat() -> void:
 	_character.health.died.connect(flash.bind(Color(1.0, 1.0, 1.0, 0.7), 0.12))
 
 
+func _start_blow(from: float) -> void:
+	if _weapon:
+		_next_blow %= _weapon.blows.size()
+		act(_weapon.blows[_next_blow], from, _weapon.blow_speed, true)
+	else:
+		_next_blow %= blows.size()
+		act(blows[_next_blow], from, blow_speed)
+
+
+func _hold() -> float:
+	return _weapon.blow_hold if _weapon else blow_hold
+
+
 func _animate_combat(delta: float) -> void:
 	if _flash_left > 0.0:
 		_flash_left -= delta
 		if _flash_left <= 0.0:
 			_cover_with(null)
 
+	var turn := 0.0
+	if _winds and _weapon == null and _next_blow < blow_turns.size():
+		turn = deg_to_rad(blow_turns[_next_blow])
+	_turned = move_toward(_turned, turn, (8.0 if _winds else 14.0) * delta)
 	_action_time += delta * _action_speed
 	if _action == DIVE and _character.attack.is_diving():
 		_action_time = minf(_action_time, _weapon.dive_hold)
+	if _winds:
+		_action_time = minf(_action_time, _hold())
+		if not _character.attack.is_winding_up(): # Something stopped the blow.
+			_winds = false
+			_action = &""
 	var acts := _action != &"" and _action_time < _length(_action) - 0.15
 	_acting = move_toward(_acting, 1.0 if acts else 0.0, (20.0 if acts else 6.0) * delta)
 	if _action:
-		var time := minf(_action_time, _length(_action) - 0.01)
+		var time := _action_place()
 		_tree["parameters/action_time/seek_request"] = time
 		_tree["parameters/whole_action_time/seek_request"] = time
 	_whole = move_toward(_whole, 1.0 if _moves_legs() else 0.0, 8.0 * delta)
@@ -252,6 +288,11 @@ func _animate_combat(delta: float) -> void:
 	if _player.has_animation(fall):
 		_tree["parameters/fall_time/seek_request"] = minf(_fallen, _length(fall) - 0.01)
 		_tree["parameters/falling/blend_amount"] = minf(_fallen * 8.0, 1.0)
+
+
+## Where in the action it is now.
+func _action_place() -> float:
+	return minf(maxf(_action_time, _drawn), _length(_action) - 0.01)
 
 
 func _moves_legs() -> bool:
@@ -311,7 +352,7 @@ func _aim_upper_body() -> void:
 	if above == -1:
 		return
 	var animation := _player.get_animation(_action)
-	var time := minf(_action_time, animation.length - 0.01)
+	var time := _action_place()
 	var aimed := Quaternion.IDENTITY
 	var bone := top
 	while bone != -1:
@@ -322,6 +363,7 @@ func _aim_upper_body() -> void:
 		else:
 			aimed = animation.rotation_track_interpolate(track, time) * aimed
 		bone = skeleton.get_bone_parent(bone)
+	aimed = Quaternion(Vector3.UP, _turned) * aimed
 	var hips := skeleton.get_bone_global_pose(above).basis.get_rotation_quaternion()
 	var now := skeleton.get_bone_pose_rotation(top)
 	skeleton.set_bone_pose_rotation(top, now.slerp(hips.inverse() * aimed, part))

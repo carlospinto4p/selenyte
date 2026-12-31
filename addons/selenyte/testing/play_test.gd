@@ -50,7 +50,7 @@ func _initialize() -> void:
 ## With no pause at all, Jolt warns that it has too many jobs waiting.
 func _process(_delta: float) -> bool:
 	if _pauses:
-		OS.delay_msec(2)
+		OS.delay_usec(200)
 	return false
 
 
@@ -200,6 +200,7 @@ class ErrorCounter:
 	extends Logger
 
 	var count := 0
+	var warnings := 0
 
 
 	func _log_error(
@@ -212,5 +213,7 @@ class ErrorCounter:
 		error_type: int,
 		_backtraces: Array[ScriptBacktrace],
 	) -> void:
-		if error_type != ERROR_TYPE_WARNING:
+		if error_type == ERROR_TYPE_WARNING:
+			warnings += 1
+		else:
 			count += 1

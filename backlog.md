@@ -27,44 +27,11 @@
 Each item ends with its impact and effort. "Seen" means that it was run and happened;
 the rest comes from reading the code.
 
-#### Security
-
-- [ ] **Say `--disable-autoexec` in `addons/selenyte/models/blend_to_gltf.sh`,** so that
-  scripts inside a `.blend` never run. They should be off already; not checked. (LOW, S)
-- [ ] **Decide whether new commits should use a GitHub noreply address.** The repository
-  is public, and each commit shows the author's own. Old commits would stay as they are.
-  (LOW, S)
-
-#### Performance
-
-- [ ] **Most of the time of the tests is a pause of 2 ms in each frame:** `_process` in
-  `addons/selenyte/testing/play_test.gd`. The 11 suites without a window took about 99 s
-  on 2026-12-31, on a busy machine. With 0.2 ms they took about 30 s, with none about
-  21 s, and all passed. Use `OS.delay_usec(200)`: the comment there says that without a
-  pause Jolt warns of too many jobs, which was not seen. Try it in a window too. (HIGH, S)
-- [ ] **`tests/demo.gd` in a window may not fit in the 60 s of `run_in_window.sh`.** It
-  took 26 to 36 s without one. Measure it after the item above. (LOW, S)
-- [ ] **Each burst makes a new material, mesh and curve:** `addons/selenyte/burst.gd:20`.
-  A game without the fireball may build the shader again each time. Share them between
-  bursts. Whether it is visible was not measured. (LOW, S)
-
 #### Refactoring and faults
 
-- [ ] **On Hard, starting the level again brings enemies back wounded.** Seen in the demo:
-  choose Hard, restart, and each enemy has 3 of its 5 health. The start of the level is
-  kept before the player can choose, and a character saves its health as a number
-  (`save_state` in `addons/selenyte/third_person_character.gd`, `apply_difficulty` in
-  `combat/enemy.gd`). By reading, New game does the same, and so does a saved game after
-  a change of difficulty. Save which part of its health an enemy has. Test both
-  directions, in memory and from a file. (HIGH, S)
-- [ ] **The flag says "Saved" even if saving failed.** `addons/selenyte/world/checkpoint.gd`
-  shows it before the game writes, the demo ignores what `SaveGame.write` returns, and
-  `write` gives no warning for a write or a rename that fails. Warn in each case, and
-  decide how the flag learns the result. (MED, M)
-- [ ] **An enemy shows no warning before an ordinary blow.** It stands still for the time
-  of `windup`, and nothing uses the signal `wound_up` of `combat/attack.gd`, though the
-  README says that on hard they "warn for less time". Decide with the owner what it
-  looks like. (MED, S)
+- [ ] **Changing between easy and hard and back heals a wounded enemy.** By the numbers in
+  `apply_difficulty` of `combat/enemy.gd`: 2 of 3 becomes 4 of 5, and then 3 of 3, because
+  each change rounds up. Found on 2026-12-31. (LOW, S)
 - [ ] **Each screen has to block the keys of the others.** `GameMenu` restarts or opens
   even while another screen has paused the game, so `inventory_screen.gd` and
   `upgrade_screen.gd` swallow its keys, and a game's own screen must copy that. Let

@@ -161,6 +161,66 @@ func test_an_enemy_comes_warns_and_hits() -> void:
 	await close_scene(_main)
 
 
+func test_an_enemy_pulls_its_arm_back_before_a_blow() -> void:
+	await _open()
+	for hand: String in ["DEF-hand.L", "DEF-hand.R", "sword"]:
+		var armed := hand == "sword"
+		var bone := "DEF-hand.R" if armed else hand
+		var enemy: Enemy = load("res://demo/swordsman.tscn" if armed else ENEMY).instantiate()
+		enemy.position = _player.global_position + Vector3(0.0, 0.0, -1.2)
+		enemy.sight = 0.0
+		_main.add_child(enemy)
+		enemy.face(Vector3.BACK)
+		await ticks(20)
+		if hand == "DEF-hand.R":
+			enemy.attack.start() # The second blow is with the right.
+			await ticks(100)
+		_player.revive()
+		_player.global_position = enemy.global_position + Vector3(0.0, 0.0, 1.2)
+		var before := _player.health.current
+		enemy.attack.start()
+		await ticks(20)
+		var back := _place_of(enemy, bone)
+		check(_player.health.current == before, "%s: the blow is still to come" % hand)
+		await _picture("arm_back_" + hand)
+		await ticks(4)
+		var moved := _place_of(enemy, bone).distance_to(back)
+		check(moved < 0.02, "%s: the arm waits there, and moves %.2f m" % [hand, moved])
+		check(back.y > 1.2, "%s: it is up, at %.2f m" % [hand, back.y])
+		# The front of a character is -Z.
+		check(back.z > (0.5 if armed else -0.05), "%s: and back, at %.2f m" % [hand, back.z])
+		while _player.health.current == before and enemy.attack.is_busy():
+			await ticks(1)
+		var front := _place_of(enemy, bone)
+		check(_player.health.current < before, "%s: then it hits" % hand)
+		check(front.z < back.z - 0.35, "%s: with the arm in front, at %.2f" % [hand, front.z])
+		await _picture("arm_front_" + hand)
+		enemy.free()
+	await close_scene(_main)
+
+
+func test_a_stopped_warning_ends_in_no_swing() -> void:
+	await _open()
+	var enemy: Enemy = load("res://demo/swordsman.tscn").instantiate()
+	enemy.position = _player.global_position + Vector3(0.0, 0.0, -1.2)
+	enemy.sight = 0.0
+	_main.add_child(enemy)
+	await ticks(20)
+	var rest := _place_of(enemy, "DEF-hand.R")
+	enemy.attack.start()
+	await ticks(20)
+	check(_place_of(enemy, "DEF-hand.R").distance_to(rest) > 0.5, "the sword is up")
+	enemy.attack.cancel()
+	var lowest := INF
+	for tick in 40:
+		await ticks(1)
+		lowest = minf(lowest, _place_of(enemy, "DEF-hand.R").y)
+	check(lowest > 0.8, "it does not swing, down to %.2f m" % lowest)
+	check(_place_of(enemy, "DEF-hand.R").distance_to(rest) < 0.05, "and goes back")
+	check(_player.health.current == 5, "nobody is hit")
+	await close_scene(_main)
+
+
 func test_a_hit_stops_the_enemys_blow() -> void:
 	await _open()
 	var enemy := await _add_enemy(Vector3(0.0, 0.0, -1.1), true)
@@ -233,6 +293,11 @@ func test_hits_are_felt() -> void:
 	var forward := camera.global_basis
 	await _punch()
 	check(_bursts() == 1, "a hit makes sparks, not %d times" % _bursts())
+	var others := [Burst.at(_main, Vector3.UP, Color.RED), Burst.at(_main, Vector3.UP, Color.BLUE)]
+	check(others[0].mesh == others[1].mesh, "every burst has the same bits")
+	check(others[0].color != others[1].color, "in its own color")
+	for other: Burst in others:
+		other.free()
 	check(camera.h_offset != 0.0, "and shakes the picture")
 	check(camera.global_basis.is_equal_approx(forward), "but does not turn the camera")
 	await _picture("sparks")
@@ -246,6 +311,13 @@ func test_hits_are_felt() -> void:
 	await ticks(2)
 	check(camera.h_offset == 0.0, "and it can be turned off")
 	await close_scene(_main)
+
+
+## Where a bone is, seen from the character.
+func _place_of(character: ThirdPersonCharacter, bone: String) -> Vector3:
+	var skeleton: Skeleton3D = character.find_children("*", "Skeleton3D", true, false)[0]
+	var pose := skeleton.get_bone_global_pose(skeleton.find_bone(bone))
+	return character.to_local(skeleton.global_transform * pose.origin)
 
 
 func _bursts() -> int:

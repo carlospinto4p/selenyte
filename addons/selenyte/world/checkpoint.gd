@@ -6,6 +6,8 @@ extends Area3D
 ##
 ## A game that also saves on `save_chosen` lets the player save again at the one that is
 ## up: whoever stands there sees the key for it.
+##
+## If `SaveGame.write` fails on one of these signals, the flag does not say "Saved".
 
 signal reached
 signal save_chosen
@@ -102,15 +104,15 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	for checkpoint: Checkpoint in get_tree().get_nodes_in_group(CHECKPOINTS):
 		checkpoint._set_up(checkpoint == self)
-	_say_saved()
-	reached.emit()
+	_shine()
+	_let_save(reached)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _prompt.visible and event.is_action_pressed("save"):
 		_prompt.hide()
-		_say_saved()
-		save_chosen.emit()
+		if _let_save(save_chosen):
+			_shine()
 
 
 func _physics_process(_delta: float) -> void:
@@ -133,12 +135,21 @@ func _is_player(character: ThirdPersonCharacter) -> bool:
 	return character != null and character.team == team and not character.health.is_dead()
 
 
-func _say_saved() -> void:
+func _shine() -> void:
 	_sound.play()
 	Burst.at(get_parent(), global_position + Vector3.UP * HIGH, color, 24)
+
+
+## The game saves on the signal. Says so, unless it failed.
+func _let_save(moment: Signal) -> bool:
+	SaveGame.failed = false
+	moment.emit()
+	if SaveGame.failed:
+		return false
 	_words.text = text
 	_words.show()
 	get_tree().create_timer(1.5, false).timeout.connect(_words.hide)
+	return true
 
 
 func _process(delta: float) -> void:

@@ -18,8 +18,9 @@ mkdir -p "$(dirname "$output")"
 
 log=$(mktemp)
 trap 'rm -f -- "$log"' EXIT
-# The factory settings, so that the result is the same on every computer.
-blender --background --factory-startup "$source" --python-exit-code 1 \
+# The factory settings, so that the result is the same on every computer, and no
+# scripts that are inside the .blend.
+blender --background --factory-startup --disable-autoexec "$source" --python-exit-code 1 \
   --python "$here/export_gltf.py" -- "$output" >"$log" 2>&1 || { cat "$log"; exit 1; }
 godot --headless --path "$project" --import >"$log" 2>&1 || { cat "$log"; exit 1; }
 [ -f "$output.import" ] || { cat "$log"; echo "Godot did not import $output" >&2; exit 1; }

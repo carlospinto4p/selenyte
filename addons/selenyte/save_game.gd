@@ -15,6 +15,8 @@ static var path := "user://save.dat"
 ## Raise it in a game whose older saved games no longer fit. They are then not used.
 ## Set it before the menu is ready, such as in `_init` of the main scene.
 static var version := 1
+## Whether the last `write` failed. A `Checkpoint` then does not say "Saved".
+static var failed := false
 
 
 ## The state of `root` and everything in it.
@@ -40,16 +42,11 @@ static func exists() -> bool:
 
 ## Writes a new file first, so that the old one is safe until this one is whole.
 static func write(data: Dictionary) -> bool:
-	var bytes := var_to_bytes([version, data])
-	var file := FileAccess.open(path + ".new", FileAccess.WRITE)
-	if file == null:
-		push_warning("The game is not saved: " + error_string(FileAccess.get_open_error()))
-		return false
-	file.store_buffer(_checksum(bytes))
-	file.store_buffer(bytes)
-	var whole := file.get_error() == OK
-	file.close()
-	return whole and DirAccess.rename_absolute(path + ".new", path) == OK
+	var problem := _write(data)
+	failed = not problem.is_empty()
+	if failed:
+		push_warning("The game is not saved: " + problem)
+	return not failed
 
 
 ## Empty if there is no saved game, or if its file is damaged or of another version.
@@ -78,6 +75,22 @@ static func value(state: Dictionary, key: String, otherwise: Variant) -> Variant
 static func erase() -> void:
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
+
+
+## What went wrong, or nothing.
+static func _write(data: Dictionary) -> String:
+	var bytes := var_to_bytes([version, data])
+	bytes = _checksum(bytes) + bytes
+	var file := FileAccess.open(path + ".new", FileAccess.WRITE)
+	if file == null:
+		return error_string(FileAccess.get_open_error())
+	file.store_buffer(bytes)
+	file.close()
+	# A full disk may give no error until the file is closed.
+	if FileAccess.get_file_as_bytes(path + ".new") != bytes:
+		return "the new file is not whole"
+	var error := DirAccess.rename_absolute(path + ".new", path)
+	return error_string(error) if error else ""
 
 
 ## Whether it has a state for each place, as `capture` makes it.

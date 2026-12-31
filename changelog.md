@@ -1,6 +1,24 @@
 ## Changelog - selenyte
 
 
+### v0.27.0 - 31st December 2026
+
+- An enemy pulls its arm back before a blow, and waits like that until it strikes. A sword
+  goes up over the head. When the blow is stopped, it does not swing. For another model or
+  weapon, there are `blow_hold` and `blow_turns`.
+- Enemies no longer come back wounded when the level starts again, or a saved game goes on,
+  after a change to hard. They keep the same part of their health. Older saved games still
+  work.
+- A flag no longer says "Saved" when saving failed, and the player can try again there.
+  `SaveGame.write` gives a warning for a full disk and for a file it cannot replace, and
+  keeps the older saved game.
+- Every burst of sparks or dust shares one mesh, material and curve.
+- Scripts inside a `.blend` are turned off by name when it becomes a model. They did not run
+  before either.
+- The tests wait 0.2 ms in each frame, not 2 ms: the 11 suites without a window take about
+  26 s, not 99 s.
+
+
 ### v0.26.0 - 31st December 2026
 
 - `-- --only=<text>` after the command of a test runs only the tests with that text in their

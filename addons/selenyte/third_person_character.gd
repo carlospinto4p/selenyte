@@ -180,7 +180,11 @@ func revive() -> void:
 
 
 func save_state() -> Dictionary:
-	var state := { "place": global_transform, "health": health.current }
+	var state := {
+		"place": global_transform,
+		"health": health.current,
+		"most_health": health.maximum,
+	}
 	if experience:
 		state["experience"] = experience.save_state()
 	return state
@@ -194,7 +198,10 @@ func load_state(state: Dictionary) -> void:
 	get_tree().call_group(Fireball.GROUP, "queue_free")
 	global_transform = SaveGame.value(state, "place", global_transform)
 	velocity = Vector3.ZERO
-	health.put(SaveGame.value(state, "health", health.maximum))
+	# The same part of its health, since the difficulty can have changed how much it has.
+	var most := maxi(SaveGame.value(state, "most_health", health.maximum), 1)
+	var had: int = SaveGame.value(state, "health", most)
+	health.put(ceili(float(had) * health.maximum / most))
 	if health.is_dead():
 		_fall_down()
 	reset_physics_interpolation()

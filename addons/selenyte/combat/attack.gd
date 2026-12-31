@@ -103,6 +103,10 @@ func is_busy() -> bool:
 	return _step != Step.READY
 
 
+func is_winding_up() -> bool:
+	return _step == Step.WINDUP
+
+
 func is_diving() -> bool:
 	return _step == Step.DIVE
 

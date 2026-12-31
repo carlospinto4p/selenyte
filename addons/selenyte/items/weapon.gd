@@ -20,6 +20,8 @@ extends Item
 @export var blows: Array[StringName] = [&"Sword_Attack"]
 @export_range(0.0, 3.0, 0.01, "suffix:s") var blow_start := 0.15
 @export_range(0.1, 5.0, 0.05) var blow_speed := 1.5
+## Where in a blow the weapon is furthest back. It waits there while an enemy warns.
+@export_range(0.0, 3.0, 0.01, "suffix:s") var blow_hold := 0.28
 ## The attack in the air. It waits at `dive_hold` until it lands.
 @export var dive: Animation
 @export_range(0.0, 3.0, 0.01, "suffix:s") var dive_hold := 0.3

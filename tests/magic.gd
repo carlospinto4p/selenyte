@@ -245,6 +245,33 @@ func test_hard_changes_the_enemies() -> void:
 	await close_scene(_main)
 
 
+func test_a_saved_enemy_keeps_the_same_part_of_its_health() -> void:
+	await _open()
+	var whole := _add_enemy(Vector3(0.0, 0.0, -5.0))
+	var hurt := _add_enemy(Vector3(3.0, 0.0, -5.0))
+	var dead := _add_enemy(Vector3(-3.0, 0.0, -5.0))
+	await ticks(2)
+	hurt.health.take(2)
+	dead.health.take(3)
+	for from_file: bool in [false, true]:
+		for hard: bool in [true, false]:
+			var moment := SaveGame.capture(_main)
+			if from_file:
+				SaveGame.write(moment)
+				moment = SaveGame.read()
+			Difficulty.choose(self, hard)
+			SaveGame.restore(_main, moment)
+			var now := [whole.health.current, hurt.health.current, dead.health.current]
+			check(now == ([5, 2, 0] if hard else [3, 2, 0]), "hard %s: %s" % [hard, now])
+			hurt.health.put(1 if not hard else 2)
+	var old := hurt.save_state()
+	old.erase("most_health")
+	hurt.health.refill()
+	hurt.load_state(old)
+	check(hurt.health.current == 1, "an older saved game still works")
+	await close_scene(_main)
+
+
 func test_the_menu_keeps_the_difficulty() -> void:
 	var game := await open_scene("res://demo/main.tscn")
 	check(game.get_node("Menu/%Easy").button_pressed and not Difficulty.is_hard, "easy at first")
