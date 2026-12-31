@@ -123,6 +123,12 @@ func test_can_be_won() -> void:
 	check(game.crystals_left() == 0, "all are collected, not %d left" % game.crystals_left())
 	await _run_to(game, Vector3(-4.0, 2.7, -41.5), true)
 	await _run_to(game, Vector3(0.0, 2.7, -44.0))
+	var red_sword: Weapon = load("res://demo/items/red_sword.tres")
+	check(
+		character.inventory.held == red_sword,
+		"the red sword is before the boss, and in the hand",
+	)
+	await _picture("red_sword")
 	check(not game.get_node("Level/Exit/Light").visible, "the exit waits for the boss")
 	await _fight_boss(game)
 	print("After the boss: %d hearts" % character.health.current)

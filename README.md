@@ -37,6 +37,7 @@ addons/selenyte/testing/run_in_window.sh res://tests/window.gd   # mouse, pictur
 The demo has three levels. In each, collect the crystals and reach the exit in time,
 past the enemies and a door. The last exit opens when its boss is defeated. The flags save the game, and a fall costs a heart. R starts the level again.
 With the sword, an attack in the air strikes everyone around where you land.
+A stronger, red sword lies in front of the last door.
 
 ## Make a game
 

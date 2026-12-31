@@ -1,6 +1,12 @@
 ## Changelog - selenyte
 
 
+### v0.25.0 - 31st December 2026
+
+- The demo has a second sword, a red one, in front of the last door. It does 3 damage and
+  not 2, reaches further, and does 5 in the attack from the air.
+
+
 ### v0.24.3 - 31st December 2026
 
 - The fingers close around the sword. It lay on the back of the hand, for enemies and the

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Weapon" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://addons/selenyte/items/weapon.gd" id="script"]
+[ext_resource type="Texture2D" path="res://demo/items/red_sword.svg" id="picture"]
+[ext_resource type="PackedScene" path="res://demo/items/red_sword.tscn" id="model"]
+[ext_resource type="Animation" path="res://addons/selenyte/items/sword_dive.tres" id="dive"]
+
+[resource]
+script = ExtResource("script")
+picture = ExtResource("picture")
+model = ExtResource("model")
+damage = 3
+reach = 2.4
+dive_damage = 5
+dive_reach = 2.8
+dive = ExtResource("dive")
