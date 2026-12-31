@@ -42,6 +42,12 @@ enum Step {
 	RECOVERY,
 }
 
+## The damage of a blow now, with the weapon in its hand.
+var power: int:
+	get:
+		var weapon := _character.inventory.held if _character.inventory else null
+		return (weapon.damage if weapon else damage) + strength
+
 var _step := Step.READY
 var _left := 0.0
 # What this blow is made with. Null for bare hands.
@@ -142,7 +148,7 @@ func _targets(distance: float, width: float) -> Array[ThirdPersonCharacter]:
 		var way := other.global_position - _character.global_position
 		var height := absf(way.y)
 		way.y = 0.0
-		if way.length() > distance or height > 1.2:
+		if way.length() > distance or (height > 1.2 and other != _character.below):
 			continue
 		if way.angle_to(-_character.global_basis.z) <= width / 2.0:
 			found.append(other)

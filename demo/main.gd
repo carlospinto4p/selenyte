@@ -109,7 +109,14 @@ func crystals_left() -> int:
 	).size()
 
 
+## The last level also needs its boss defeated.
+func _is_exit_open() -> bool:
+	var boss: Boss = _level.get_node_or_null("Enemies/Boss")
+	return crystals_left() == 0 and (boss == null or boss.health.is_dead())
+
+
 func _play(delta: float) -> void:
+	var was_open := (_exit.get_node("Light") as Node3D).visible
 	var second := ceilf(time_left)
 	time_left = maxf(time_left - delta, 0.0)
 	if time_left < 10.0 and time_left > 0.0 and ceilf(time_left) < second:
@@ -119,7 +126,7 @@ func _play(delta: float) -> void:
 			crystal.hide()
 			Burst.at(self, crystal.global_position, Color(0.5, 0.9, 1.0), 20)
 			_play_crystal_sound()
-	if crystals_left() == 0 and _reaches(_exit):
+	if _is_exit_open() and _reaches(_exit):
 		if _index + 1 < levels.size():
 			_win_sound.play()
 			_start_level(_index + 1)
@@ -129,6 +136,8 @@ func _play(delta: float) -> void:
 	elif time_left == 0.0:
 		_finish(State.LOST, "Time's up")
 	_show_progress()
+	if not was_open and _is_exit_open() and state == State.PLAYING:
+		_exit_sound.play()
 
 
 ## Each crystal sounds two semitones higher than the one before.
@@ -136,8 +145,6 @@ func _play_crystal_sound() -> void:
 	var before := _crystals.size() - crystals_left() - 1
 	_crystal_sound.pitch_scale = pow(2.0, before * 2.0 / 12.0)
 	_crystal_sound.play()
-	if crystals_left() == 0:
-		_exit_sound.play()
 
 
 func _finish(result: State, text: String) -> void:
@@ -239,4 +246,4 @@ func _show_progress() -> void:
 	_light_row(_icons, _crystals.size() - crystals_left())
 	_fill_row(_hearts, _character.health.maximum, 40.0)
 	_light_row(_hearts, _character.health.current)
-	(_exit.get_node("Light") as Node3D).visible = crystals_left() == 0
+	(_exit.get_node("Light") as Node3D).visible = _is_exit_open()

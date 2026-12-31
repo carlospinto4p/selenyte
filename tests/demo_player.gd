@@ -87,6 +87,50 @@ func _fight(game: Node, name: String) -> void:
 		check(character.experience.choices == 0 and not paused, "an upgrade is chosen")
 
 
+## Throws fire from afar, strikes from near, and rolls away from what is coming.
+func _fight_boss(game: Node) -> void:
+	var character: ThirdPersonCharacter = game.get_node("Character")
+	var camera: FollowCamera = game.get_node("Camera")
+	var boss: Boss = game.get_node("Level/Enemies/Boss")
+	var start := game.time_left as float
+	var seen := false
+	for tick in 3600:
+		var way := boss.global_position - character.global_position
+		way.y = 0.0
+		var far := way.length()
+		camera.turn(Vector2(angle_difference(atan2(-way.x, -way.z), camera.rotation.y), 0.0))
+		var danger := boss.attack.is_diving() and far < 4.0
+		if boss.attack._step == Attack.Step.WINDUP and boss.attack._left < 0.15 and far < 3.2:
+			danger = true
+		for ball: Fireball in get_nodes_in_group(Fireball.GROUP):
+			if ball._caster == boss and ball._left > 0.0:
+				danger = danger or ball.global_position.distance_to(character.middle()) < 3.0
+		press_key(KEY_W, far > 1.6)
+		press_key(KEY_Q, far > 4.0 and tick % 4 < 2)
+		press_mouse(MOUSE_BUTTON_RIGHT, danger and tick % 4 < 2)
+		press_mouse(MOUSE_BUTTON_LEFT, not danger and far < 2.4 and tick % 4 < 2)
+		await ticks(1)
+		if not seen and boss.is_fighting():
+			seen = true
+			await ticks(1)
+			check(game.get_node("Screen/Boss").visible, "its health is shown")
+			await _picture("boss")
+		if boss.health.is_dead() or game.state != game.State.PLAYING:
+			break
+	for key: Key in [KEY_W, KEY_Q]:
+		press_key(key, false)
+	press_mouse(MOUSE_BUTTON_LEFT, false)
+	press_mouse(MOUSE_BUTTON_RIGHT, false)
+	print("The boss: %.0f s, %d left" % [start - game.time_left, boss.health.current])
+	check(boss.health.is_dead(), "the boss is defeated")
+	await ticks(20)
+	await _picture("boss_falls")
+	while character.experience.choices:
+		await ticks(90)
+		await tap_key(KEY_ENTER)
+		await ticks(3)
+
+
 func _at_an_edge(character: ThirdPersonCharacter, way: Vector3) -> bool:
 	var from := character.position + way * 0.4 + Vector3.UP * 0.5
 	var ray := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 1.0)

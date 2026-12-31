@@ -29,6 +29,7 @@ Godot editor.
 | Test how enemies find their way | `godot --headless --fixed-fps 60 --path . --script res://tests/paths.gd` |
 | Test items and weapons | `godot --headless --fixed-fps 60 --path . --script res://tests/items.gd` |
 | Test experience and upgrades | `godot --headless --fixed-fps 60 --path . --script res://tests/progress.gd` |
+| Test magic, the boss and the difficulty | `godot --headless --fixed-fps 60 --path . --script res://tests/magic.gd` |
 | Run the tests that need a window | `addons/selenyte/testing/run_in_window.sh res://tests/window.gd` |
 | Turn a Blender file into a model | `addons/selenyte/models/blend_to_gltf.sh <model.blend> <folder/model.glb>` |
 | Make the sample model again, after a change to that | `tests/samples/make_model.sh`, then the tests |
@@ -52,9 +53,10 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | `addons/selenyte/character/` | Its figure, with 46 animations, and the licence. |
 | `addons/selenyte/character_animation.gd` | Picks and mixes the animations. |
 | `addons/selenyte/character_effects.gd`, `burst.gd` | Sparks, dust and the shaking camera. |
-| `addons/selenyte/combat/` | Health, blows and enemies. |
+| `addons/selenyte/combat/` | Health, blows, enemies, the boss and the difficulty. |
+| `addons/selenyte/magic/` | Spells and their charges, and the fireball. |
 | `addons/selenyte/world/` | Doors, floor switches, moving platforms, checkpoints and the map for enemies. |
-| `addons/selenyte/items/` | Items, the inventory and its screen, weapons, and the sword and the potion. |
+| `addons/selenyte/items/` | Items, the inventory, its screen with the stats, weapons, and the sword and the potion. |
 | `addons/selenyte/progress/` | Experience, upgrades, and the screen to choose one. |
 | `addons/selenyte/save_game.gd` | Saves a game and brings it back. |
 | `addons/selenyte/menu/` | The menu: pause, controls and volume. |
@@ -62,7 +64,7 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | `addons/selenyte/models/` | From Blender to Godot. |
 | `addons/selenyte/testing/play_test.gd` | The base of every test: input, pictures, speed. |
 | `addons/selenyte/testing/run_in_window.sh` | Runs a test in a window nobody sees. |
-| `demo/` | A small game: collect the crystals, pass the enemies, reach the exit in time. Its three levels are in `demo/levels/`. |
+| `demo/` | A small game: collect the crystals, pass the enemies, defeat the boss, reach the exit in time. Its three levels are in `demo/levels/`. |
 | `tests/demo.gd` | Plays the demo from start to end. |
 | `tests/demo_rules.gd` | Losing, starting again and continuing the demo. |
 | `tests/demo_player.gd` | What those two share: walking, jumping and fighting. |
@@ -76,6 +78,7 @@ On a fresh clone, or after adding a file with a `class_name`, run
 | `tests/paths.gd` | Enemies around walls, through doors and at edges. |
 | `tests/items.gd` | Pickups, the inventory, its screen, and fighting with a sword. |
 | `tests/progress.gd` | Experience, levels, choosing upgrades and saving them. |
+| `tests/magic.gd` | The fireball, the boss, easy and hard, and the stats. |
 | `tests/menu.gd` | The menu and the sounds. In a window, the mouse too. |
 | `tests/run.gd` | The tests that need no window. |
 | `tests/samples/` | A scene, a model and a failing test that the tests use. |

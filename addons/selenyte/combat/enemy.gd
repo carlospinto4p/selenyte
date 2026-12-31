@@ -7,6 +7,8 @@ extends ThirdPersonCharacter
 ## straight line. It does not step off an edge, and goes back to its place when its
 ## target is far away.
 
+## How long it goes after someone who hit it from far away.
+const ANGER_TIME := 6.0
 ## How often it looks for the way again, in seconds.
 const PATH_TIME := 0.25
 
@@ -25,16 +27,26 @@ const PATH_TIME := 0.25
 static var _paints := { }
 
 var _home: Transform3D
+var _anger := 0.0
 var _path := PackedVector3Array()
 var _path_age := INF
 var _target: ThirdPersonCharacter
 var _way := Vector3.ZERO
 var _lying := 0.0
+var _easy_health := 0
+var _easy_strength := 0
+var _easy_windup := 0.0
+var _easy_magic := 0
 
 
 func _ready() -> void:
 	super()
 	_home = global_transform
+	_easy_health = health.maximum
+	_easy_strength = attack.strength
+	_easy_windup = attack.windup
+	_easy_magic = magic.strength if magic else 0
+	apply_difficulty()
 	var mesh: MeshInstance3D = $Model.find_children("*", "MeshInstance3D", true, false).pop_front()
 	if mesh:
 		mesh.set_surface_override_material(0, _painted(mesh.get_active_material(0)))
@@ -52,8 +64,44 @@ func _physics_process(delta: float) -> void:
 			return
 	else:
 		_path_age += delta
+		_anger = maxf(_anger - delta, 0.0)
 		_think()
 	super(delta)
+
+
+## It keeps the same part of its health.
+func apply_difficulty() -> void:
+	var hard := Difficulty.is_hard
+	var part := float(health.current) / health.maximum
+	health.maximum = ceili(_easy_health * (Difficulty.HEALTH if hard else 1.0))
+	health.put(ceili(health.maximum * part))
+	attack.strength = _easy_strength + (Difficulty.DAMAGE if hard else 0)
+	if magic:
+		magic.strength = _easy_magic + (Difficulty.DAMAGE if hard else 0)
+	attack.windup = _easy_windup * (Difficulty.WARNING if hard else 1.0)
+
+
+func is_fighting() -> bool:
+	return _target != null and not health.is_dead()
+
+
+## Whoever is nearest did it, even out of its sight. Without any `sight`, it does
+## not mind.
+func be_hit(damage: int, push: Vector3) -> bool:
+	if not super(damage, push):
+		return false
+	if sight > 0.0:
+		_anger = ANGER_TIME
+	if _anger and _target == null:
+		for other in opponents():
+			if _target == null or _nearer(other, _target):
+				_target = other
+	return true
+
+
+func looking_direction() -> Vector3:
+	var way := _target.global_position - global_position if _target else -global_basis.z
+	return Vector3(way.x, 0.0, way.z).normalized()
 
 
 ## Puts it back in its place, alive.
@@ -62,6 +110,7 @@ func revive() -> void:
 	global_transform = _home
 	velocity = Vector3.ZERO
 	_target = null
+	_anger = 0.0
 	_path_age = INF
 	_lying = 0.0
 	show()
@@ -125,12 +174,20 @@ func _find_target() -> ThirdPersonCharacter:
 	var best := INF
 	for other in opponents():
 		var way := other.global_position - global_position
-		if way.length() >= minf(sight * (1.5 if other == _target else 1.0), best):
+		var limit := sight * (1.5 if other == _target else 1.0)
+		if other == _target and _anger > 0.0:
+			limit = INF
+		if way.length() >= minf(limit, best):
 			continue
 		if other == _target or (absf(way.y) < sight_height and _sees(other)):
 			nearest = other
 			best = way.length()
 	return nearest
+
+
+func _nearer(one: Node3D, other: Node3D) -> bool:
+	var place := global_position
+	return place.distance_to(one.global_position) < place.distance_to(other.global_position)
 
 
 func _sees(other: ThirdPersonCharacter) -> bool:
@@ -168,4 +225,8 @@ func _wants_to_attack() -> bool:
 
 
 func _wants_to_roll() -> bool:
+	return false
+
+
+func _wants_to_cast() -> bool:
 	return false

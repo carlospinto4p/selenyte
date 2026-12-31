@@ -230,3 +230,36 @@ func _punch() -> void:
 func _picture(name: String) -> void:
 	if DisplayServer.get_name() != "headless":
 		await save_picture(name)
+
+
+func test_nobody_stands_on_a_head() -> void:
+	var main := await open_scene("res://tests/samples/playground.tscn")
+	main.get_node("Ball").free()
+	var player: ThirdPersonCharacter = main.get_node("Character")
+	var enemy: Enemy = load("res://addons/selenyte/combat/enemy.tscn").instantiate()
+	enemy.sight = 0.0
+	enemy.position = Vector3(0.0, 0.0, 5.0)
+	main.add_child(enemy)
+	for place: Vector3 in [Vector3(0.0, 2.2, 5.0), Vector3(0.2, 2.2, 5.1)]:
+		player.global_position = place
+		player.velocity = Vector3.ZERO
+		await ticks(60)
+		var height := player.global_position.y
+		check(height < 0.1, "from %s it slides to the ground, not to %.1f m" % [place, height])
+		var way := player.global_position - enemy.global_position
+		check(way.length() < 2.5, "next to the enemy, not %.1f m away" % way.length())
+	check(enemy.global_position.distance_to(Vector3(0.0, 0.0, 5.0)) < 0.1, "who is not moved")
+	await close_scene(main)
+
+
+func test_a_dive_on_a_head_hits() -> void:
+	await _open()
+	var enemy := await _add_enemy(Vector3(0.0, 0.0, -0.1))
+	_player.inventory.add(load("res://addons/selenyte/items/sword.tres"))
+	_player.global_position.y = 3.0
+	await ticks(2)
+	_player.attack.start()
+	await ticks(60)
+	check(enemy.health.is_dead(), "with %d left" % enemy.health.current)
+	check(_player.global_position.y < 0.1, "and it slides off")
+	await close_scene(_main)

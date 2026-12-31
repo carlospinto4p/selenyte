@@ -166,13 +166,19 @@ func _connect_combat() -> void:
 		func() -> void:
 			act(DIVE, 0.0, 1.0, true),
 	)
+	if _character.magic:
+		_character.magic.cast_started.connect(
+			func() -> void:
+				act(_character.magic.spell.animation),
+		)
 	if _character.inventory:
 		_character.inventory.changed.connect(_take_weapon)
 		_take_weapon()
 	_character.health.hurt.connect(
 		func() -> void:
 			flash(Color(1.0, 1.0, 1.0, 0.7), 0.12)
-			act(pain),
+			if not _character.is_steady:
+				act(pain),
 	)
 	_character.rolled.connect(
 		func() -> void:

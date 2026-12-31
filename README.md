@@ -6,7 +6,7 @@ A shared base for 3D games, built as a layer on top of
 [Godot 4.8](https://godotengine.org/).
 
 It has just started. Today it holds a third-person character, a camera that
-follows it, enemies to fight, items to carry, upgrades, sounds, a menu, and a small game to try them in.
+follows it, enemies to fight, items to carry, upgrades, magic, a boss, sounds, a menu, and a small game to try them in.
 
 ## Try it
 
@@ -28,11 +28,12 @@ addons/selenyte/testing/run_in_window.sh res://tests/window.gd   # mouse, pictur
 | Jump | Space | Bottom button (A) |
 | Attack, in the demo | Left mouse button | X |
 | Roll, in the demo | Right mouse button | B |
-| Items, in the demo | Tab | Y |
+| Magic, in the demo | Q | Right shoulder button |
+| Items and stats, in the demo | Tab | Y |
 | Menu | Escape | Start |
 
 The demo has three levels. In each, collect the crystals and reach the exit in time,
-past the enemies and a door. The flags save the game. R starts the level again.
+past the enemies and a door. The last exit opens when its boss is defeated. The flags save the game. R starts the level again.
 With the sword, an attack in the air strikes everyone around where you land.
 
 ## Make a game
@@ -139,6 +140,33 @@ An enemy gives its `experience_given` to the character that hits it, when it is
 defeated. For an upgrade of the game, make a new `Upgrade` resource: a picture, the
 value of the character it raises, such as `jump_height`, and by how much. It is saved
 with the character.
+
+The items screen also shows the level and the value of each upgrade.
+
+## Add magic
+
+1. Add a node named `Magic` with the script `magic/magic.gd` under the player's
+   character, and set its `spell` to `magic/fire.tres`. Add `"Magic": &"magic"` to the
+   menu's `more_controls`.
+2. To show the charges, add a `Control` with the script `magic/magic_bar.gd`, and set
+   its `magic`.
+3. For an upgrade of it, add `progress/magic.tres` to the `upgrades`.
+
+For another spell, make a new `Spell` resource: a picture, what flies, its damage, its
+speed and how many charges it uses.
+
+## Add a boss
+
+Add `combat/boss.tscn` to the level, on flat ground. It strikes with a sword, leaps to
+where a ring shows, and throws fire. With half its health left, it does this more often.
+For its health on the screen, add a `Control` with the script `combat/boss_bar.gd`.
+
+## Let the player choose easy or hard
+
+Turn on `has_difficulty` in the menu. Easy is the default, and the choice is kept. On
+hard, enemies have more health, do more damage and warn for less time, and a new level
+does not give the health back. The numbers are in `combat/difficulty.gd`, and
+`Difficulty.is_hard` tells a game which one it is.
 
 ## Build a level
 

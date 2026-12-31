@@ -131,3 +131,32 @@ func _bone(character: ThirdPersonCharacter, name: String) -> Vector3:
 func _picture(name: String) -> void:
 	if DisplayServer.get_name() != "headless":
 		await save_picture(name)
+
+
+func test_run_does_nothing_in_the_air() -> void:
+	var main := await open_scene("res://tests/samples/playground.tscn")
+	var character: ThirdPersonCharacter = main.get_node("Character")
+	main.get_node("Ball").free()
+	for runs: bool in [false, true]:
+		character.global_position = Vector3(0.0, 0.0, 9.0)
+		character.reset_physics_interpolation()
+		await ticks(5)
+		press_key(KEY_SHIFT, runs)
+		press_key(KEY_W, true)
+		await ticks(25)
+		press_key(KEY_SPACE, true)
+		await ticks(5)
+		press_key(KEY_SPACE, false)
+		var speed := Vector2(character.velocity.x, character.velocity.z).length()
+		press_key(KEY_SHIFT, not runs)
+		await ticks(20)
+		check(not character.is_on_floor(), "it is still in the air")
+		var later := Vector2(character.velocity.x, character.velocity.z).length()
+		check(absf(later - speed) < 0.1, "from %.1f m/s it goes at %.1f m/s" % [speed, later])
+		await ticks(40)
+		later = Vector2(character.velocity.x, character.velocity.z).length()
+		check(absf(later - speed) > 2.0, "on the ground it changes again")
+		press_key(KEY_W, false)
+		press_key(KEY_SHIFT, false)
+		await ticks(20)
+	await close_scene(main)

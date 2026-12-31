@@ -1,6 +1,7 @@
 class_name InventoryScreen
 extends CanvasLayer
-## Shows what a character carries. Tab, or Y on a gamepad, opens and closes it, and
+## Shows what a character carries, and how good it is at what its `Experience` can
+## raise. Tab, or Y on a gamepad, opens and closes it, and
 ## the game waits meanwhile. Choosing an item uses it.
 ##
 ## A new item is shown in the corner for a moment, with the key that opens this.
@@ -17,6 +18,8 @@ var _news_left := 0.0
 
 @onready var _screen: Control = $Screen
 @onready var _slots: GridContainer = %Slots
+@onready var _stats: HBoxContainer = %Stats
+@onready var _level: HBoxContainer = %Level
 @onready var _news: HBoxContainer = %News
 @onready var _news_picture: TextureRect = %NewsPicture
 @onready var _click: AudioStreamPlayer = $Click
@@ -88,6 +91,7 @@ func _show_news(item: Item) -> void:
 func _fill() -> void:
 	if not is_open():
 		return
+	_fill_stats()
 	var focused := 0
 	for index in _slots.get_child_count():
 		if (_slots.get_child(index) as Control).has_focus():
@@ -102,6 +106,38 @@ func _fill() -> void:
 		_slots.add_child(_empty_slot())
 	if used:
 		(_slots.get_child(mini(focused, used - 1)) as Control).grab_focus()
+
+
+## Nothing for a character without `Experience`.
+func _fill_stats() -> void:
+	for row: Node in [_level, _stats]:
+		for old in row.get_children():
+			old.free()
+	var character: ThirdPersonCharacter = inventory.get_parent()
+	var experience := character.experience
+	if experience == null:
+		return
+	var bar := ExperienceBar.new()
+	bar.experience = experience
+	bar.custom_minimum_size = Vector2(420.0, 48.0)
+	_level.add_child(bar)
+	var points := Label.new()
+	points.text = "%d / %d" % [experience.points, experience.step()]
+	_level.add_child(points)
+	for upgrade in experience.upgrades:
+		var picture := TextureRect.new()
+		picture.texture = upgrade.picture
+		picture.custom_minimum_size = Vector2(56.0, 56.0)
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var number := Label.new()
+		number.text = upgrade.value(character)
+		number.add_theme_font_size_override("font_size", 32)
+		var stat := HBoxContainer.new()
+		stat.add_theme_constant_override("separation", 12)
+		stat.add_child(picture)
+		stat.add_child(number)
+		_stats.add_child(stat)
 
 
 func _slot(item: Item) -> Button:

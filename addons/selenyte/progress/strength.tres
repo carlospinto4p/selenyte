@@ -10,3 +10,4 @@ text = "+1"
 node = NodePath("Attack")
 property = &"strength"
 amount = 1.0
+shown = &"power"

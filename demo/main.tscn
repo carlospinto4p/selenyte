@@ -1,5 +1,10 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=27 format=3]
 
+[ext_resource type="Script" path="res://addons/selenyte/magic/magic.gd" id="magic"]
+[ext_resource type="Script" path="res://addons/selenyte/magic/magic_bar.gd" id="magic_bar"]
+[ext_resource type="Script" path="res://addons/selenyte/combat/boss_bar.gd" id="boss_bar"]
+[ext_resource type="Resource" path="res://addons/selenyte/magic/fire.tres" id="fire"]
+[ext_resource type="Resource" path="res://addons/selenyte/progress/magic.tres" id="more_magic"]
 [ext_resource type="Script" path="res://addons/selenyte/progress/experience.gd" id="experience"]
 [ext_resource type="Script" path="res://addons/selenyte/progress/experience_bar.gd" id="experience_bar"]
 [ext_resource type="PackedScene" path="res://addons/selenyte/progress/upgrade_screen.tscn" id="upgrades"]
@@ -41,9 +46,13 @@ position = Vector3(0, 0, 3)
 can_attack = true
 can_roll = true
 
+[node name="Magic" type="Node" parent="Character"]
+script = ExtResource("magic")
+spell = ExtResource("fire")
+
 [node name="Experience" type="Node" parent="Character"]
 script = ExtResource("experience")
-upgrades = Array[Resource]([ExtResource("health"), ExtResource("strength"), ExtResource("speed")])
+upgrades = Array[Resource]([ExtResource("health"), ExtResource("strength"), ExtResource("more_magic"), ExtResource("speed")])
 
 [node name="Screen" type="CanvasLayer" parent="."]
 
@@ -80,6 +89,25 @@ mouse_filter = 2
 script = ExtResource("experience_bar")
 experience = NodePath("../../Character/Experience")
 
+[node name="Magic" type="Control" parent="Screen" node_paths=PackedStringArray("magic")]
+offset_left = 28.0
+offset_top = 172.0
+offset_right = 130.0
+offset_bottom = 202.0
+mouse_filter = 2
+script = ExtResource("magic_bar")
+magic = NodePath("../../Character/Magic")
+
+[node name="Boss" type="Control" parent="Screen"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 34.0
+offset_right = 260.0
+offset_bottom = 50.0
+mouse_filter = 2
+script = ExtResource("boss_bar")
+
 [node name="Shade" type="ColorRect" parent="Screen"]
 modulate = Color(1, 1, 1, 0)
 anchors_preset = 15
@@ -90,10 +118,12 @@ color = Color(0, 0, 0, 1)
 
 [node name="Menu" parent="." instance=ExtResource("menu")]
 can_continue = true
+has_difficulty = true
 more_controls = Dictionary[String, StringName]({
 "Attack": &"attack",
 "Roll": &"roll",
-"Items": &"items"
+"Magic": &"magic",
+"Items and stats": &"items"
 })
 
 [node name="Items" parent="." node_paths=PackedStringArray("inventory") instance=ExtResource("screen")]

@@ -16,6 +16,7 @@ static func add_missing() -> void:
 	_add("jump", [_key(KEY_SPACE), _button(JOY_BUTTON_A)])
 	_add("attack", [_mouse(MOUSE_BUTTON_LEFT), _button(JOY_BUTTON_X)])
 	_add("roll", [_mouse(MOUSE_BUTTON_RIGHT), _button(JOY_BUTTON_B)])
+	_add("magic", [_key(KEY_Q), _button(JOY_BUTTON_RIGHT_SHOULDER)])
 	_add("items", [_key(KEY_TAB), _button(JOY_BUTTON_Y)])
 	_add("menu", [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
 	_add("restart", [_key(KEY_R)])

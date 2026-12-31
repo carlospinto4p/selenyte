@@ -1,6 +1,7 @@
 class_name GameMenu
 extends CanvasLayer
-## The menu of a game: it pauses the game, and shows the controls and the volume.
+## The menu of a game: it pauses the game, and shows the controls, the volume and, if
+## the game has it, a choice between easy and hard.
 ##
 ## Escape, or Start on a gamepad, opens and closes it. The mouse is free while it
 ## is open, and turns the camera while it is not. A game puts everything back in
@@ -19,6 +20,8 @@ static var settings_path := "user://settings.cfg"
 ## Whether it offers the saved game, when there is one: at the start, and when the
 ## game is lost.
 @export var can_continue := false
+## Whether the player can choose between easy and hard. See `Difficulty`.
+@export var has_difficulty := false
 ## The game's own input actions to show with the controls: what the player reads,
 ## and the name of the action.
 @export var more_controls: Dictionary[String, StringName] = { }
@@ -42,6 +45,7 @@ func _ready() -> void:
 	_volume.value = _saved_volume()
 	_set_volume(_volume.value)
 	_volume.value_changed.connect(_change_volume)
+	_set_up_difficulty()
 	_play.pressed.connect(_choose_play)
 	_restart.pressed.connect(restart)
 	(%Quit as Button).pressed.connect(
@@ -125,16 +129,43 @@ func _choose_play() -> void:
 func _change_volume(value: float) -> void:
 	_set_volume(value)
 	_click.play()
-	var settings := ConfigFile.new()
-	settings.load(settings_path) # Keeps what else is in it. It may not exist yet.
-	settings.set_value("sound", "volume", value)
-	settings.save(settings_path)
+	_keep("sound", "volume", value)
 
 
 func _saved_volume() -> float:
+	return _kept("sound", "volume", _volume.value)
+
+
+func _set_up_difficulty() -> void:
+	(%Difficulty as Control).visible = has_difficulty
+	if not has_difficulty:
+		return
+	var easy: Button = %Easy
+	var hard: Button = %Hard
+	easy.button_group = ButtonGroup.new()
+	hard.button_group = easy.button_group
+	var is_hard: bool = _kept("game", "hard", false)
+	Difficulty.choose(get_tree(), is_hard)
+	(hard if is_hard else easy).set_pressed_no_signal(true)
+	hard.toggled.connect(
+		func(chosen: bool) -> void:
+			_click.play()
+			Difficulty.choose(get_tree(), chosen)
+			_keep("game", "hard", chosen),
+	)
+
+
+func _keep(section: String, key: String, value: Variant) -> void:
+	var settings := ConfigFile.new()
+	settings.load(settings_path) # Keeps what else is in it. It may not exist yet.
+	settings.set_value(section, key, value)
+	settings.save(settings_path)
+
+
+func _kept(section: String, key: String, otherwise: Variant) -> Variant:
 	var settings := ConfigFile.new()
 	settings.load(settings_path)
-	return settings.get_value("sound", "volume", _volume.value)
+	return settings.get_value(section, key, otherwise)
 
 
 func _set_volume(value: float) -> void:

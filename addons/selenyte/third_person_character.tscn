@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://addons/selenyte/third_person_character.gd" id="script"]
 [ext_resource type="Script" path="res://addons/selenyte/character_sounds.gd" id="sounds"]
@@ -16,6 +16,7 @@
 [ext_resource type="AudioStream" path="res://addons/selenyte/sounds/land.wav" id="land"]
 [ext_resource type="AudioStream" path="res://addons/selenyte/sounds/slam.wav" id="slam"]
 [ext_resource type="AudioStream" path="res://addons/selenyte/sounds/heal.wav" id="heal"]
+[ext_resource type="AudioStream" path="res://addons/selenyte/sounds/cast.wav" id="cast"]
 [ext_resource type="Script" path="res://addons/selenyte/items/inventory.gd" id="inventory"]
 [ext_resource type="Script" path="res://addons/selenyte/items/held_weapon.gd" id="held_weapon"]
 
@@ -97,3 +98,7 @@ stream = ExtResource("slam")
 [node name="Heal" type="AudioStreamPlayer3D" parent="Sounds"]
 position = Vector3(0, 0.9, 0)
 stream = ExtResource("heal")
+
+[node name="Cast" type="AudioStreamPlayer3D" parent="Sounds"]
+position = Vector3(0, 0.9, 0)
+stream = ExtResource("cast")

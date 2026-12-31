@@ -1,6 +1,20 @@
 ## Changelog - selenyte
 
 
+### v0.16.0 - 31st December 2026
+
+- Added magic: Q or the right shoulder button throws a fireball. It has three charges,
+  which come back with time, and an upgrade. A game can add its own `Spell`.
+- Added a `Boss`: it strikes, leaps to where a ring shows and throws fire, and
+  `BossBar` shows its health. It guards the last exit of the demo.
+- Added easy and hard to the menu, with `GameMenu.has_difficulty`. Easy is the default.
+- The items screen also shows the level, the health, the damage, the magic and the speed.
+- An enemy hit from far away now comes for who did it.
+- Fixed Run changing the speed of a character in the air. It keeps the speed it jumped
+  with.
+- Fixed characters standing on the heads of others. They slide off.
+
+
 ### v0.15.0 - 31st December 2026
 
 - Added `Experience`: a character that defeats enemies gets to a new level, and the

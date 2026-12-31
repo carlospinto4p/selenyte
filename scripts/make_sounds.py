@@ -140,6 +140,16 @@ save(
         (0, 0.25, tone(1900, 1850, 0.5, 9, BELL)),
     ),
 )
+save(
+    SHARED + "cast.wav",
+    0.4,
+    mix((0, 1.0, noise(0.4, 8, 0.9)), (0, 0.4, tone(180, 420, 0.3, 9))),
+)
+save(
+    SHARED + "blast.wav",
+    0.6,
+    mix((0, 1.0, noise(0.5, 9, 0.95)), (0, 0.8, tone(140, 40, 0.4, 11))),
+)
 save(SHARED + "level_up.wav", 0.45, notes((523, 659, 784, 1047), 0.08, 0.9, 4))
 save(SHARED + "click.wav", 0.3, tone(900, 700, 0.05, 70))
 

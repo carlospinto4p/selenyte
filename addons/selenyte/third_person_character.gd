@@ -2,7 +2,8 @@ class_name ThirdPersonCharacter
 extends CharacterBody3D
 ## A character that walks, runs, jumps, climbs slopes and can fight.
 ##
-## It moves relative to the active camera and turns to face where it goes. Its
+## It moves relative to the active camera and turns to face where it goes. In the air
+## it keeps the speed it left the ground with, a walk or a run, and can only steer. Its
 ## front is -Z, and its `Model` node is turned around, because a model that faces
 ## Blender's front view arrives facing +Z. The steepest slope it climbs is
 ## `floor_max_angle`.
@@ -21,6 +22,8 @@ const LANDING_SPEED := 1.5
 const GROUP := &"characters"
 ## How long a hit takes the controls away.
 const STUN_TIME := 0.25
+## How fast it slides off the head of another one.
+const SLIDE_SPEED := 4.0
 
 @export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m/s") var walk_speed := 3.0
 @export_range(0.0, 20.0, 0.1, "or_greater", "suffix:m/s") var run_speed := 6.0
@@ -37,10 +40,16 @@ const STUN_TIME := 0.25
 @export_range(0.1, 3.0, 0.05, "suffix:s") var roll_time := 0.6
 ## From the end of a roll to the next one.
 @export_range(0.0, 5.0, 0.05, "suffix:s") var roll_pause := 0.25
+## A hit takes its health, but does not stop it or throw it back.
+@export var is_steady := false
 ## Characters of the same team do not hit each other.
 @export var team := &"players"
 
+## Whose head it is on. It slides off: nobody can stand there.
+var below: ThirdPersonCharacter
+
 var _stunned := 0.0
+var _runs := false
 var _roll_left := 0.0
 var _roll_wait := 0.0
 var _roll_way := Vector3.ZERO
@@ -50,6 +59,7 @@ var _roll_way := Vector3.ZERO
 ## Null for a character that has no such node.
 @onready var inventory: Inventory = get_node_or_null("Inventory")
 @onready var experience: Experience = get_node_or_null("Experience")
+@onready var magic: Magic = get_node_or_null("Magic")
 @onready var _layer := collision_layer
 
 
@@ -64,7 +74,9 @@ func _physics_process(delta: float) -> void:
 	_stunned = maxf(_stunned - delta, 0.0)
 	var free := _stunned == 0.0 and not health.is_dead()
 	var direction := _wanted_direction() if free else Vector3.ZERO
-	var speed := run_speed if _wants_to_run() else walk_speed
+	if is_on_floor():
+		_runs = _wants_to_run()
+	var speed := run_speed if _runs else walk_speed
 	_roll_left = maxf(_roll_left - delta, 0.0)
 	_roll_wait = maxf(_roll_wait - delta, 0.0)
 	if free and _wants_to_roll() and _roll_wait == 0.0 and is_on_floor():
@@ -73,10 +85,16 @@ func _physics_process(delta: float) -> void:
 		free = false
 		direction = _roll_way
 		speed = roll_speed
-	if free and _wants_to_attack():
+	if below:
+		direction = _off_a_head() + direction * 0.5
+		speed = SLIDE_SPEED
+	var casts := magic != null and magic.is_busy()
+	if free and not casts and _wants_to_attack():
 		attack.start()
+	if free and magic and not attack.is_busy() and _wants_to_cast():
+		magic.cast()
 	var ground := Vector3(velocity.x, 0.0, velocity.z)
-	var change := INF if is_rolling() else acceleration * delta
+	var change := INF if is_rolling() or below else acceleration * delta
 	ground = ground.move_toward(direction * speed, change)
 	velocity.x = ground.x
 	velocity.z = ground.z
@@ -87,11 +105,12 @@ func _physics_process(delta: float) -> void:
 		velocity.y = sqrt(2.0 * get_gravity().length() * jump_height)
 		jumped.emit()
 
-	if direction and not attack.is_busy():
+	if direction and not below and not attack.is_busy() and not casts:
 		var heading := atan2(-direction.x, -direction.z)
 		rotation.y = rotate_toward(rotation.y, heading, turn_speed * delta)
 	var falling := not is_on_floor() and velocity.y < -LANDING_SPEED
 	move_and_slide()
+	below = _find_below()
 	if falling and is_on_floor():
 		landed.emit()
 
@@ -103,6 +122,23 @@ func opponents() -> Array[ThirdPersonCharacter]:
 		if other.team != team and not other.health.is_dead():
 			found.append(other)
 	return found
+
+
+## The middle of its body, to aim at.
+func middle() -> Vector3:
+	return global_position + Vector3.UP * ($Shape as Node3D).position.y
+
+
+## Where it looks, on the ground plane: for the player, where the camera does.
+func looking_direction() -> Vector3:
+	var camera := get_viewport().get_camera_3d()
+	var way := -camera.global_basis.z if camera else -global_basis.z
+	return Vector3(way.x, 0.0, way.z).normalized()
+
+
+## `Difficulty` calls it on everyone. It changes only enemies.
+func apply_difficulty() -> void:
+	pass
 
 
 func is_rolling() -> bool:
@@ -119,7 +155,11 @@ func face(direction: Vector3) -> void:
 func be_hit(damage: int, push: Vector3) -> bool:
 	if not health.take(damage):
 		return false
+	if is_steady:
+		return true
 	attack.cancel()
+	if magic:
+		magic.cancel()
 	_stunned = STUN_TIME
 	_roll_left = 0.0
 	velocity += push
@@ -130,7 +170,10 @@ func be_hit(damage: int, push: Vector3) -> bool:
 func revive() -> void:
 	health.refill()
 	attack.cancel()
+	if magic:
+		magic.refill()
 	_stunned = 0.0
+	below = null
 	_roll_left = 0.0
 	collision_layer = _layer
 
@@ -147,6 +190,7 @@ func load_state(state: Dictionary) -> void:
 	if experience:
 		experience.load_state(state.get("experience", { }))
 	revive()
+	get_tree().call_group(Fireball.GROUP, "queue_free")
 	global_transform = state.place
 	velocity = Vector3.ZERO
 	health.put(state.health)
@@ -161,9 +205,35 @@ func _roll(direction: Vector3) -> void:
 	_roll_left = roll_time
 	_roll_wait = roll_time + roll_pause
 	attack.cancel()
+	if magic:
+		magic.cancel()
 	face(_roll_way)
 	health.protect(roll_time)
 	rolled.emit()
+
+
+## The one whose head it is on, until the two are apart.
+func _find_below() -> ThirdPersonCharacter:
+	for index in get_slide_collision_count():
+		var touched := get_slide_collision(index)
+		var other := touched.get_collider() as ThirdPersonCharacter
+		if other and touched.get_normal().y > 0.5:
+			return other
+	if is_instance_valid(below) and below.collision_layer:
+		var way := global_position - below.global_position
+		if way.y > 0.5 and Vector2(way.x, way.z).length() < _radius() + below._radius():
+			return below
+	return null
+
+
+func _off_a_head() -> Vector3:
+	var way := global_position - below.global_position
+	way.y = 0.0
+	return way.normalized() if way.length() > 0.01 else global_basis.x
+
+
+func _radius() -> float:
+	return (($Shape as CollisionShape3D).shape as CapsuleShape3D).radius
 
 
 ## On the ground, it is in nobody's way.
@@ -193,3 +263,7 @@ func _wants_to_attack() -> bool:
 
 func _wants_to_roll() -> bool:
 	return can_roll and Input.is_action_just_pressed("roll")
+
+
+func _wants_to_cast() -> bool:
+	return Input.is_action_just_pressed("magic")

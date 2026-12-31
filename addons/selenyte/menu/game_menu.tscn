@@ -54,6 +54,24 @@ text = "Restart"
 unique_name_in_owner = true
 text = "Quit"
 
+[node name="Difficulty" type="HBoxContainer" parent="Middle/Parts/Sides/Choices"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="Easy" type="Button" parent="Middle/Parts/Sides/Choices/Difficulty"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"Choice"
+toggle_mode = true
+text = "Easy"
+
+[node name="Hard" type="Button" parent="Middle/Parts/Sides/Choices/Difficulty"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"Choice"
+toggle_mode = true
+text = "Hard"
+
 [node name="Sound" type="HBoxContainer" parent="Middle/Parts/Sides/Choices"]
 theme_override_constants/separation = 16
 

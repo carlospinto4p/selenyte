@@ -1,0 +1,262 @@
+extends PlayTest
+## The fire spell, the boss and the difficulty:
+##   godot --headless --fixed-fps 60 --path . --script res://tests/magic.gd
+## In a window, with `run_in_window.sh`, it also saves pictures.
+
+const SCENE := "res://tests/samples/playground.tscn"
+const ENEMY := "res://addons/selenyte/combat/enemy.tscn"
+const BOSS := "res://addons/selenyte/combat/boss.tscn"
+
+var _main: Node3D
+var _player: ThirdPersonCharacter
+
+
+func test_a_fireball_flies_and_hits() -> void:
+	await _open()
+	var enemy := _add_enemy(Vector3(1.5, 0.0, -5.0))
+	var near := _add_enemy(Vector3(2.4, 0.0, -5.0))
+	var behind := _add_enemy(Vector3(0.0, 0.0, 13.0))
+	enemy.sight = 1.0
+	_player.rotation.y = PI
+	await tap_key(KEY_Q)
+	await ticks(12)
+	check(_balls().size() == 1, "one flies")
+	await _picture("fireball")
+	check(enemy.health.current == 3, "it takes time to get there")
+	await ticks(45)
+	check(enemy.health.current == 1, "it turns to an enemy near the middle of the view")
+	check(near.health.current == 1, "and hits who is next to it")
+	check(behind.health.current == 3, "but not who is behind")
+	check(_player.magic.charges < 2.5, "it uses a charge")
+	check(enemy.is_fighting(), "who is hit from afar comes")
+	await ticks(60)
+	check(_balls().is_empty(), "nothing is left of it")
+	await close_scene(_main)
+
+
+func test_charges_run_out_and_come_back() -> void:
+	await _open()
+	for cast in 3:
+		check(_player.magic.cast(), "there are three charges")
+		check(not _player.magic.cast(), "one at a time")
+		await ticks(32)
+	check(not _player.magic.cast(), "then none")
+	await ticks(240)
+	check(_player.magic.cast(), "one comes back")
+	await close_scene(_main)
+
+
+func test_a_wall_stops_it_and_a_hit_too() -> void:
+	await _open()
+	var enemy := _add_enemy(Vector3(0.0, 0.0, -3.0))
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = Vector3(4.0, 3.0, 0.4)
+	wall.add_child(shape)
+	wall.position = Vector3(0.0, 1.5, 0.0)
+	_main.add_child(wall)
+	await ticks(2)
+	_player.magic.cast()
+	await ticks(60)
+	check(enemy.health.current == 3, "it does not go through a wall")
+	wall.free()
+	_player.magic.cast()
+	await ticks(3)
+	_player.be_hit(1, Vector3.ZERO)
+	await ticks(60)
+	check(enemy.health.current == 3, "a hit stops it before it flies")
+	await close_scene(_main)
+
+
+func test_a_roll_goes_under_it() -> void:
+	await _open()
+	_player.can_roll = true
+	for rolls: bool in [false, true]:
+		var before := _player.health.current
+		var boss := _add_boss(Vector3(0.0, 0.0, -4.0))
+		boss._target = _player
+		boss.set_physics_process(false)
+		boss.magic.cast()
+		await ticks(35)
+		if rolls:
+			_player._roll(Vector3.FORWARD)
+		await ticks(40)
+		var lost := before - _player.health.current
+		check(lost == (0 if rolls else 1), "it takes %d" % lost)
+		boss.free()
+		await ticks(40)
+		_player.global_position = Vector3(0.0, 0.0, 5.0)
+	await close_scene(_main)
+
+
+func test_the_boss_leaps_where_the_ring_is() -> void:
+	await _open()
+	var boss := _add_boss(Vector3(0.0, 0.0, -3.0))
+	boss.cast_pause = 60.0
+	boss._cast_wait = 60.0
+	boss._leap_wait = 0.0
+	await ticks(5)
+	check(boss.is_fighting() and boss._ring.visible, "a ring warns")
+	var ring := boss._ring.global_position
+	check(ring.distance_to(_player.global_position) < 0.3, "where the player is")
+	await _picture("ring")
+	_player.global_position = Vector3(6.0, 0.0, 5.0)
+	var highest := 0.0
+	var dived := false
+	for tick in 150:
+		await ticks(1)
+		if boss.global_position.y > highest + 0.01:
+			highest = boss.global_position.y
+			if highest > 2.0 and highest < 2.1:
+				await _picture("leap")
+		dived = dived or boss.attack.is_diving()
+		if dived and boss.is_on_floor():
+			break
+	await _picture("slam")
+	check(highest > 2.0 and dived, "it jumps %.1f m and dives" % highest)
+	var missed := boss.global_position.distance_to(Vector3(ring.x, 0.0, ring.z))
+	check(missed < 0.8, "and lands in the ring, not %.1f m from it" % missed)
+	check(_player.health.current == 5, "who has left it is not hit")
+	await ticks(3)
+	check(not boss._ring.visible, "the ring is gone")
+
+	_player.global_position = boss.global_position + Vector3(0.0, 0.0, 6.0)
+	boss._leap_wait = 0.0
+	await ticks(200)
+	check(_player.health.current < 5, "who stays in it is hit")
+	await close_scene(_main)
+
+
+func test_the_boss_is_not_thrown_back_and_gets_angry() -> void:
+	await _open()
+	var boss := _add_boss(Vector3(0.0, 0.0, -2.0))
+	await ticks(5)
+	boss.be_hit(1, Vector3(0.0, 0.0, -20.0))
+	await ticks(5)
+	check(boss.global_position.z > -2.3, "a blow does not move it")
+	check(not boss.is_angry(), "it is calm at first")
+	boss.health.take(19)
+	check(boss.is_angry(), "but not with half its health")
+	boss._leap_wait = 60.0
+	boss._cast_wait = 0.0
+	for tick in 90:
+		await ticks(1)
+		if _balls().size() == 3:
+			break
+	check(_balls().size() == 3, "it throws three at once")
+	await _picture("angry")
+	var moment := SaveGame.capture(_main)
+	SaveGame.restore(_main, moment)
+	await ticks(2)
+	check(_balls().is_empty(), "a restart takes them away")
+	await close_scene(_main)
+
+
+func test_hard_changes_the_enemies() -> void:
+	await _open()
+	var enemy := _add_enemy(Vector3(0.0, 0.0, -5.0))
+	await ticks(2)
+	enemy.health.take(1)
+	Difficulty.choose(self, true)
+	check(enemy.health.maximum == 5 and enemy.health.current == 4, "more health, the same part")
+	check(enemy.attack.power == 2 and enemy.attack.windup < 0.4, "stronger and faster")
+	check(_player.health.maximum == 5 and _player.attack.power == 1, "the player is the same")
+	var later := _add_enemy(Vector3(3.0, 0.0, -5.0))
+	await ticks(2)
+	check(later.health.current == 5, "who comes later too")
+	var boss := _add_boss(Vector3(-20.0, 0.0, -20.0))
+	check(boss.magic.power == 2 and boss.health.maximum == 60, "and the boss, with its magic")
+	Difficulty.choose(self, false)
+	check(enemy.health.maximum == 3 and enemy.attack.power == 1, "easy again")
+	check(is_equal_approx(enemy.attack.windup, 0.45), "with the first warning")
+	await close_scene(_main)
+
+
+func test_the_menu_keeps_the_difficulty() -> void:
+	var game := await open_scene("res://demo/main.tscn")
+	check(game.get_node("Menu/%Easy").button_pressed and not Difficulty.is_hard, "easy at first")
+	await _picture("menu")
+	game.get_node("Menu/%Hard").grab_focus()
+	await tap_key(KEY_ENTER)
+	check(Difficulty.is_hard and not game.get_node("Menu/%Easy").button_pressed, "hard is chosen")
+	check(game.get_node("Level/Enemies/Start").health.maximum == 5, "for the level that is there")
+	await close_scene(game)
+	Difficulty.is_hard = false
+	game = await open_scene("res://demo/main.tscn")
+	check(Difficulty.is_hard and game.get_node("Menu/%Hard").button_pressed, "and kept")
+	check(game.get_node("Level/Enemies/Start").health.maximum == 5, "with its enemies")
+	game.get_node("Menu/%Easy").grab_focus()
+	await tap_key(KEY_ENTER)
+	check(not Difficulty.is_hard, "easy again")
+	await close_scene(game)
+
+
+func test_the_page_shows_the_stats() -> void:
+	var game := await open_scene("res://demo/main.tscn")
+	var player: ThirdPersonCharacter = game.get_node("Character")
+	await tap_key(KEY_ENTER)
+	await ticks(3)
+	player.inventory.add(load("res://addons/selenyte/items/sword.tres"))
+	player.experience.gain(27)
+	player.experience.choose(load("res://addons/selenyte/progress/magic.tres"))
+	await tap_key(KEY_TAB)
+	check(
+		_stats(game) == ["5", "2", "3", "6"],
+		"hearts, damage, magic and speed: %s" % [_stats(game)],
+	)
+	check(game.get_node("Items/%Level").get_child(1).text == "7 / 30", "and the experience")
+	await _picture("stats")
+	await tap_key(KEY_ENTER)
+	check(_stats(game)[1] == "1", "without the sword it is less")
+	await close_scene(game)
+
+
+func _stats(game: Node) -> Array:
+	return game.get_node("Items/%Stats").get_children().map(
+		func(stat: Node) -> String:
+			return stat.get_child(1).text,
+	)
+
+
+func _open() -> void:
+	_main = await open_scene(SCENE)
+	_player = _main.get_node("Character")
+	_main.get_node("Ball").free()
+	_player.global_position = Vector3(0.0, 0.0, 5.0)
+	_player.reset_physics_interpolation()
+	var magic := Magic.new()
+	magic.name = "Magic"
+	magic.spell = load("res://addons/selenyte/magic/fire.tres")
+	_player.add_child(magic)
+	_player.magic = magic
+	await ticks(5)
+
+
+func _add_enemy(place: Vector3) -> Enemy:
+	var enemy: Enemy = load(ENEMY).instantiate()
+	enemy.sight = 0.0
+	enemy.walk_speed = 0.0
+	enemy.position = place
+	_main.add_child(enemy)
+	return enemy
+
+
+func _add_boss(place: Vector3) -> Boss:
+	var boss: Boss = load(BOSS).instantiate()
+	boss.position = place
+	boss.rotation.y = PI
+	_main.add_child(boss)
+	return boss
+
+
+func _balls() -> Array[Node]:
+	return get_nodes_in_group(Fireball.GROUP).filter(
+		func(ball: Fireball) -> bool:
+			return ball._left > 0.0 and not ball.is_queued_for_deletion(),
+	)
+
+
+func _picture(name: String) -> void:
+	if DisplayServer.get_name() != "headless":
+		await save_picture(name)

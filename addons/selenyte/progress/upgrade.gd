@@ -10,3 +10,11 @@ extends Resource
 @export var node := ^"."
 @export var property: StringName
 @export var amount := 1.0
+## The value to show for it on the stats page, if it is not `property` itself.
+@export var shown: StringName
+
+
+## Its value now, for the stats page.
+func value(character: ThirdPersonCharacter) -> String:
+	var now: float = character.get_node(node).get(shown if shown else property)
+	return String.num(now, 1).trim_suffix(".0")

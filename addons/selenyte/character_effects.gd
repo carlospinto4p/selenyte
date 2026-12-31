@@ -31,6 +31,10 @@ func _raise_dust() -> void:
 
 func _slam() -> void:
 	Burst.at(_character.get_parent(), _character.global_position, dust, 36, 6.0)
+	# A boss shakes the ground for everyone near it.
+	var camera := get_viewport().get_camera_3d() as FollowCamera
+	if _character is Boss and camera:
+		camera.shake(hurt_shake)
 	_shake(hurt_shake)
 
 

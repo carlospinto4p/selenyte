@@ -1,0 +1,48 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://addons/selenyte/combat/enemy.tscn" id="enemy"]
+[ext_resource type="Script" path="res://addons/selenyte/combat/boss.gd" id="script"]
+[ext_resource type="Resource" path="res://addons/selenyte/combat/boss_sword.tres" id="sword"]
+[ext_resource type="Script" path="res://addons/selenyte/magic/magic.gd" id="magic"]
+[ext_resource type="Resource" path="res://addons/selenyte/magic/fire.tres" id="fire"]
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.65
+height = 2.9
+
+[node name="Boss" instance=ExtResource("enemy")]
+script = ExtResource("script")
+sight = 14.0
+sight_height = 3.0
+attack_distance = 2.3
+experience_given = 60
+color = Color(0.16, 0.14, 0.2, 1)
+is_steady = true
+walk_speed = 2.8
+jump_height = 2.6
+
+[node name="Shape" parent="."]
+position = Vector3(0, 1.45, 0)
+shape = SubResource("shape")
+
+[node name="Model" parent="."]
+transform = Transform3D(-1.6, 0, 0, 0, 1.6, 0, 0, 0, -1.6, 0, 0, 0)
+
+[node name="Health" parent="."]
+maximum = 40
+
+[node name="Attack" parent="."]
+windup = 0.55
+
+[node name="Inventory" parent="."]
+held = ExtResource("sword")
+
+[node name="Animation" parent="."]
+walk_stride = 2.35
+run_stride = 8.74
+
+[node name="Magic" type="Node" parent="."]
+script = ExtResource("magic")
+spell = ExtResource("fire")
+maximum = 100
+strength = -1

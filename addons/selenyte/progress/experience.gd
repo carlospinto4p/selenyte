@@ -49,14 +49,15 @@ func gain(amount: int) -> void:
 	changed.emit()
 
 
-## Uses one choice. It also gives all the health back.
+## Uses one choice. It also gives all the health back, unless the game is hard.
 func choose(upgrade: Upgrade) -> void:
 	if choices == 0:
 		return
 	choices -= 1
 	_chosen[upgrade] = _chosen.get(upgrade, 0) + 1
 	_apply()
-	_character.health.refill()
+	if not Difficulty.is_hard:
+		_character.health.refill()
 	changed.emit()
 
 
