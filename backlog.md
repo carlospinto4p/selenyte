@@ -27,23 +27,6 @@
 Each item ends with its impact and effort. "Seen" means that it was run and happened;
 the rest comes from reading the code.
 
-#### Refactoring and faults
-
-- [ ] **The physics layers have no names** in `project.godot` and `starter/project.godot`:
-  1 is the world and the player, 2 is enemies. (LOW, S)
-- [ ] **`ThirdPersonCharacter` has no `animation` property,** as it has for `health`,
-  `attack` and `magic`. Four scripts look the node up by name. (LOW, S)
-- [ ] **The boss overwrites its own `run_speed`** (`combat/boss.gd:114`), so the value in
-  the editor does nothing. (LOW, S)
-- [ ] **The height limit 1.2 is in both `combat/attack.gd` and `combat/enemy.gd`** and
-  must be the same, or an enemy strikes at someone it cannot hit. (LOW, S)
-- [ ] **`Checkpoint.CHECKPOINTS` is called `GROUP` in the other classes.** It breaks games
-  that use it, so only together with another such change. (LOW, S)
-- [ ] **The README is behind in two places:** the table of controls lacks Save, and
-  Selenyte uses thirteen animations, not twelve. (LOW, S)
-- [ ] **Nothing uses the signal `jumped` of `ThirdPersonCharacter`.** Keep it for games
-  and describe it, or remove it. (LOW, S)
-
 #### Tests
 
 - [ ] **No command runs all the tests, and nothing runs them by itself.** "Run the tests"

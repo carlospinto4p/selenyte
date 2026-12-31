@@ -27,6 +27,7 @@ var _phase_time := 0.0
 var _leap_wait := 0.0
 var _cast_wait := 0.0
 var _spot := Vector3.ZERO
+var _leap_speed := 0.0
 var _ring := MeshInstance3D.new()
 
 
@@ -113,7 +114,7 @@ func _leap() -> void:
 	var way := _flat(_spot - global_position)
 	_way = way.normalized() if way.length() > 0.2 else Vector3.ZERO
 	# As fast as it needs to be there when it comes down.
-	run_speed = way.length() / maxf(_leap_time() - _phase_time, 0.1)
+	_leap_speed = way.length() / maxf(_leap_time() - _phase_time, 0.1)
 	if not is_on_floor():
 		if velocity.y < 1.0 and not attack.is_busy():
 			attack.start()
@@ -138,8 +139,8 @@ func _flat(way: Vector3) -> Vector3:
 	return Vector3(way.x, 0.0, way.z)
 
 
-func _wants_to_run() -> bool:
-	return _phase == Phase.LEAP
+func _speed() -> float:
+	return _leap_speed if _phase == Phase.LEAP else super()
 
 
 func _wants_to_jump() -> bool:

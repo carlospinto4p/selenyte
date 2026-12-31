@@ -13,7 +13,6 @@ var _shown: Weapon
 var _hand: BoneAttachment3D
 
 @onready var _character: ThirdPersonCharacter = get_parent()
-@onready var _animation: CharacterAnimation = $"../Animation"
 @onready var _inventory: Inventory = $"../Inventory"
 
 
@@ -25,10 +24,10 @@ func _ready() -> void:
 		true,
 		false,
 	):
-		if skeleton.find_bone(_animation.hand) != -1:
+		if skeleton.find_bone(_character.animation.hand) != -1:
 			_hand = BoneAttachment3D.new()
 			skeleton.add_child(_hand)
-			_hand.bone_name = _animation.hand
+			_hand.bone_name = _character.animation.hand
 			break
 	_inventory.changed.connect(_show_held)
 	_show_held()
@@ -40,7 +39,9 @@ func _show_held() -> void:
 	_shown = _inventory.held
 	if not _hand:
 		if _shown:
-			push_warning("The model has no bone %s, so its weapon is not shown." % _animation.hand)
+			push_warning(
+				"The model has no bone %s, so its weapon is not shown." % _character.animation.hand
+			)
 		return
 	for old in _hand.get_children():
 		old.free()

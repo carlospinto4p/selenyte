@@ -12,7 +12,7 @@ extends Area3D
 signal reached
 signal save_chosen
 
-const CHECKPOINTS := &"checkpoints"
+const GROUP := &"checkpoints"
 ## The height of the flag when it is down and up.
 const LOW := 0.5
 const HIGH := 2.25
@@ -74,7 +74,7 @@ func _ready() -> void:
 	_sound.stream = preload("res://addons/selenyte/sounds/checkpoint.wav")
 	add_child(_sound, false, Node.INTERNAL_MODE_FRONT)
 	add_to_group(SaveGame.GROUP)
-	add_to_group(CHECKPOINTS)
+	add_to_group(GROUP)
 	_set_up(false)
 	if not Engine.is_editor_hint():
 		body_entered.connect(_on_body_entered)
@@ -83,7 +83,7 @@ func _ready() -> void:
 
 ## The one that is up in the scene of `node`, or null.
 static func last(node: Node) -> Checkpoint:
-	for checkpoint: Checkpoint in node.get_tree().get_nodes_in_group(CHECKPOINTS):
+	for checkpoint: Checkpoint in node.get_tree().get_nodes_in_group(GROUP):
 		if checkpoint.is_up:
 			return checkpoint
 	return null
@@ -102,7 +102,7 @@ func _on_body_entered(body: Node3D) -> void:
 	var character := body as ThirdPersonCharacter
 	if is_up or not _is_player(character):
 		return
-	for checkpoint: Checkpoint in get_tree().get_nodes_in_group(CHECKPOINTS):
+	for checkpoint: Checkpoint in get_tree().get_nodes_in_group(GROUP):
 		checkpoint._set_up(checkpoint == self)
 	_shine()
 	_let_save(reached)

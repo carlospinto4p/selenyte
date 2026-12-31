@@ -11,6 +11,8 @@ extends CharacterBody3D
 ## The player moves it. A script that extends it can decide for itself instead, in
 ## the methods from `_wanted_direction` on, as `Enemy` does.
 
+## It leaves the ground by a jump. Not when it walks off an edge. Nothing in Selenyte
+## uses it: it is for the game, such as for a sound.
 signal jumped
 ## After a fall, or a jump. Not after a small step down.
 signal landed
@@ -60,6 +62,7 @@ var _roll_way := Vector3.ZERO
 @onready var inventory: Inventory = get_node_or_null("Inventory")
 @onready var experience: Experience = get_node_or_null("Experience")
 @onready var magic: Magic = get_node_or_null("Magic")
+@onready var animation: CharacterAnimation = get_node_or_null("Animation")
 @onready var _layer := collision_layer
 
 
@@ -76,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	var direction := _wanted_direction() if free else Vector3.ZERO
 	if is_on_floor():
 		_runs = _wants_to_run()
-	var speed := run_speed if _runs else walk_speed
+	var speed := _speed()
 	_roll_left = maxf(_roll_left - delta, 0.0)
 	_roll_wait = maxf(_roll_wait - delta, 0.0)
 	if free and _wants_to_roll() and _roll_wait == 0.0 and is_on_floor():
@@ -261,6 +264,11 @@ func _wanted_direction() -> Vector3:
 	var camera := get_viewport().get_camera_3d()
 	var yaw := camera.global_basis.get_euler().y if camera else 0.0
 	return Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, yaw)
+
+
+## How fast it goes now, when it does not roll.
+func _speed() -> float:
+	return run_speed if _runs else walk_speed
 
 
 func _wants_to_run() -> bool:

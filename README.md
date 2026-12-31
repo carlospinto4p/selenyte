@@ -32,6 +32,7 @@ addons/selenyte/testing/run_in_window.sh res://tests/window.gd   # mouse, pictur
 | Roll, in the demo | Right mouse button | B |
 | Magic, in the demo | E | Right shoulder button |
 | Items and stats, in the demo | Tab | Y |
+| Save again, at a flag that is up | F | Left on the cross |
 | Menu | Escape | Start |
 
 The demo has three levels. In each, collect the crystals and reach the exit in time,
@@ -232,7 +233,7 @@ shakes the picture, and its `shake_distance` at 0 turns all shaking off.
 
 The character is the mannequin of the
 [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html)
-by Quaternius, under CC0. It has 46 animations. Selenyte uses twelve, and a game
+by Quaternius, under CC0. It has 46 animations. Selenyte uses thirteen, and a game
 can play the others, such as `Dance` or `Swim_Fwd`. The attack in the air with a
 sword is not in the pack: `scripts/make_sword_dive.gd` makes it.
 

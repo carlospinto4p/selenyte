@@ -30,6 +30,8 @@ signal hit(target: ThirdPersonCharacter)
 @export_range(0.0, 3.0, 0.01, "suffix:s") var contact := 0.08
 @export_range(0.0, 5.0, 0.05, "suffix:s") var recovery := 0.35
 
+## How much higher or lower someone can be and still be hit, in metres.
+const HEIGHT := 1.2
 ## A dive hangs in the air for this long, in seconds, then falls this fast, in m/s.
 const DIVE_PAUSE := 0.2
 const DIVE_SPEED := 16.0
@@ -165,7 +167,7 @@ func _targets(distance: float, width: float) -> Array[ThirdPersonCharacter]:
 		var way := other.global_position - _character.global_position
 		var height := absf(way.y)
 		way.y = 0.0
-		if way.length() > distance or (height > 1.2 and other != _character.below):
+		if way.length() > distance or (height > HEIGHT and other != _character.below):
 			continue
 		if way.angle_to(-_character.global_basis.z) <= width / 2.0:
 			found.append(other)

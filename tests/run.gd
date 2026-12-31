@@ -88,12 +88,18 @@ func test_jump_reaches_its_height() -> void:
 	var main := await open_scene("res://tests/samples/playground.tscn")
 	var character: ThirdPersonCharacter = main.get_node("Character")
 	var top := 0.0
+	var jumps: Array[bool] = []
+	character.jumped.connect(
+		func() -> void:
+			jumps.append(true),
+	)
 	press_key(KEY_SPACE, true)
 	for tick in 90:
 		await physics_frame
 		top = maxf(top, character.position.y)
 	check(absf(top - character.jump_height) < 0.1, "a jump reaches its height, not %.2f" % top)
 	check(character.is_on_floor(), "a held key jumps only once")
+	check(jumps.size() == 1, "and `jumped` is sent once, not %d times" % jumps.size())
 	press_key(KEY_SPACE, false)
 	await close_scene(main)
 

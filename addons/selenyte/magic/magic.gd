@@ -82,7 +82,7 @@ func _throw() -> void:
 
 func _from() -> Vector3:
 	var chest := _chest()
-	var animation: CharacterAnimation = _character.get_node_or_null("Animation")
+	var animation := _character.animation
 	var hand := animation.casting_place() if animation else Vector3.ZERO
 	if -hand.z < REACH:
 		hand = _character.to_local(chest) + Vector3.FORWARD * 0.5

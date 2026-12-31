@@ -143,10 +143,11 @@ func zoom(steps: float) -> void:
 
 ## How far from `pivot` it is out of the ball around the head, or 0 if that is not in its way.
 func _out_of_head(pivot: Vector3, direction: Vector3) -> float:
-	var animation := target.get_node_or_null("Animation") as CharacterAnimation
-	if animation == null:
+	var character := target as ThirdPersonCharacter
+	if character == null or character.animation == null:
 		return 0.0
-	var head := target.get_global_transform_interpolated() * animation.head_place() - pivot
+	var place := target.get_global_transform_interpolated()
+	var head := place * character.animation.head_place() - pivot
 	var along := head.dot(direction)
 	var beside := head.length_squared() - along * along
 	if beside > head_space * head_space:

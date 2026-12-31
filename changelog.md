@@ -1,6 +1,21 @@
 ## Changelog - selenyte
 
 
+### v0.28.0 - 31st December 2026
+
+- Two changes can break a game. `Checkpoint.CHECKPOINTS` is now `Checkpoint.GROUP`, as in the
+  other classes. `ThirdPersonCharacter` has a new property `animation` and a new method
+  `_speed`, so a script that extends it cannot have a variable called `animation`, and a
+  method `_speed` of its own now sets how fast it goes.
+- A leap of the boss no longer changes its `run_speed`.
+- How much higher or lower someone can be and still be hit is `Attack.HEIGHT`, for the blow
+  and for the enemy that decides to strike.
+- The physics layers have names in the editor, here and in a new game: "World and players" and
+  "Enemies".
+- `jumped` of `ThirdPersonCharacter` is described and has a test. It is for games to use.
+- The README lists the control to save, and counts the animations right.
+
+
 ### v0.27.3 - 31st December 2026
 
 - A character out of the camera's view moves its model in one of four frames. Its steps still

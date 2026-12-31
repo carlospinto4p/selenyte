@@ -201,7 +201,7 @@ func _open_level(index: int) -> void:
 	add_child(_level)
 	_crystals = _level.get_node("Crystals").get_children()
 	_exit = _level.get_node("Exit")
-	for checkpoint: Checkpoint in get_tree().get_nodes_in_group(Checkpoint.CHECKPOINTS):
+	for checkpoint: Checkpoint in get_tree().get_nodes_in_group(Checkpoint.GROUP):
 		checkpoint.reached.connect(_save_with_all_health)
 		checkpoint.save_chosen.connect(_save)
 	_fill_row(_icons, _crystals.size(), 34.0)

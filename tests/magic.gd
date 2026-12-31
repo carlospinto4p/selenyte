@@ -187,6 +187,7 @@ func test_the_boss_leaps_where_the_ring_is() -> void:
 	check(_player.health.current == 5, "who has left it is not hit")
 	await ticks(3)
 	check(not boss._ring.visible, "the ring is gone")
+	check(is_equal_approx(boss.run_speed, 6.0), "it still runs at 6, not %.1f" % boss.run_speed)
 
 	_player.global_position = boss.global_position + Vector3(0.0, 0.0, 6.0)
 	boss._leap_wait = 0.0

@@ -12,7 +12,6 @@ extends Node3D
 var _since_step := 0.0
 
 @onready var _character: ThirdPersonCharacter = get_parent()
-@onready var _animation: CharacterAnimation = $"../Animation"
 @onready var _step: AudioStreamPlayer3D = $Step
 @onready var _land: AudioStreamPlayer3D = $Land
 
@@ -21,7 +20,7 @@ func _ready() -> void:
 	# Its `attack` and `health` are set when it is ready, after its children.
 	await _character.ready
 	_character.landed.connect(_land.play)
-	_animation.stepped.connect(_step.play)
+	_character.animation.stepped.connect(_step.play)
 	_character.rolled.connect(($Roll as AudioStreamPlayer3D).play)
 	_character.attack.swung.connect(($Swing as AudioStreamPlayer3D).play)
 	_character.attack.dive_landed.connect(($Slam as AudioStreamPlayer3D).play)
@@ -34,7 +33,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _animation.is_animating():
+	if _character.animation.is_animating():
 		return
 	var speed := Vector2(_character.velocity.x, _character.velocity.z).length()
 	if not _character.is_on_floor() or speed < 0.1:

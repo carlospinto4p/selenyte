@@ -130,7 +130,7 @@ func load_state(state: Dictionary) -> void:
 func _set_gone(gone: bool) -> void:
 	visible = not gone
 	set_physics_process(not gone)
-	$Animation.set_process(not gone)
+	animation.set_process(not gone)
 
 
 func _painted(material: BaseMaterial3D) -> BaseMaterial3D:
@@ -151,7 +151,7 @@ func _think() -> void:
 	var way := goal - global_position
 	var height := absf(way.y)
 	way.y = 0.0
-	if _target and way.length() < attack_distance and height < 1.2:
+	if _target and way.length() < attack_distance and height < Attack.HEIGHT:
 		face(way)
 		attack.start()
 	elif way.length() > 0.3:
