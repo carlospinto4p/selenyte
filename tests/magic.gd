@@ -34,6 +34,38 @@ func test_a_fireball_flies_and_hits() -> void:
 	await close_scene(_main)
 
 
+func test_it_starts_at_the_hand() -> void:
+	await _open()
+	var boss := _add_boss(Vector3(0.0, 0.0, -4.0))
+	boss._target = _player
+	boss.set_physics_process(false)
+	await ticks(5)
+	for who: String in ["still", "player", "boss"]:
+		var caster: ThirdPersonCharacter = boss if who == "boss" else _player
+		var model := caster.get_node("Model")
+		var skeleton: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
+		var hand := skeleton.find_bone("DEF-hand.L")
+		caster.magic.cast()
+		if who == "player":
+			# Its magic came too late for the animation to know.
+			(_player.get_node("Animation") as CharacterAnimation).act(_player.magic.spell.animation)
+		var waited := 0
+		while _balls().is_empty() and waited < 30:
+			await ticks(1)
+			waited += 1
+		var ball: Fireball = _balls()[0]
+		var start := ball.global_position
+		await _picture("fireball_starts_" + who)
+		var palm := skeleton.global_transform * skeleton.get_bone_global_pose(hand).origin
+		var far := start.distance_to(palm)
+		check(far < 0.45 or who == "still", "%s: it starts at the hand: %.2f m" % [who, far])
+		var ahead := -caster.to_local(start).z
+		check(ahead > 0.5, "%s: and in front of the body: %.2f m" % [who, ahead])
+		ball.free()
+		await ticks(40)
+	await close_scene(_main)
+
+
 func test_the_player_has_to_aim() -> void:
 	await _open()
 	var enemy := _add_enemy(Vector3(2.5, 0.0, -5.0))
@@ -79,7 +111,15 @@ func test_a_wall_stops_it_and_a_hit_too() -> void:
 	_player.magic.cast()
 	await ticks(60)
 	check(enemy.health.current == 3, "it does not go through a wall")
+	_player.global_position = Vector3(0.0, 0.0, 0.55)
+	enemy.global_position.z = -1.9
+	await ticks(40)
+	_player.magic.cast()
+	await ticks(60)
+	check(enemy.health.current == 3, "nor when the hand is in the wall")
+	_player.global_position = Vector3(0.0, 0.0, 5.0)
 	wall.free()
+	await ticks(40)
 	_player.magic.cast()
 	await ticks(3)
 	_player.be_hit(1, Vector3.ZERO)

@@ -1,6 +1,13 @@
 ## Changelog - selenyte
 
 
+### v0.22.2 - 31st December 2026
+
+- A fireball starts at the hand that throws it, not inside the body. `casting_hand` of
+  `CharacterAnimation` says which hand. If that hand is not stretched out, it starts in
+  front of the chest.
+
+
 ### v0.22.1 - 31st December 2026
 
 - The camera no longer goes into the head at the closest zoom. It follows where the head

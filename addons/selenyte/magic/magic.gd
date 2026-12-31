@@ -3,9 +3,13 @@ extends Node
 ## Lets the character it is a child of throw a spell. Name it `Magic`.
 ##
 ## Each spell uses mana, which comes back with time. It flies straight where the
-## character aims: the player with the camera, an enemy at its target.
+## character aims: the player with the camera, an enemy at its target. It starts at the
+## hand of the character, or in front of its chest if that hand is not stretched out.
 
 signal cast_started
+
+## How far in front of the middle of the body a hand is at least, stretched out.
+const REACH := 0.3
 
 @export var spell: Spell
 ## The most mana it can have, and how much comes back each second.
@@ -47,7 +51,7 @@ func cast(count := 1) -> bool:
 	mana -= spell.cost
 	_count = count
 	_left = spell.contact + spell.recovery
-	_character.face(_character.aim_from(_from()))
+	_character.face(_character.aim_from(_chest()))
 	cast_started.emit()
 	return true
 
@@ -67,13 +71,33 @@ func refill() -> void:
 
 
 func _throw() -> void:
-	var way := _character.aim_from(_from())
+	var from := _from()
+	var way := _character.aim_from(from)
 	for index in _count:
 		var turn := (index - (_count - 1) / 2.0) * deg_to_rad(18.0)
 		var ball: Fireball = spell.projectile.instantiate()
 		_character.get_parent().add_child(ball)
-		ball.fly(_character, spell, power, _from(), way.rotated(Vector3.UP, turn))
+		ball.fly(_character, spell, power, from, way.rotated(Vector3.UP, turn))
 
 
 func _from() -> Vector3:
+	var chest := _chest()
+	var animation: CharacterAnimation = _character.get_node_or_null("Animation")
+	var hand := animation.casting_place() if animation else Vector3.ZERO
+	if -hand.z < REACH:
+		hand = _character.to_local(chest) + Vector3.FORWARD * 0.5
+	# A hand can be in a wall, or on the other side of it.
+	var way := _character.global_transform * hand - chest
+	var ball := SphereShape3D.new()
+	ball.radius = 0.1
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = ball
+	query.transform.origin = chest
+	query.motion = way
+	query.collision_mask = 3
+	query.exclude = [_character.get_rid()]
+	return chest + way * _character.get_world_3d().direct_space_state.cast_motion(query)[0]
+
+
+func _chest() -> Vector3:
 	return _character.middle() + Vector3.UP * 0.35

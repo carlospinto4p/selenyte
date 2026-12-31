@@ -16,6 +16,8 @@ const FOOTFALLS: Array[float] = [0.08, 0.58]
 const LOWEST_LANDING := 0.15
 ## From the bone of the head to its middle, in metres.
 const HEAD_MIDDLE := 0.1
+## From the wrist to the palm, in metres.
+const PALM := 0.1
 ## Where the dive of the weapon it holds is, among its animations.
 const WEAPON := &"weapon"
 const DIVE := &"weapon/dive"
@@ -40,6 +42,8 @@ const DIVE := &"weapon/dive"
 @export var head := &"DEF-head"
 ## The bone of the hand that holds a weapon.
 @export var hand := &"DEF-hand.R"
+## The bone of the hand that throws spells.
+@export var casting_hand := &"DEF-hand.L"
 @export_group("Strides")
 ## The ground one cycle of the walk covers, two steps, when no foot slides.
 @export_range(0.1, 10.0, 0.01, "suffix:m") var walk_stride := 1.47
@@ -150,13 +154,22 @@ func act(animation: StringName, from := 0.0, speed := 1.0, has_legs := false) ->
 
 ## The middle of the head, seen from the character. Without such a bone, it is its origin.
 func head_place() -> Vector3:
+	return _place_of(head, HEAD_MIDDLE)
+
+
+## The palm that throws spells, in the same way.
+func casting_place() -> Vector3:
+	return _place_of(casting_hand, PALM)
+
+
+func _place_of(name: StringName, along: float) -> Vector3:
 	if not is_animating() or _skeleton_path.is_empty():
 		return Vector3.ZERO
 	var skeleton: Skeleton3D = _player.get_node(_player.root_node).get_node(_skeleton_path)
-	var bone := skeleton.find_bone(head)
+	var bone := skeleton.find_bone(name)
 	if bone == -1:
 		return Vector3.ZERO
-	var place := skeleton.get_bone_global_pose(bone) * Vector3(0.0, HEAD_MIDDLE, 0.0)
+	var place := skeleton.get_bone_global_pose(bone) * Vector3(0.0, along, 0.0)
 	return _character.global_transform.affine_inverse() * skeleton.global_transform * place
 
 
