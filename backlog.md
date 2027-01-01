@@ -21,3 +21,10 @@
     window, and the Avian physics library supports 0.20.
   - Check again: whether Bevy has an editor, how often it still breaks,
     and which finished 3D games use it.
+
+### 2027.01.01 (from a game made from the demo)
+
+- [ ] **Show the level behind the first menu of the demo.** It is over a black screen: the menu
+  stops the game, and with it the fade in `start_level` of `demo/main.gd`. A tween with
+  `set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)` runs while the game is stopped. By reading: the
+  game that copied the demo had it. LOW, S

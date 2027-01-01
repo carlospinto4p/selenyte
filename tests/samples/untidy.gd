@@ -2,8 +2,11 @@ extends PlayTest
 ## The first test leaves everything as it is not at the start, on purpose. `tests/run.gd` runs it
 ## to see that the second one starts clean.
 
+var _first_random := 0
+
 
 func test_a_leaves_everything() -> void:
+	_first_random = randi()
 	await open_scene("res://tests/samples/playground.tscn")
 	GameMenu.keep_setting("own", "left behind")
 	SaveGame.write({ "Character": { } })
@@ -25,6 +28,7 @@ func test_b_starts_clean() -> void:
 	check(not Difficulty.is_hard, "sample: it is not hard")
 	check(not paused, "sample: it is not paused")
 	check(not _is_anything_pressed(), "sample: nothing is pressed")
+	check(randi() == _first_random, "sample: the random numbers start again")
 	print("sample end")
 
 

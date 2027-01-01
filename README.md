@@ -102,7 +102,8 @@ the mouse, save pictures and measure how long a frame takes. `tests/run.gd` and
 the tests with that text in their name. `try_picture` saves a picture only in a window,
 for a test that also runs without one. `skip` says that a test leaves something out, and
 the run says how many did. With `-- --no-skips`, those fail. Each test starts clean: what
-the one before opened, pressed, paused, saved or set is undone.
+the one before opened, pressed, paused, saved or set is undone, and random numbers are the
+same in every run. `measure_speed` returns the time of a frame, for a limit.
 
 The mouse and the pictures need a window. `run_in_window.sh` opens one that
 nobody sees. It needs Linux and [cage](https://github.com/cage-kiosk/cage).

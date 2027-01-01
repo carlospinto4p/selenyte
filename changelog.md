@@ -1,6 +1,14 @@
 ## Changelog - selenyte
 
 
+### v0.31.0 - 1st January 2027
+
+- Each test of a `PlayTest` starts with the same random numbers, so a test of something random
+  does the same in every run.
+- `measure_speed` of `PlayTest` returns how long a frame takes on average, in milliseconds. A
+  test can set a limit for it.
+
+
 ### v0.30.0 - 1st January 2027
 
 - Each test of a `PlayTest` starts clean. Before, only the saved game was erased, and a scene,

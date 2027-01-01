@@ -2,7 +2,8 @@ class_name PlayTest
 extends SceneTree
 ## The base of a test that plays the game. It runs each method whose name starts
 ## with `test_`, and exits with 1 if a check fails or a script has an error. Each test starts
-## clean: nothing is open, pressed, paused, saved or set by the one before.
+## clean: nothing is open, pressed, paused, saved or set by the one before, and the random
+## numbers are the same in every run.
 ##
 ## Without a window, for everything that does not need a picture or the mouse:
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/run.gd
@@ -51,6 +52,7 @@ func _initialize() -> void:
 				# Calling it would end this method, and the run would never end.
 				check(false, "%s needs a value, so it cannot run" % test)
 				continue
+			seed(1)
 			await call(test)
 			await _clean_up(own_nodes)
 	check(ran > 0, "there is a test" + (" with %s in its name" % only if only else ""))
@@ -227,8 +229,9 @@ func try_picture(name: String) -> void:
 		await save_picture(name)
 
 
-## Prints how long a frame takes now, with one physics tick in each.
-func measure_speed(name: String, frames := 120) -> void:
+## Prints how long a frame takes now, with one physics tick in each, and returns the average
+## in milliseconds, for a test to set a limit.
+func measure_speed(name: String, frames := 120) -> float:
 	var view := root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(view, true)
 	_pauses = false
@@ -245,17 +248,19 @@ func measure_speed(name: String, frames := 120) -> void:
 		graphics += RenderingServer.viewport_get_measured_render_time_gpu(view)
 	_pauses = true
 	RenderingServer.viewport_set_measure_render_time(view, false)
+	var average := (last - start) / 1000.0 / frames
 	print(
 		"Speed of %s: frame %.2f ms, slowest %.2f ms, graphics card %.2f ms, %d draw calls, %d MB"
 		% [
 			name,
-			(last - start) / 1000.0 / frames,
+			average,
 			slowest,
 			graphics / frames,
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1e6,
 		]
 	)
+	return average
 
 
 func _remember_input(what: Array, is_held: bool, let_go: Callable) -> void:
