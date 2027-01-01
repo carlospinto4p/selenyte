@@ -47,7 +47,9 @@ scripts/new_game.sh ../my_game "My Game"
 ```
 
 The new game has a floor, the character and its camera, a menu, tests that pass, and a
-`CLAUDE.md`, so that Claude can build on it from prompts. To change things by
+`CLAUDE.md`, so that Claude can build on it from prompts. It also has a changelog, a
+backlog, a roadmap, and checks that run at each commit. The script turns those on with
+`uvx`, which comes with [uv](https://docs.astral.sh/uv/). To change things by
 hand, open it in the Godot editor: `godot --path ../my_game --editor`.
 
 The game has its own copy of Selenyte. To bring it to the newest version:

@@ -1,6 +1,14 @@
 ## Changelog - selenyte
 
 
+### v0.32.0 - 1st January 2027
+
+- A new game also has a changelog, a backlog, a roadmap, rules for committing, and settings
+  that keep Claude from reading files with secrets.
+- Each commit in it is checked: the changelog, NUL bytes, and the format and lint of the
+  GDScript files. `new_game.sh` turns that on with `uvx`, and says what to do if it cannot.
+
+
 ### v0.31.0 - 1st January 2027
 
 - Each test of a `PlayTest` starts with the same random numbers, so a test of something random

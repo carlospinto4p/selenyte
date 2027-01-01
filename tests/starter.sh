@@ -41,6 +41,16 @@ first=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' "$base/project.godot")
 "$base/scripts/new_game.sh" "$game" "Sample & Game"
 check "the name is filled in" grep -q 'config/name="Sample & Game"' "$game/project.godot"
 check "no name is left to fill in" fails grep -rq --exclude-dir=.godot GAME_NAME "$game"
+check "the changelog starts with its version" grep -qE \
+  '^### v0\.1\.0 - [0-9]+(st|nd|rd|th) [A-Z][a-z]+ [0-9]{4}$' "$game/changelog.md"
+check "the changelog says where it comes from" grep -qxF -- "- Started from Selenyte $first." \
+  "$game/changelog.md"
+for file in backlog.md roadmap.md .claude/rules/committing.md .claude/settings.json; do
+  check "it has $file" [ -s "$game/$file" ]
+done
+check "each commit is checked" [ -x "$game/.git/hooks/pre-commit" ]
+git -C "$game" add -A
+check "and the first one passes" env -C "$game" uvx pre-commit@4.6.2 run --all-files
 check "the version is recorded" grep -qx "$first" "$game/addons/selenyte/version.txt"
 check "the licence goes with it" cmp "$here/LICENSE" "$game/addons/selenyte/LICENSE"
 check "a folder that exists is refused" refuses "already exists" \
