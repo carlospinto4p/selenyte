@@ -1,6 +1,14 @@
 ## Changelog - selenyte
 
 
+### v0.30.0 - 1st January 2027
+
+- Each test of a `PlayTest` starts clean. Before, only the saved game was erased, and a scene,
+  a pressed key, a pause, the difficulty or a setting went on into the next test. A game whose
+  test needs what the one before left has to do that in the test itself.
+- A test with a parameter that has no default fails by its name. Before, the run never ended.
+
+
 ### v0.29.2 - 1st January 2027
 
 - Rotated changelog: archived 19 entries to `changelog/2026.md`.

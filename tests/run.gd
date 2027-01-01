@@ -334,6 +334,20 @@ func test_says_what_it_skips() -> void:
 	check(code == 1 and "FAILED: 1" in output[0], "with --no-skips it fails: " + output[0])
 
 
+func test_a_test_with_a_parameter_fails_and_the_run_ends() -> void:
+	var output: Array[String] = []
+	var code := _run_sample("with_parameter", [], output)
+	check(code == 1 and "FAILED: 1" in output[0], "it is a failure: " + output[0])
+	check("FAIL: test_needs_a_value needs a value" in output[0], "it is named: " + output[0])
+	check("sample end 1" in output[0], "one whose parameter has a value runs")
+
+
+func test_each_test_starts_clean() -> void:
+	var output: Array[String] = []
+	var code := _run_sample("untidy", [], output)
+	check(code == 0 and "sample end" in output[0], "nothing is left behind: " + output[0])
+
+
 func test_all_suites_fail_if_one_does() -> void:
 	var script := ProjectSettings.globalize_path("res://tests/all.sh")
 	for sample: String in ["failing", "stops_early"]:

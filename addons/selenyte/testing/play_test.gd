@@ -1,7 +1,8 @@
 class_name PlayTest
 extends SceneTree
 ## The base of a test that plays the game. It runs each method whose name starts
-## with `test_`, and exits with 1 if a check fails or a script has an error.
+## with `test_`, and exits with 1 if a check fails or a script has an error. Each test starts
+## clean: nothing is open, pressed, paused, saved or set by the one before.
 ##
 ## Without a window, for everything that does not need a picture or the mouse:
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/run.gd
@@ -27,6 +28,8 @@ var _test := ""
 var _skipped: Array[String] = []
 # Godot forgets a scene that nobody uses, and would load it again for each test.
 var _scenes: Dictionary[String, PackedScene] = { }
+# How to let go of each key, button and stick that is held.
+var _pressed_inputs: Dictionary[Array, Callable] = { }
 
 
 func _initialize() -> void:
@@ -36,6 +39,7 @@ func _initialize() -> void:
 	# Its own file, so that a test neither reads nor changes the player's volume.
 	GameMenu.settings_path = "user://test_settings_%d.json" % OS.get_process_id()
 	SaveGame.path = "user://test_save_%d.dat" % OS.get_process_id()
+	var own_nodes := root.get_children()
 	var only := _argument(ONLY_ARGUMENT)
 	var ran := 0
 	for method in get_method_list():
@@ -43,11 +47,13 @@ func _initialize() -> void:
 		if test.begins_with("test_") and (only.is_empty() or only in test):
 			ran += 1
 			_test = test
+			if method.args.size() > method.default_args.size():
+				# Calling it would end this method, and the run would never end.
+				check(false, "%s needs a value, so it cannot run" % test)
+				continue
 			await call(test)
-			SaveGame.erase()
+			await _clean_up(own_nodes)
 	check(ran > 0, "there is a test" + (" with %s in its name" % only if only else ""))
-	if FileAccess.file_exists(GameMenu.settings_path):
-		DirAccess.remove_absolute(GameMenu.settings_path)
 	OS.remove_logger(_errors)
 	# The sound thread lets go of the last sounds a moment after they stop.
 	for frame in 10:
@@ -65,6 +71,23 @@ func _process(_delta: float) -> bool:
 	if _pauses:
 		OS.delay_usec(200)
 	return false
+
+
+## Undoes what a test leaves behind. `own_nodes` are those that were there before any test.
+func _clean_up(own_nodes: Array[Node]) -> void:
+	for node in root.get_children():
+		if node not in own_nodes:
+			node.queue_free()
+	await process_frame
+	await process_frame
+	for let_go: Callable in _pressed_inputs.values():
+		let_go.call()
+	Input.flush_buffered_events()
+	paused = false
+	Difficulty.is_hard = false
+	SaveGame.erase()
+	if FileAccess.file_exists(GameMenu.settings_path):
+		DirAccess.remove_absolute(GameMenu.settings_path)
 
 
 func check(condition: bool, message: String) -> void:
@@ -116,6 +139,7 @@ func tick() -> void:
 ## The key by its place on the keyboard.
 func press_key(key: Key, pressed: bool) -> void:
 	var event := InputEventKey.new()
+	_remember_input(["key", key], pressed, press_key.bind(key, false))
 	event.physical_keycode = key
 	event.keycode = key
 	event.pressed = pressed
@@ -147,6 +171,7 @@ func tap_key(key: Key) -> void:
 
 func press_button(button: JoyButton, pressed: bool) -> void:
 	var event := InputEventJoypadButton.new()
+	_remember_input(["button", button], pressed, press_button.bind(button, false))
 	event.button_index = button
 	event.pressed = pressed
 	Input.parse_input_event(event)
@@ -154,6 +179,7 @@ func press_button(button: JoyButton, pressed: bool) -> void:
 
 func press_mouse(button: MouseButton, pressed: bool) -> void:
 	var event := InputEventMouseButton.new()
+	_remember_input(["mouse", button], pressed, press_mouse.bind(button, false))
 	event.button_index = button
 	event.pressed = pressed
 	Input.parse_input_event(event)
@@ -169,6 +195,7 @@ func tap_mouse(button: MouseButton) -> void:
 
 func move_stick(axis: JoyAxis, value: float) -> void:
 	var event := InputEventJoypadMotion.new()
+	_remember_input(["stick", axis], value != 0.0, move_stick.bind(axis, 0.0))
 	event.axis = axis
 	event.axis_value = value
 	Input.parse_input_event(event)
@@ -229,6 +256,13 @@ func measure_speed(name: String, frames := 120) -> void:
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1e6,
 		]
 	)
+
+
+func _remember_input(what: Array, is_held: bool, let_go: Callable) -> void:
+	if is_held:
+		_pressed_inputs[what] = let_go
+	else:
+		_pressed_inputs.erase(what)
 
 
 func _remove_old_files() -> void:
